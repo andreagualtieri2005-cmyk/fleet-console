@@ -27,8 +27,14 @@ Known limitation: bank holidays won't align. Document it.
 
 ## 3. Weather and irradiance: Open-Meteo
 - **Actual** weather: Historical Weather API (`archive-api.open-meteo.com`).
-- **Forecast as issued at the time:** Historical Forecast API. Verify the date range it covers. If forecasts are unavailable
-  for the chosen period, fall back to `forecast = actual + realistic noise` and record the decision.
+- **Day-ahead forecast:** Previous Runs API (`previous-runs-api.open-meteo.com/v1/forecast`), variable
+  `shortwave_radiation_previous_day1` = the forecast made ~24 h before each hour. Available from January 2024.
+  Verified 2026-11-26: present for London with no gaps over 3 Mar - 30 Apr 2025.
+  Not the Historical Forecast API: that one stitches together very short-range forecasts, so it is far more accurate than
+  anything known the day before.
+  - Caveat: the offset is per hour, so for daylight hours after the ~16:30 planning time (about 17:00-19:00 in April)
+    the `day1` value comes from a run issued slightly *after* the plan. Small look-ahead, documented in `decisions.md`.
+  - Fallback `forecast = actual + realistic noise` only if a future period lacks data, and only after asking.
 - Variables: `shortwave_radiation` (W/m²), `temperature_2m`. Location: central London (single location in v0).
 - Hourly data → interpolate to half-hourly.
 
@@ -37,6 +43,7 @@ Known limitation: bank holidays won't align. Document it.
 
 - Parameter `forecast_window_weeks` (default 4). Compare 1, 2, 4 and 8 by regret.
 - **Warm-up:** the simulation loads the 4 weeks before the start date as history; results are reported from the start date only.
+  First period: warm-up 3-31 Mar 2025, results 1-30 Apr 2025 (see `decisions.md`).
 - Implement behind a simple interface, `forecast(home, day) -> 48 values`, so other rules and (in v2) ML models can be swapped in.
 - Why no ML in v0: household consumption is mostly routine; the rule captures time of day, weekday and season. ML is a v2
   experiment, kept only if it beats the rule on regret.
