@@ -1,0 +1,81 @@
+# Engine: fleet, optimiser, execution, scoring
+
+## 1. Fleet generation
+A seeded generator creates N homes. Each home has:
+- one Low Carbon London household (random, from the processed subset)
+- a battery: capacity and power drawn from configurable ranges (default 5-13.5 kWh, 2.5-5 kW)
+- solar with probability `solar_share` (default 0.5): kWp drawn from a range (default 3-5 kWp)
+
+Same seed = same fleet, so results are reproducible.
+
+## 2. Optimiser
+Use **PuLP** for a readable formulation with the **HiGHS** solver (fast; needed for re-planning).
+The optimiser accepts **any horizon length and a starting SoC**, so the same function serves day-ahead planning,
+intraday re-planning and hindsight.
+
+**Inputs:** import price, export price, load forecast, solar forecast (one value per slot); battery parameters; starting state of charge (SoC).
+
+**Variables per slot:** charge, discharge, SoC, grid import, grid export (all kWh).
+
+**Constraints:**
+- Energy balance: `solar + import + discharge = load + charge + export`
+- SoC continuity: `soc[t] = soc[t-1] + charge * eta_c - discharge / eta_d`
+- `soc_min <= soc <= capacity` (soc_min e.g. 10% of capacity)
+- charge, discharge per slot <= `power_kw x 0.5`
+- export per slot <= export limit (default 3.68 kW x 0.5 h, typical UK domestic limit)
+- **End-of-day rule:** `soc[end of day] >= soc[start of day]`, so the optimiser can't "win" by emptying the battery at midnight. Applies to plan, re-plans and hindsight.
+- **Grid direction:** if import price can drop below export price (e.g. negative prices), the LP may import and export in the same slot. Prevent this with a binary variable (MILP) and add a test case.
+
+**Objective:** minimise `sum(import x import_price - export x export_price)`.
+Optional `wear_cost_p_per_kwh` (default 0) per kWh discharged, for v2.
+
+**Battery defaults (config):** round-trip efficiency 90% (`eta_c = eta_d = sqrt(0.9)`), soc_min 10%, starting SoC on the first day 50%.
+
+## 3. Execution (the plan meets reality)
+Execution is pluggable via `execution_policy` in config. Design `execute.py` around a policy interface from the start.
+
+**`follow_plan` (build first, the baseline)**
+- The battery follows the planned charge/discharge per slot, clipped so SoC stays within limits.
+- Mismatch between planned and actual load or solar is absorbed by the grid (extra import or export), respecting the export limit (excess solar is curtailed).
+
+**`replan` (build right after the baseline works)**
+Model predictive control (rolling horizon) within the day:
+- At each re-plan point, run the same optimiser for the **remaining slots** of the day, starting from the battery's **actual** current SoC.
+- Inputs for the remaining slots: known prices, and the day-ahead forecasts for load and solar (v0). In v2, forecasts may also update during the day.
+- Execute only the slots up to the next re-plan point with actual load and solar, then repeat. The horizon shrinks: 48, 47, ... slots.
+- New information at each re-plan point = actual load and solar of the slots just finished → actual SoC.
+- Parameter `replan_every_slots` (default 1 = every 30 min; 4 = every 2 h if runtime is too high). Measure and log runtime.
+
+**`rule` (optional, later)**
+Follow the plan, but if actual load exceeds forecast in a high-price slot, cover the extra from the battery; if there is more solar than forecast, store it rather than export when there is room.
+
+All policies: the end-of-day SoC from execution becomes the next day's starting SoC.
+
+## 4. Hindsight and no-battery bill
+- **Hindsight:** the same optimiser with actual load and solar, starting from the same SoC as that day's execution.
+- **No battery:** same actual load and solar, no battery; import the deficit, export the surplus (respecting the export limit).
+
+## 5. Scoring
+- **End-of-day SoC fairness:** execution may end the day at a different SoC than hindsight. Value the difference at that day's average import price and adjust `bill_plan` accordingly. Document it.
+- **Outputs per home per day:** `date, home_id, bill_no_battery_gbp, bill_plan_gbp, bill_hindsight_gbp, saving_gbp, regret_gbp, kwh_charged, kwh_discharged, kwh_exported, kwh_curtailed`
+- **Half-hourly detail** for drill-down: price, load forecast/actual, solar forecast/actual, charge, discharge, SoC, import, export.
+
+## 6. CLI and results
+```
+python -m engine.run --start 2025-03-01 --end 2025-03-31 --homes 20 --seed 42 --policy follow_plan
+```
+- Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
+- Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
+  1. Period summary (three bills, saving, regret)
+  2. Day by day (three bills per day)
+  3. One day, one home (48 half-hours: prices, load, solar, charge/discharge, SoC)
+- Comparisons: `forecast_window_weeks` = 1, 2, 4, 8; execution policy `follow_plan` vs `replan`.
+
+## 7. Sanity checks (must exist as tests)
+- SoC never leaves `[soc_min, capacity]`; charge/discharge never exceed power limits.
+- Flat price and no solar → the battery does (almost) nothing.
+- Cheap night, expensive evening → charges at night, discharges in the evening.
+- `bill_hindsight <= bill_no_battery` always (doing nothing is always an option).
+- `bill_hindsight <= bill_plan` after the SoC fairness adjustment (small tolerance).
+- No simultaneous import and export in the same slot.
+- Optimiser works for any horizon length (1 to 48 slots).
