@@ -32,8 +32,9 @@ Known limitation: bank holidays won't align. Document it.
   Verified 2026-11-26: present for London with no gaps over 3 Mar - 30 Apr 2025.
   Not the Historical Forecast API: that one stitches together very short-range forecasts, so it is far more accurate than
   anything known the day before.
-  - Caveat: the offset is per hour, so for daylight hours after the ~16:30 planning time (about 17:00-19:00 in April)
-    the `day1` value comes from a run issued slightly *after* the plan. Small look-ahead, documented in `decisions.md`.
+  - The offset is per hour, so for hours after the plan time (`plan_time_local`, default 16:30 on D-1) `day1` would
+    come from a run issued *after* the plan. For those hours use `shortwave_radiation_previous_day2` instead
+    (`engine/data/weather.py: select_day_ahead`). Fetch both leads.
   - Fallback `forecast = actual + realistic noise` only if a future period lacks data, and only after asking.
 - Variables: `shortwave_radiation` (W/m²), `temperature_2m`. Location: central London (single location in v0).
 - Hourly data → interpolate to half-hourly.
