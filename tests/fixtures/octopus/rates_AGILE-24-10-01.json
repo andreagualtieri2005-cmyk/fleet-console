@@ -1,0 +1,996 @@
+[
+ {
+  "value_exc_vat": 10.61,
+  "value_inc_vat": 11.1405,
+  "valid_from": "2025-04-01T22:30:00Z",
+  "valid_to": "2025-04-01T23:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.8,
+  "value_inc_vat": 13.44,
+  "valid_from": "2025-04-01T22:00:00Z",
+  "valid_to": "2025-04-01T22:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.34,
+  "value_inc_vat": 14.007,
+  "valid_from": "2025-04-01T21:30:00Z",
+  "valid_to": "2025-04-01T22:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.2,
+  "value_inc_vat": 17.01,
+  "valid_from": "2025-04-01T21:00:00Z",
+  "valid_to": "2025-04-01T21:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 17.54,
+  "value_inc_vat": 18.417,
+  "valid_from": "2025-04-01T20:30:00Z",
+  "valid_to": "2025-04-01T21:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.34,
+  "value_inc_vat": 19.257,
+  "valid_from": "2025-04-01T20:00:00Z",
+  "valid_to": "2025-04-01T20:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 20.48,
+  "value_inc_vat": 21.504,
+  "valid_from": "2025-04-01T19:30:00Z",
+  "valid_to": "2025-04-01T20:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 21.34,
+  "value_inc_vat": 22.407,
+  "valid_from": "2025-04-01T19:00:00Z",
+  "valid_to": "2025-04-01T19:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 23.2,
+  "value_inc_vat": 24.36,
+  "valid_from": "2025-04-01T18:30:00Z",
+  "valid_to": "2025-04-01T19:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 23.34,
+  "value_inc_vat": 24.507,
+  "valid_from": "2025-04-01T18:00:00Z",
+  "valid_to": "2025-04-01T18:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 36.32,
+  "value_inc_vat": 38.136,
+  "valid_from": "2025-04-01T17:30:00Z",
+  "valid_to": "2025-04-01T18:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 35.02,
+  "value_inc_vat": 36.771,
+  "valid_from": "2025-04-01T17:00:00Z",
+  "valid_to": "2025-04-01T17:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 31.24,
+  "value_inc_vat": 32.802,
+  "valid_from": "2025-04-01T16:30:00Z",
+  "valid_to": "2025-04-01T17:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 29.69,
+  "value_inc_vat": 31.1745,
+  "valid_from": "2025-04-01T16:00:00Z",
+  "valid_to": "2025-04-01T16:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 28.0,
+  "value_inc_vat": 29.4,
+  "valid_from": "2025-04-01T15:30:00Z",
+  "valid_to": "2025-04-01T16:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 26.54,
+  "value_inc_vat": 27.867,
+  "valid_from": "2025-04-01T15:00:00Z",
+  "valid_to": "2025-04-01T15:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.6,
+  "value_inc_vat": 14.28,
+  "valid_from": "2025-04-01T14:30:00Z",
+  "valid_to": "2025-04-01T15:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.4,
+  "value_inc_vat": 13.02,
+  "valid_from": "2025-04-01T14:00:00Z",
+  "valid_to": "2025-04-01T14:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.0,
+  "value_inc_vat": 12.6,
+  "valid_from": "2025-04-01T13:30:00Z",
+  "valid_to": "2025-04-01T14:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.02,
+  "value_inc_vat": 12.621,
+  "valid_from": "2025-04-01T13:00:00Z",
+  "valid_to": "2025-04-01T13:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.15,
+  "value_inc_vat": 12.7575,
+  "valid_from": "2025-04-01T12:30:00Z",
+  "valid_to": "2025-04-01T13:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.4,
+  "value_inc_vat": 13.02,
+  "valid_from": "2025-04-01T12:00:00Z",
+  "valid_to": "2025-04-01T12:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.9,
+  "value_inc_vat": 16.695,
+  "valid_from": "2025-04-01T11:30:00Z",
+  "valid_to": "2025-04-01T12:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.32,
+  "value_inc_vat": 19.236,
+  "valid_from": "2025-04-01T11:00:00Z",
+  "valid_to": "2025-04-01T11:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.34,
+  "value_inc_vat": 17.157,
+  "valid_from": "2025-04-01T10:30:00Z",
+  "valid_to": "2025-04-01T11:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.8,
+  "value_inc_vat": 17.64,
+  "valid_from": "2025-04-01T10:00:00Z",
+  "valid_to": "2025-04-01T10:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 17.14,
+  "value_inc_vat": 17.997,
+  "valid_from": "2025-04-01T09:30:00Z",
+  "valid_to": "2025-04-01T10:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.06,
+  "value_inc_vat": 18.963,
+  "valid_from": "2025-04-01T09:00:00Z",
+  "valid_to": "2025-04-01T09:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.2,
+  "value_inc_vat": 17.01,
+  "valid_from": "2025-04-01T08:30:00Z",
+  "valid_to": "2025-04-01T09:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.8,
+  "value_inc_vat": 17.64,
+  "valid_from": "2025-04-01T08:00:00Z",
+  "valid_to": "2025-04-01T08:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.4,
+  "value_inc_vat": 19.32,
+  "valid_from": "2025-04-01T07:30:00Z",
+  "valid_to": "2025-04-01T08:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 21.0,
+  "value_inc_vat": 22.05,
+  "valid_from": "2025-04-01T07:00:00Z",
+  "valid_to": "2025-04-01T07:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 26.0,
+  "value_inc_vat": 27.3,
+  "valid_from": "2025-04-01T06:30:00Z",
+  "valid_to": "2025-04-01T07:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 24.69,
+  "value_inc_vat": 25.9245,
+  "valid_from": "2025-04-01T06:00:00Z",
+  "valid_to": "2025-04-01T06:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 25.1,
+  "value_inc_vat": 26.355,
+  "valid_from": "2025-04-01T05:30:00Z",
+  "valid_to": "2025-04-01T06:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 23.4,
+  "value_inc_vat": 24.57,
+  "valid_from": "2025-04-01T05:00:00Z",
+  "valid_to": "2025-04-01T05:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.6,
+  "value_inc_vat": 19.53,
+  "valid_from": "2025-04-01T04:30:00Z",
+  "valid_to": "2025-04-01T05:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.64,
+  "value_inc_vat": 17.472,
+  "valid_from": "2025-04-01T04:00:00Z",
+  "valid_to": "2025-04-01T04:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.22,
+  "value_inc_vat": 15.981,
+  "valid_from": "2025-04-01T03:30:00Z",
+  "valid_to": "2025-04-01T04:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.0,
+  "value_inc_vat": 16.8,
+  "valid_from": "2025-04-01T03:00:00Z",
+  "valid_to": "2025-04-01T03:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.4,
+  "value_inc_vat": 16.17,
+  "valid_from": "2025-04-01T02:30:00Z",
+  "valid_to": "2025-04-01T03:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.72,
+  "value_inc_vat": 16.506,
+  "valid_from": "2025-04-01T02:00:00Z",
+  "valid_to": "2025-04-01T02:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.91,
+  "value_inc_vat": 16.7055,
+  "valid_from": "2025-04-01T01:30:00Z",
+  "valid_to": "2025-04-01T02:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.54,
+  "value_inc_vat": 17.367,
+  "valid_from": "2025-04-01T01:00:00Z",
+  "valid_to": "2025-04-01T01:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.0,
+  "value_inc_vat": 16.8,
+  "valid_from": "2025-04-01T00:30:00Z",
+  "valid_to": "2025-04-01T01:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.22,
+  "value_inc_vat": 15.981,
+  "valid_from": "2025-04-01T00:00:00Z",
+  "valid_to": "2025-04-01T00:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.9,
+  "value_inc_vat": 17.745,
+  "valid_from": "2025-03-31T23:30:00Z",
+  "valid_to": "2025-04-01T00:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 17.72,
+  "value_inc_vat": 18.606,
+  "valid_from": "2025-03-31T23:00:00Z",
+  "valid_to": "2025-03-31T23:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 17.3,
+  "value_inc_vat": 18.165,
+  "valid_from": "2025-03-30T22:30:00Z",
+  "valid_to": "2025-03-30T23:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 22.4,
+  "value_inc_vat": 23.52,
+  "valid_from": "2025-03-30T22:00:00Z",
+  "valid_to": "2025-03-30T22:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.4,
+  "value_inc_vat": 16.17,
+  "valid_from": "2025-03-30T21:30:00Z",
+  "valid_to": "2025-03-30T22:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.28,
+  "value_inc_vat": 20.244,
+  "valid_from": "2025-03-30T21:00:00Z",
+  "valid_to": "2025-03-30T21:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 21.62,
+  "value_inc_vat": 22.701,
+  "valid_from": "2025-03-30T20:30:00Z",
+  "valid_to": "2025-03-30T21:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 22.4,
+  "value_inc_vat": 23.52,
+  "valid_from": "2025-03-30T20:00:00Z",
+  "valid_to": "2025-03-30T20:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 21.14,
+  "value_inc_vat": 22.197,
+  "valid_from": "2025-03-30T19:30:00Z",
+  "valid_to": "2025-03-30T20:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 23.2,
+  "value_inc_vat": 24.36,
+  "valid_from": "2025-03-30T19:00:00Z",
+  "valid_to": "2025-03-30T19:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 21.44,
+  "value_inc_vat": 22.512,
+  "valid_from": "2025-03-30T18:30:00Z",
+  "valid_to": "2025-03-30T19:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.0,
+  "value_inc_vat": 19.95,
+  "valid_from": "2025-03-30T18:00:00Z",
+  "valid_to": "2025-03-30T18:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 31.4,
+  "value_inc_vat": 32.97,
+  "valid_from": "2025-03-30T17:30:00Z",
+  "valid_to": "2025-03-30T18:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 29.8,
+  "value_inc_vat": 31.29,
+  "valid_from": "2025-03-30T17:00:00Z",
+  "valid_to": "2025-03-30T17:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 32.48,
+  "value_inc_vat": 34.104,
+  "valid_from": "2025-03-30T16:30:00Z",
+  "valid_to": "2025-03-30T17:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 28.32,
+  "value_inc_vat": 29.736,
+  "valid_from": "2025-03-30T16:00:00Z",
+  "valid_to": "2025-03-30T16:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 24.1,
+  "value_inc_vat": 25.305,
+  "valid_from": "2025-03-30T15:30:00Z",
+  "valid_to": "2025-03-30T16:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.58,
+  "value_inc_vat": 20.559,
+  "valid_from": "2025-03-30T15:00:00Z",
+  "valid_to": "2025-03-30T15:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 2.0,
+  "value_inc_vat": 2.1,
+  "valid_from": "2025-03-30T14:30:00Z",
+  "valid_to": "2025-03-30T15:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 0.0,
+  "value_inc_vat": 0.0,
+  "valid_from": "2025-03-30T14:00:00Z",
+  "valid_to": "2025-03-30T14:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 1.28,
+  "value_inc_vat": 1.344,
+  "valid_from": "2025-03-30T13:30:00Z",
+  "valid_to": "2025-03-30T14:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.0,
+  "value_inc_vat": -2.1,
+  "valid_from": "2025-03-30T13:00:00Z",
+  "valid_to": "2025-03-30T13:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 0.0,
+  "value_inc_vat": 0.0,
+  "valid_from": "2025-03-30T12:30:00Z",
+  "valid_to": "2025-03-30T13:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -1.16,
+  "value_inc_vat": -1.218,
+  "valid_from": "2025-03-30T12:00:00Z",
+  "valid_to": "2025-03-30T12:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 0.0,
+  "value_inc_vat": 0.0,
+  "valid_from": "2025-03-30T11:30:00Z",
+  "valid_to": "2025-03-30T12:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -1.0,
+  "value_inc_vat": -1.05,
+  "valid_from": "2025-03-30T11:00:00Z",
+  "valid_to": "2025-03-30T11:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -1.4,
+  "value_inc_vat": -1.47,
+  "valid_from": "2025-03-30T10:30:00Z",
+  "valid_to": "2025-03-30T11:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -3.44,
+  "value_inc_vat": -3.612,
+  "valid_from": "2025-03-30T10:00:00Z",
+  "valid_to": "2025-03-30T10:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -1.2,
+  "value_inc_vat": -1.26,
+  "valid_from": "2025-03-30T09:30:00Z",
+  "valid_to": "2025-03-30T10:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.13,
+  "value_inc_vat": -2.2365,
+  "valid_from": "2025-03-30T09:00:00Z",
+  "valid_to": "2025-03-30T09:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -1.92,
+  "value_inc_vat": -2.016,
+  "valid_from": "2025-03-30T08:30:00Z",
+  "valid_to": "2025-03-30T09:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -0.2,
+  "value_inc_vat": -0.21,
+  "valid_from": "2025-03-30T08:00:00Z",
+  "valid_to": "2025-03-30T08:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 2.0,
+  "value_inc_vat": 2.1,
+  "valid_from": "2025-03-30T07:30:00Z",
+  "valid_to": "2025-03-30T08:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 0.0,
+  "value_inc_vat": 0.0,
+  "valid_from": "2025-03-30T07:00:00Z",
+  "valid_to": "2025-03-30T07:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 0.34,
+  "value_inc_vat": 0.357,
+  "valid_from": "2025-03-30T06:30:00Z",
+  "valid_to": "2025-03-30T07:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -0.74,
+  "value_inc_vat": -0.777,
+  "valid_from": "2025-03-30T06:00:00Z",
+  "valid_to": "2025-03-30T06:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 2.0,
+  "value_inc_vat": 2.1,
+  "valid_from": "2025-03-30T05:30:00Z",
+  "valid_to": "2025-03-30T06:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 2.0,
+  "value_inc_vat": 2.1,
+  "valid_from": "2025-03-30T05:00:00Z",
+  "valid_to": "2025-03-30T05:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.0,
+  "value_inc_vat": -2.1,
+  "valid_from": "2025-03-30T04:30:00Z",
+  "valid_to": "2025-03-30T05:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.82,
+  "value_inc_vat": -2.961,
+  "valid_from": "2025-03-30T04:00:00Z",
+  "valid_to": "2025-03-30T04:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -4.84,
+  "value_inc_vat": -5.082,
+  "valid_from": "2025-03-30T03:30:00Z",
+  "valid_to": "2025-03-30T04:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -4.0,
+  "value_inc_vat": -4.2,
+  "valid_from": "2025-03-30T03:00:00Z",
+  "valid_to": "2025-03-30T03:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -4.0,
+  "value_inc_vat": -4.2,
+  "valid_from": "2025-03-30T02:30:00Z",
+  "valid_to": "2025-03-30T03:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.0,
+  "value_inc_vat": -2.1,
+  "valid_from": "2025-03-30T02:00:00Z",
+  "valid_to": "2025-03-30T02:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.22,
+  "value_inc_vat": -2.331,
+  "valid_from": "2025-03-30T01:30:00Z",
+  "valid_to": "2025-03-30T02:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 0.22,
+  "value_inc_vat": 0.231,
+  "valid_from": "2025-03-30T01:00:00Z",
+  "valid_to": "2025-03-30T01:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 2.54,
+  "value_inc_vat": 2.667,
+  "valid_from": "2025-03-30T00:30:00Z",
+  "valid_to": "2025-03-30T01:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": -2.0,
+  "value_inc_vat": -2.1,
+  "valid_from": "2025-03-30T00:00:00Z",
+  "valid_to": "2025-03-30T00:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.2,
+  "value_inc_vat": 14.91,
+  "valid_from": "2024-10-01T22:30:00Z",
+  "valid_to": "2024-10-01T23:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.0,
+  "value_inc_vat": 16.8,
+  "valid_from": "2024-10-01T22:00:00Z",
+  "valid_to": "2024-10-01T22:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.12,
+  "value_inc_vat": 15.876,
+  "valid_from": "2024-10-01T21:30:00Z",
+  "valid_to": "2024-10-01T22:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.0,
+  "value_inc_vat": 16.8,
+  "valid_from": "2024-10-01T21:00:00Z",
+  "valid_to": "2024-10-01T21:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.17,
+  "value_inc_vat": 15.9285,
+  "valid_from": "2024-10-01T20:30:00Z",
+  "valid_to": "2024-10-01T21:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.68,
+  "value_inc_vat": 16.464,
+  "valid_from": "2024-10-01T20:00:00Z",
+  "valid_to": "2024-10-01T20:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.04,
+  "value_inc_vat": 15.792,
+  "valid_from": "2024-10-01T19:30:00Z",
+  "valid_to": "2024-10-01T20:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 17.4,
+  "value_inc_vat": 18.27,
+  "valid_from": "2024-10-01T19:00:00Z",
+  "valid_to": "2024-10-01T19:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 20.58,
+  "value_inc_vat": 21.609,
+  "valid_from": "2024-10-01T18:30:00Z",
+  "valid_to": "2024-10-01T19:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 22.72,
+  "value_inc_vat": 23.856,
+  "valid_from": "2024-10-01T18:00:00Z",
+  "valid_to": "2024-10-01T18:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 35.18,
+  "value_inc_vat": 36.939,
+  "valid_from": "2024-10-01T17:30:00Z",
+  "valid_to": "2024-10-01T18:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 33.86,
+  "value_inc_vat": 35.553,
+  "valid_from": "2024-10-01T17:00:00Z",
+  "valid_to": "2024-10-01T17:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 34.6,
+  "value_inc_vat": 36.33,
+  "valid_from": "2024-10-01T16:30:00Z",
+  "valid_to": "2024-10-01T17:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 31.0,
+  "value_inc_vat": 32.55,
+  "valid_from": "2024-10-01T16:00:00Z",
+  "valid_to": "2024-10-01T16:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 30.8,
+  "value_inc_vat": 32.34,
+  "valid_from": "2024-10-01T15:30:00Z",
+  "valid_to": "2024-10-01T16:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 27.0,
+  "value_inc_vat": 28.35,
+  "valid_from": "2024-10-01T15:00:00Z",
+  "valid_to": "2024-10-01T15:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.4,
+  "value_inc_vat": 15.12,
+  "valid_from": "2024-10-01T14:30:00Z",
+  "valid_to": "2024-10-01T15:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.02,
+  "value_inc_vat": 13.671,
+  "valid_from": "2024-10-01T14:00:00Z",
+  "valid_to": "2024-10-01T14:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.6,
+  "value_inc_vat": 14.28,
+  "valid_from": "2024-10-01T13:30:00Z",
+  "valid_to": "2024-10-01T14:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.68,
+  "value_inc_vat": 15.414,
+  "valid_from": "2024-10-01T13:00:00Z",
+  "valid_to": "2024-10-01T13:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.0,
+  "value_inc_vat": 14.7,
+  "valid_from": "2024-10-01T12:30:00Z",
+  "valid_to": "2024-10-01T13:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.18,
+  "value_inc_vat": 15.939,
+  "valid_from": "2024-10-01T12:00:00Z",
+  "valid_to": "2024-10-01T12:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.0,
+  "value_inc_vat": 14.7,
+  "valid_from": "2024-10-01T11:30:00Z",
+  "valid_to": "2024-10-01T12:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.8,
+  "value_inc_vat": 15.54,
+  "valid_from": "2024-10-01T11:00:00Z",
+  "valid_to": "2024-10-01T11:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.8,
+  "value_inc_vat": 15.54,
+  "valid_from": "2024-10-01T10:30:00Z",
+  "valid_to": "2024-10-01T11:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.88,
+  "value_inc_vat": 15.624,
+  "valid_from": "2024-10-01T10:00:00Z",
+  "valid_to": "2024-10-01T10:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.76,
+  "value_inc_vat": 16.548,
+  "valid_from": "2024-10-01T09:30:00Z",
+  "valid_to": "2024-10-01T10:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 17.16,
+  "value_inc_vat": 18.018,
+  "valid_from": "2024-10-01T09:00:00Z",
+  "valid_to": "2024-10-01T09:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.2,
+  "value_inc_vat": 20.16,
+  "valid_from": "2024-10-01T08:30:00Z",
+  "valid_to": "2024-10-01T09:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 20.0,
+  "value_inc_vat": 21.0,
+  "valid_from": "2024-10-01T08:00:00Z",
+  "valid_to": "2024-10-01T08:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.76,
+  "value_inc_vat": 20.748,
+  "valid_from": "2024-10-01T07:30:00Z",
+  "valid_to": "2024-10-01T08:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 20.0,
+  "value_inc_vat": 21.0,
+  "valid_from": "2024-10-01T07:00:00Z",
+  "valid_to": "2024-10-01T07:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 20.32,
+  "value_inc_vat": 21.336,
+  "valid_from": "2024-10-01T06:30:00Z",
+  "valid_to": "2024-10-01T07:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.0,
+  "value_inc_vat": 18.9,
+  "valid_from": "2024-10-01T06:00:00Z",
+  "valid_to": "2024-10-01T06:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.0,
+  "value_inc_vat": 16.8,
+  "valid_from": "2024-10-01T05:30:00Z",
+  "valid_to": "2024-10-01T06:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.4,
+  "value_inc_vat": 17.22,
+  "valid_from": "2024-10-01T05:00:00Z",
+  "valid_to": "2024-10-01T05:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.68,
+  "value_inc_vat": 11.214,
+  "valid_from": "2024-10-01T04:30:00Z",
+  "valid_to": "2024-10-01T05:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.8,
+  "value_inc_vat": 10.29,
+  "valid_from": "2024-10-01T04:00:00Z",
+  "valid_to": "2024-10-01T04:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 3.6,
+  "value_inc_vat": 3.78,
+  "valid_from": "2024-10-01T03:30:00Z",
+  "valid_to": "2024-10-01T04:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 3.36,
+  "value_inc_vat": 3.528,
+  "valid_from": "2024-10-01T03:00:00Z",
+  "valid_to": "2024-10-01T03:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 2.08,
+  "value_inc_vat": 2.184,
+  "valid_from": "2024-10-01T02:30:00Z",
+  "valid_to": "2024-10-01T03:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 3.96,
+  "value_inc_vat": 4.158,
+  "valid_from": "2024-10-01T02:00:00Z",
+  "valid_to": "2024-10-01T02:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 4.39,
+  "value_inc_vat": 4.6095,
+  "valid_from": "2024-10-01T01:30:00Z",
+  "valid_to": "2024-10-01T02:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 5.96,
+  "value_inc_vat": 6.258,
+  "valid_from": "2024-10-01T01:00:00Z",
+  "valid_to": "2024-10-01T01:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.0,
+  "value_inc_vat": 8.4,
+  "valid_from": "2024-10-01T00:30:00Z",
+  "valid_to": "2024-10-01T01:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 7.64,
+  "value_inc_vat": 8.022,
+  "valid_from": "2024-10-01T00:00:00Z",
+  "valid_to": "2024-10-01T00:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.81,
+  "value_inc_vat": 11.3505,
+  "valid_from": "2024-09-30T23:30:00Z",
+  "valid_to": "2024-10-01T00:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.76,
+  "value_inc_vat": 14.448,
+  "valid_from": "2024-09-30T23:00:00Z",
+  "valid_to": "2024-09-30T23:30:00Z",
+  "payment_method": null
+ }
+]

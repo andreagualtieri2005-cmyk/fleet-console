@@ -1,0 +1,50 @@
+[
+ {
+  "code": "AGILE-24-04-03",
+  "direction": "IMPORT",
+  "available_from": "2024-04-03T00:00:00+01:00",
+  "available_to": "2024-10-01T00:00:00+01:00"
+ },
+ {
+  "code": "AGILE-BB-24-04-03",
+  "direction": "IMPORT",
+  "available_from": "2024-04-03T00:00:00+01:00",
+  "available_to": "2024-10-01T00:00:00+01:00"
+ },
+ {
+  "code": "AGILE-OUTGOING-19-05-13",
+  "direction": "EXPORT",
+  "available_from": "2018-01-01T00:00:00Z",
+  "available_to": null
+ },
+ {
+  "code": "AGILE-OUTGOING-BB-23-02-28",
+  "direction": "EXPORT",
+  "available_from": "2023-02-27T00:00:00Z",
+  "available_to": "2025-10-01T00:00:00+01:00"
+ },
+ {
+  "code": "AGILE-24-10-01",
+  "direction": "IMPORT",
+  "available_from": "2024-10-01T00:00:00+01:00",
+  "available_to": null
+ },
+ {
+  "code": "AGILE-BB-24-10-01",
+  "direction": "IMPORT",
+  "available_from": "2024-10-01T00:00:00+01:00",
+  "available_to": "2025-10-01T00:00:00+01:00"
+ },
+ {
+  "code": "COOP-FIX-12M-24-08-28",
+  "direction": "IMPORT",
+  "available_from": "2024-08-28T00:00:00+01:00",
+  "available_to": "2024-09-17T00:00:00+01:00"
+ },
+ {
+  "code": "COOP-PP-VAR-20-04-01",
+  "direction": "IMPORT",
+  "available_from": "2020-03-03T00:00:00Z",
+  "available_to": null
+ }
+]

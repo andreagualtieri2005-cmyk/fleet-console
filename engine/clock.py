@@ -12,13 +12,29 @@ def plan_time_utc(day: date, config: SimConfig) -> datetime:
     return local.replace(tzinfo=ZoneInfo(config.timezone)).astimezone(UTC)
 
 
+def local_midnight_utc(day: date, config: SimConfig) -> datetime:
+    """Start of the local calendar `day`, in UTC."""
+    tz = ZoneInfo(config.timezone)
+    return datetime.combine(day, datetime.min.time(), tzinfo=tz).astimezone(UTC)
+
+
+def slots_utc(start: date, end: date, config: SimConfig) -> list[datetime]:
+    """UTC start of every settlement slot from local `start` to local `end`, inclusive.
+
+    A local day has 48 half-hour slots, or 46/50 on clock-change days.
+    """
+    first = local_midnight_utc(start, config)
+    stop = local_midnight_utc(end + timedelta(days=1), config)
+    step = timedelta(minutes=config.slot_minutes)
+    return [first + i * step for i in range(int((stop - first) / step))]
+
+
 def local_day_hours_utc(day: date, config: SimConfig) -> list[datetime]:
     """UTC start of every hour in the local calendar `day`.
 
     23 or 25 hours on clock-change days, otherwise 24.
     """
-    tz = ZoneInfo(config.timezone)
-    start = datetime.combine(day, datetime.min.time(), tzinfo=tz).astimezone(UTC)
-    end = datetime.combine(day + timedelta(days=1), datetime.min.time(), tzinfo=tz).astimezone(UTC)
+    start = local_midnight_utc(day, config)
+    end = local_midnight_utc(day + timedelta(days=1), config)
     n_hours = int((end - start) / timedelta(hours=1))
     return [start + timedelta(hours=h) for h in range(n_hours)]

@@ -11,6 +11,13 @@ All sources are free and need no API key. Each source gets a small client module
 - Unit rates: `/products/{product_code}/electricity-tariffs/{tariff_code}/standard-unit-rates/`
   with `tariff_code = E-1R-{product_code}-{region}`. Region: `C` (London).
 - Day D prices are published around 16:00 on day D-1 and never change afterwards.
+- Implemented in `engine/data/octopus.py`. Per slot, use the **home** Agile product on sale at that moment (exclude
+  business `-BB-` codes; newest `available_from` if two overlap). 2025 is covered by `AGILE-24-10-01` (import) and
+  `AGILE-OUTGOING-19-05-13` (export); the last import version change was 1 Oct 2024 (from `AGILE-24-04-03`).
+- Import uses `value_inc_vat`; export has no VAT (`inc == exc`). Observed Mar-Apr 2025: import -5.1 to 46.6 p/kWh,
+  export 0 to 22.6 p/kWh (export never negative).
+- Cache: `data/cache/octopus/<tariff>/<YYYY-MM>.json`, written only once the UTC month is complete.
+- A local day has 48 slots, or 46/50 on clock-change days (e.g. 30 Mar 2025 has 46).
 
 ## 2. Household consumption: Low Carbon London (UK Power Networks)
 - Dataset: "Smart Meter Energy Consumption Data in London Households" (London Datastore). Half-hourly kWh,

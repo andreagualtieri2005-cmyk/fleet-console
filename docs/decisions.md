@@ -14,10 +14,15 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-26: Day-ahead solar forecast comes from Open-Meteo's Previous Runs API (`shortwave_radiation_previous_day1`), not the Historical Forecast API. Why: Previous Runs holds forecasts actually issued the day before; Historical Forecast stitches together short-range forecasts and would flatter the plan. Verified available for London over the first period.
 - 2026-11-26: Strict forecast cutoff: `previous_dayN` for hour t is treated as issued at t - N days; for each hour we use `previous_day1` if issued by the plan time (day D-1 at `plan_time_local`, default 16:30 Europe/London, in `config.py`), otherwise `previous_day2`. Tested: no forecast used for planning is issued after the plan time. Why: `previous_day1` is offset hour by hour, so for hours after ~16:30 it comes from a run made after the plan, a look-ahead.
 - 2026-11-26: Known simplification: issue time = model initialisation time; the few hours between a run starting and its data being published are not modelled. Why: Open-Meteo doesn't expose per-run publication times.
+- 2026-11-26: Agile product per slot = the home (non-`-BB-`) Agile product on sale at that moment; newest wins if two overlap. Why: it's the tariff a new customer would have been on at the time, and it stitches version changes automatically.
+- 2026-11-26: Import prices include VAT (5%); export has none. Why: that's what a household actually pays and receives.
+- 2026-11-26: Price client handles 46/50-slot clock-change days and fails loudly on any missing or duplicate slot. Why: silent gaps would corrupt bills. Whether the engine plans variable-length days is still open (step 5).
+- 2026-11-26: Octopus responses are cached per tariff and UTC month, only once the month is complete. Why: published prices never change, so complete months are safe to keep; partial months must be refetched.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
 - 2026-11-26: No runtime dependencies until a step needs one; each is added with a reason. Why: keeps the engine lean and every dependency justified.
+- 2026-11-26: Added `requests` (HTTP for the data clients) and `pandas` (half-hourly series; needed for parquet from step 3). Tests inject a fake HTTP getter instead of adding a mocking library.
 
 ## Later (not in v0)
 - FastAPI + Next.js sandbox (v1)
