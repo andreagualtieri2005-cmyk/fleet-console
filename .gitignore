@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data and outputs (never committed)
+data/*
+!data/README.md
+outputs/
+
+# Secrets
+.env*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

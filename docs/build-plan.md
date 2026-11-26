@@ -3,7 +3,7 @@
 One step per session. Each step ends with working code, tests where relevant, an update to `decisions.md`, a commit and a push.
 Mark steps done here as we go.
 
-- [ ] 1. Repo hygiene: `.gitignore` (Python + `data/` + `outputs/` + `.env*`), `pyproject.toml` (Python 3.12, uv), Makefile (setup / data / run / test / lint), ruff, pytest, `decisions.md`, `data/README.md`.
+- [x] 1. Repo hygiene: `.gitignore` (Python + `data/` + `outputs/` + `.env*`), `pyproject.toml` (Python 3.12, uv), Makefile (setup / data / run / test / lint), ruff, pytest, `decisions.md`, `data/README.md`.
 - [ ] 2. Octopus client: import + export, product discovery, multi-product date ranges, caching + tests.
 - [ ] 3. Low Carbon London loader: subset, clean, parquet; date-mapping function + tests.
 - [ ] 4. Open-Meteo client (actual + historical forecast) + solar model + tests.
