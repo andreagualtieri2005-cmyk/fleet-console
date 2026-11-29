@@ -86,7 +86,7 @@ make run        # simulate April 2025 for 20 homes (~30 s); prints the three bil
 make windows    # forecast windows 1, 2, 4, 8 weeks (~2 min)
 make policies   # replan every 30 min / every 2 h / without correction (~15 min)
 make notebook   # re-run the results notebook on the latest runs
-make test       # 447 tests, no network needed
+make test       # full test suite (~450 tests), no network needed
 ```
 
 `make run` accepts options, e.g. `make run ARGS="--homes 50 --policy replan --start 2025-04-01 --end 2025-04-30"`.

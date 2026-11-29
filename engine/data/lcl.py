@@ -168,8 +168,11 @@ def processed_paths(config: SimConfig) -> tuple[Path, Path]:
 
 
 def load_consumption(config: SimConfig) -> pd.DataFrame:
-    """The processed consumption subset (run `python -m engine.data.lcl` first)."""
-    return pd.read_parquet(processed_paths(config)[0])
+    """The processed consumption subset (run `make data` first)."""
+    path = processed_paths(config)[0]
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found: run `make data` first (see README)")
+    return pd.read_parquet(path)
 
 
 def main() -> None:

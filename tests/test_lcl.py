@@ -12,6 +12,7 @@ from engine.data.lcl import (
     build_subset,
     download_zip,
     filter_rows,
+    load_consumption,
     read_chunks,
     scan_coverage,
     select_households,
@@ -126,3 +127,8 @@ def test_download_skipped_when_zip_present(tmp_path: Path) -> None:
     # Wrong URL: any network call would fail, so success means no download happened.
     config = replace(config, lcl_zip_bytes=10, lcl_download_url="http://invalid.invalid/")
     assert download_zip(config) == path
+
+
+def test_missing_processed_data_says_what_to_do(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="make data"):
+        load_consumption(config_for(tmp_path))
