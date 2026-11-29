@@ -20,5 +20,5 @@ Mark steps done here as we go.
 - [x] Number of homes for v0 runs: 20 by default (`--homes` for more).
 - [x] Battery may export stored grid energy (pure arbitrage): yes.
 - [x] Variable-length days: plan 46/50-slot clock-change days like any other day.
-- [ ] Re-plan frequency (every 30 min vs every 2 h). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
+- [x] Re-plan frequency: every 2 h by default (`replan_every_slots = 4`). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
 - [ ] Final project name.

@@ -16,9 +16,14 @@ from engine.score import bill_gbp
 from engine.simulate import simulate_day
 
 BATTERY = Battery(capacity_kwh=10.0, power_kw=5.0)
-NO_CORRECTION = SimConfig(execution_policy="replan", intraday_correction=False)
+NO_CORRECTION = SimConfig(
+    execution_policy="replan", intraday_correction=False, replan_every_slots=1
+)
 WITH_CORRECTION = SimConfig(
-    execution_policy="replan", intraday_load_error_decay=0.7, intraday_solar_error_decay=0.8
+    execution_policy="replan",
+    intraday_load_error_decay=0.7,
+    intraday_solar_error_decay=0.8,
+    replan_every_slots=1,
 )
 
 

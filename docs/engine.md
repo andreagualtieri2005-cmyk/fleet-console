@@ -59,7 +59,7 @@ Model predictive control (rolling horizon) within the day:
 - Inputs for the remaining slots: known prices, and the day-ahead forecasts for load and solar (v0). In v2, forecasts may also update during the day.
 - Execute only the slots up to the next re-plan point with actual load and solar, then repeat. The horizon shrinks: 48, 47, ... slots.
 - New information at each re-plan point = actual load and solar of the slots just finished → actual SoC.
-- Parameter `replan_every_slots` (default 1 = every 30 min; 4 = every 2 h if runtime is too high). Measure and log runtime.
+- Parameter `replan_every_slots`: default 4 = every 2 h (decided after measuring runtime); 1 = every 30 min. Runtime is logged.
 - **Without new information `replan` reproduces the plan**: with the same forecasts and SoC as planned, the optimal rest
   of the day is the rest of the original plan. It only differs where execution clipped the plan (tested). So v0 adds
   an **intraday error correction**: at each re-plan point the remaining load and solar forecasts are shifted by the

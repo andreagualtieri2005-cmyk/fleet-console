@@ -81,8 +81,8 @@ class SimConfig:
     # --- Optimiser and execution ---
     solver_time_limit_s: float = 30.0
     execution_policy: str = "follow_plan"  # key in engine.execute.POLICIES
-    # replan: re-optimise the rest of the day every this many slots (1 = every 30 min).
-    replan_every_slots: int = 1
+    # replan: re-optimise the rest of the day every this many slots (4 = every 2 h; 1 = 30 min).
+    replan_every_slots: int = 4
     # replan: shift the remaining forecasts by the last finished slot's error, fading per slot.
     intraday_correction: bool = True
     # Fade per slot (AR(1) of forecast errors). None = estimate from the warm-up days.
