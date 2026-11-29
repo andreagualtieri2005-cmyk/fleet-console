@@ -7,7 +7,7 @@ Mark steps done here as we go.
 - [x] 2. Octopus client: import + export, product discovery, multi-product date ranges, caching + tests.
 - [x] 3. Low Carbon London loader: subset, clean, parquet; date-mapping function + tests.
 - [x] 4. Open-Meteo client (actual via Historical Weather API + day-ahead forecast via Previous Runs API) + solar model + tests.
-- [ ] 5. Optimiser (any horizon, starting SoC) + sanity tests.
+- [x] 5. Optimiser (any horizon, starting SoC) + sanity tests.
 - [ ] 6. Forecast rule + warm-up handling + tests.
 - [ ] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.
 - [ ] 8. Fleet generator + CLI run over a date range.
@@ -18,7 +18,7 @@ Mark steps done here as we go.
 ## Open decisions (owner: Andrea)
 - [x] Simulation period for the first results: 1-30 Apr 2025, warm-up 3-31 Mar 2025; full year 2025 later.
 - [ ] Number of homes for v0 runs (suggested 20). Needed before step 8.
-- [ ] Whether the battery may export stored grid energy (pure arbitrage) or only solar/stored solar. Needed before step 5.
-- [ ] Variable-length days: should the engine plan 46/50-slot clock-change days, or should periods avoid them? Needed before step 5.
+- [x] Battery may export stored grid energy (pure arbitrage): yes.
+- [x] Variable-length days: plan 46/50-slot clock-change days like any other day.
 - [ ] Re-plan frequency (every 30 min vs every 2 h), after measuring runtime in step 10.
 - [ ] Final project name.

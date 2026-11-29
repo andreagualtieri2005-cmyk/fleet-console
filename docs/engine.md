@@ -15,16 +15,23 @@ intraday re-planning and hindsight.
 
 **Inputs:** import price, export price, load forecast, solar forecast (one value per slot); battery parameters; starting state of charge (SoC).
 
-**Variables per slot:** charge, discharge, SoC, grid import, grid export (all kWh).
+**Variables per slot:** charge, discharge, SoC, grid import, grid export, curtailed solar (all kWh).
 
 **Constraints:**
-- Energy balance: `solar + import + discharge = load + charge + export`
+- Energy balance: `solar - curtailed + import + discharge = load + charge + export` (curtailment keeps the problem
+  feasible when solar exceeds load + charging + export limit, and lets the plan switch solar off when importing pays)
 - SoC continuity: `soc[t] = soc[t-1] + charge * eta_c - discharge / eta_d`
 - `soc_min <= soc <= capacity` (soc_min e.g. 10% of capacity)
 - charge, discharge per slot <= `power_kw x 0.5`
 - export per slot <= export limit (default 3.68 kW x 0.5 h, typical UK domestic limit)
 - **End-of-day rule:** `soc[end of day] >= soc[start of day]`, so the optimiser can't "win" by emptying the battery at midnight. Applies to plan, re-plans and hindsight.
 - **Grid direction:** if import price can drop below export price (e.g. negative prices), the LP may import and export in the same slot. Prevent this with a binary variable (MILP) and add a test case.
+- **Battery direction:** a second binary prevents charging and discharging in the same slot (with negative prices the LP
+  would otherwise do it to waste energy for profit). Verified: relaxing both binaries produces simultaneous flows.
+- Import per slot <= `import_limit_kw x 0.5` (23 kW, a 100 A supply); also the big-M for the grid binary.
+- The battery may export energy it charged from the grid (arbitrage), as Agile Outgoing allows.
+- Implemented in `engine/optimise.py: optimise(...)`; infeasible inputs raise `ValueError`. Median solve 17 ms for 48
+  slots. Clock-change days (46/50 slots) need nothing special.
 
 **Objective:** minimise `sum(import x import_price - export x export_price)`.
 Optional `wear_cost_p_per_kwh` (default 0) per kWh discharged, for v2.

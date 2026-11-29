@@ -56,6 +56,17 @@ class SimConfig:
     # Max page size accepted by the Octopus API.
     octopus_page_size: int = 1500
 
+    # --- Battery and grid ---
+    round_trip_efficiency: float = 0.9  # split evenly: eta_charge = eta_discharge = sqrt(0.9)
+    soc_min_share: float = 0.10  # lowest allowed state of charge, as a share of capacity
+    soc_start_share: float = 0.50  # state of charge on the first simulated day
+    export_limit_kw: float = 3.68  # typical UK domestic export limit (G98)
+    import_limit_kw: float = 23.0  # 100 A supply at 230 V; also bounds the optimiser's binaries
+    wear_cost_p_per_kwh: float = 0.0  # cost per kWh discharged (v2)
+
+    # --- Optimiser ---
+    solver_time_limit_s: float = 30.0
+
     # --- Low Carbon London consumption ---
     lcl_download_url: str = (
         "https://data.london.gov.uk/download/vqm0d/04feba67-f1a3-4563-98d0-f3071e3d56d1/"

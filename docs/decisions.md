@@ -29,12 +29,19 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: Hourly radiation (mean over the preceding hour) is given to both half-hours of that hour, not interpolated. Why: conserves energy and doesn't shift sunshine by 30 min.
 - 2026-11-29: Solar = horizontal irradiance x kWp x performance ratio 0.8; no tilt, orientation or temperature effects. Why: enough for v0 bills; documented as a simplification.
 - 2026-11-29: Open-Meteo data (CC BY 4.0) is used through the free API, which is for non-commercial use. Why: fine for a demo; a commercial deployment would need their paid API.
+- 2026-11-29: The battery may export energy charged from the grid (pure arbitrage). Why: Agile Outgoing allows it and real Agile battery owners do it; the export limit still applies.
+- 2026-11-29: Clock-change days (46/50 slots) are planned like any other day. Why: the optimiser takes any horizon, so supporting them costs nothing; prices, weather and LCL already give 46/50-slot local days.
+- 2026-11-29: Two binaries per slot: no import+export, no charge+discharge. Why: with negative prices the plain LP does both to consume paid energy; neither is physically possible for one meter or one battery.
+- 2026-11-29: Solar curtailment is an optimiser variable. Why: without it, high solar plus the export limit can make the problem infeasible; with negative prices switching solar off is also the real best action.
+- 2026-11-29: Import limited to 23 kW (100 A at 230 V). Why: physically realistic, and a finite bound is needed for the grid binary.
+- 2026-11-29: An infeasible plan raises an error rather than relaxing constraints. Why: silent relaxation would hide bugs. Note for step 10: late-day re-plans may not be able to meet the end-of-day rule; decide how to handle it then.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
 - 2026-11-26: No runtime dependencies until a step needs one; each is added with a reason. Why: keeps the engine lean and every dependency justified.
 - 2026-11-26: Added `requests` (HTTP for the data clients) and `pandas` (half-hourly series; needed for parquet from step 3). Tests inject a fake HTTP getter instead of adding a mocking library.
 - 2026-11-29: Added `pyarrow`. Why: pandas needs it to read and write parquet.
+- 2026-11-29: Added `pulp` (4.x) and `highspy`. Why: readable MILP formulation (as `engine.md` specifies) with the fast HiGHS solver. PuLP 4 changed its API (`problem.add_variable`, `LpSolveStatus`).
 
 ## Later (not in v0)
 - FastAPI + Next.js sandbox (v1)
