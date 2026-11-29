@@ -90,3 +90,25 @@ def test_misaligned_inputs_raise() -> None:
             good.solar_forecast_kwh,
             good.solar_actual_kwh,
         )
+
+
+def test_expected_soc_uses_actual_soc_at_plan_time() -> None:
+    from engine.optimise import PLAN_COLUMNS, Plan
+    from engine.simulate import expected_soc_at_next_plan
+
+    index = pd.date_range("2025-03-31 23:00", periods=48, freq="30min", tz="UTC")
+    planned = pd.DataFrame(0.0, index=index, columns=PLAN_COLUMNS)
+    planned.iloc[40:44, planned.columns.get_loc("charge_kwh")] = 1.0  # after 16:30 BST
+    eta = np.sqrt(CONFIG.round_trip_efficiency)
+    planned["soc_kwh"] = 4.0 + (planned["charge_kwh"] * eta).cumsum()
+    plan = Plan(planned, 0.0, 0.0)
+    # Execution ran 1 kWh above plan all day (e.g. a clipped discharge in the morning).
+    executed = planned.copy()
+    executed["soc_kwh"] += 1.0
+    expected = expected_soc_at_next_plan(DAY, plan, executed, 4.0, BATTERY, CONFIG)
+    assert expected == pytest.approx(planned["soc_kwh"].iloc[-1] + 1.0)
+    # A deviation that only happens after 16:30 is not known at plan time.
+    late = planned.copy()
+    late.loc[late.index >= pd.Timestamp("2025-04-01 15:30", tz="UTC"), "soc_kwh"] += 2.0
+    expected = expected_soc_at_next_plan(DAY, plan, late, 4.0, BATTERY, CONFIG)
+    assert expected == pytest.approx(planned["soc_kwh"].iloc[-1])

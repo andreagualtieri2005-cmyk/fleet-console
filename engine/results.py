@@ -48,11 +48,14 @@ def list_runs(outputs_dir: Path) -> pd.DataFrame:
                 "homes": c["fleet_homes"],
                 "seed": c["fleet_seed"],
                 "window": c["forecast_window_weeks"],
+                "replan_every": c.get("replan_every_slots", 1),
+                "correction": c.get("intraday_correction", True),
                 "start": c["sim_start_date"],
                 "end": c["sim_end_date"],
             }
         )
-    columns = ["run_dir", "policy", "homes", "seed", "window", "start", "end"]
+    columns = ["run_dir", "policy", "homes", "seed", "window", "replan_every", "correction"]
+    columns += ["start", "end"]
     return pd.DataFrame(rows, columns=columns)
 
 
@@ -144,3 +147,34 @@ def window_comparison(runs: list[Run]) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows).set_index("window_weeks").sort_index()
+
+
+def policy_label(config: dict[str, Any]) -> str:
+    """Short name for an execution policy setup, e.g. 'replan every 30 min'."""
+    if config["execution_policy"] != "replan":
+        return config["execution_policy"]
+    minutes = config["replan_every_slots"] * config["slot_minutes"]
+    every = f"{minutes} min" if minutes < 60 else f"{minutes // 60} h"
+    suffix = "" if config.get("intraday_correction", True) else ", no correction"
+    return f"replan every {every}{suffix}"
+
+
+def policy_comparison(runs: list[Run]) -> pd.DataFrame:
+    """Saving, regret and runtime side by side, one row per execution policy setup."""
+    rows = []
+    for run in runs:
+        fleet = run.summary["fleet"]
+        solves = run.summary.get("replan_solves", 0)
+        solve_s = run.summary.get("replan_solve_s", 0.0)
+        rows.append(
+            {
+                "policy": policy_label(run.config),
+                "saving_gbp": fleet["saving_gbp"],
+                "regret_gbp": fleet["regret_gbp"],
+                "regret_share": fleet["regret_share_of_potential"],
+                "runtime_s": run.summary["runtime_s"],
+                "solves": solves,
+                "ms_per_solve": 1000 * solve_s / solves if solves else float("nan"),
+            }
+        )
+    return pd.DataFrame(rows).set_index("policy")

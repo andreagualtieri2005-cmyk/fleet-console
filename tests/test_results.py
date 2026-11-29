@@ -1,5 +1,6 @@
 """Results helpers on small synthetic run folders written by the real CLI."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pandas as pd
@@ -15,6 +16,8 @@ from engine.results import (
     list_runs,
     load_run,
     period_table,
+    policy_comparison,
+    policy_label,
     window_comparison,
     worst_home_day,
 )
@@ -42,12 +45,18 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> Path:
             get_json=Router(),
             consumption=consumption,
         )
+    replan_base = replace(base, intraday_load_error_decay=0.6, intraday_solar_error_decay=0.8)
+    main(
+        ["--start", "2025-03-31", "--end", "2025-04-01", "--homes", "3", "--policy", "replan",
+         "--replan-every", "4"],
+        base_config=replan_base, get_json=Router(), consumption=consumption,
+    )  # fmt: skip
     return tmp / "outputs"
 
 
 def test_list_and_find_runs(outputs: Path) -> None:
     runs = list_runs(outputs)
-    assert sorted(runs["window"]) == [1, 2]
+    assert sorted(runs.loc[runs["policy"] == "follow_plan", "window"]) == [1, 2]
     assert (runs["homes"] == 3).all()
     assert latest_run(outputs, window=2) is not None
     assert latest_run(outputs, window=8) is None
@@ -89,3 +98,17 @@ def test_forecast_accuracy_and_window_comparison(outputs: Path) -> None:
     assert table.loc[1, "regret_share"] == pytest.approx(
         table.loc[1, "regret_gbp"] / table.loc[1, "potential_saving_gbp"]
     )
+
+
+def test_policy_labels_and_comparison(outputs: Path) -> None:
+    follow = load_run(latest_run(outputs, policy="follow_plan", window=1))
+    rep = load_run(latest_run(outputs, policy="replan", replan_every=4))
+    assert policy_label(follow.config) == "follow_plan"
+    assert policy_label(rep.config) == "replan every 2 h"
+    assert policy_label(rep.config | {"replan_every_slots": 1, "intraday_correction": False}) == (
+        "replan every 30 min, no correction"
+    )
+    table = policy_comparison([follow, rep])
+    assert table.loc["replan every 2 h", "solves"] == 3 * 2 * 12
+    assert table.loc["replan every 2 h", "ms_per_solve"] > 0
+    assert table.loc["follow_plan", "solves"] == 0

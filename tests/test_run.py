@@ -93,3 +93,33 @@ def test_soc_carries_over_days(tmp_path: Path) -> None:
         np.testing.assert_allclose(home["soc_start_kwh"].iloc[1:], home["soc_end_kwh"].iloc[:-1])
     slots = pd.read_parquet(run_dir / "slots.parquet")
     assert len(slots) == 2 * (46 + 48 + 48)
+
+
+def test_cli_replan_run(tmp_path: Path) -> None:
+    base = SimConfig(
+        cache_dir=tmp_path / "cache", outputs_dir=tmp_path / "outputs",
+        intraday_load_error_decay=0.6, intraday_solar_error_decay=0.8,
+    )  # fmt: skip
+    run_dir = main(
+        ["--start", "2025-04-01", "--end", "2025-04-01", "--homes", "2", "--policy", "replan",
+         "--replan-every", "4"],
+        base_config=base, get_json=Router(), consumption=synthetic_consumption(base),
+    )  # fmt: skip
+    assert run_dir.name.endswith("_replan_h2_s42_w4_r4")
+    daily = pd.read_parquet(run_dir / "daily.parquet")
+    assert (daily["replan_solves"] == 12).all()
+    summary = json.loads((run_dir / "summary.json").read_text())
+    assert summary["replan_solves"] == 24
+    config = json.loads((run_dir / "config.json").read_text())
+    assert config["intraday_load_error_decay"] == 0.6
+
+
+def test_cli_replan_without_correction(tmp_path: Path) -> None:
+    base = SimConfig(cache_dir=tmp_path / "cache", outputs_dir=tmp_path / "outputs")
+    run_dir = main(
+        ["--start", "2025-04-01", "--end", "2025-04-01", "--homes", "2", "--policy", "replan",
+         "--replan-every", "8", "--no-correction"],
+        base_config=base, get_json=Router(), consumption=synthetic_consumption(base),
+    )  # fmt: skip
+    assert run_dir.name.endswith("_r8_nc")
+    assert json.loads((run_dir / "config.json").read_text())["intraday_correction"] is False

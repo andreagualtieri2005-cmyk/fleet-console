@@ -60,6 +60,19 @@ Model predictive control (rolling horizon) within the day:
 - Execute only the slots up to the next re-plan point with actual load and solar, then repeat. The horizon shrinks: 48, 47, ... slots.
 - New information at each re-plan point = actual load and solar of the slots just finished → actual SoC.
 - Parameter `replan_every_slots` (default 1 = every 30 min; 4 = every 2 h if runtime is too high). Measure and log runtime.
+- **Without new information `replan` reproduces the plan**: with the same forecasts and SoC as planned, the optimal rest
+  of the day is the rest of the original plan. It only differs where execution clipped the plan (tested). So v0 adds
+  an **intraday error correction**: at each re-plan point the remaining load and solar forecasts are shifted by the
+  error of the slot just finished, fading per slot (`decay^(h+1)`); the decay is the AR(1) coefficient of forecast
+  errors measured on the warm-up days (`engine/intraday.py`). `--no-correction` runs the plain version as a reference.
+- End-of-day rule in re-plans: SoC back to the start-of-day SoC, **relaxed to what is still reachable** at full charging
+  power (late re-plans could otherwise be infeasible).
+- Implemented in `engine/execute.py: replan`; `follow_plan` and `replan` share `execute_slot`. CLI: `--policy replan
+  --replan-every N [--no-correction]`; `make policies` runs the comparison.
+
+**Day-ahead plan SoC (all policies):** day D is planned at 16:30 on D-1, before D-1 ends, so the plan starts from the
+SoC expected at midnight: the actual SoC at 16:30 plus the plan's charge/discharge for the rest of D-1
+(`engine/simulate.py: expected_soc_at_next_plan`). Execution then starts from the actual SoC.
 
 **`rule` (optional, later)**
 Follow the plan, but if actual load exceeds forecast in a high-price slot, cover the extra from the battery; if there is more solar than forecast, store it rather than export when there is room.
@@ -86,8 +99,8 @@ make run ARGS="--homes 50"   # all arguments default to engine/config.py
 - Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
 - `<run_id>` = timestamp + policy, homes, seed, window. Files: `fleet.parquet`, `daily.parquet` (one row per home per
   day), `slots.parquet` (half-hourly detail), `config.json`, `summary.json`. Summary is also split by solar / no solar.
-- First run (April 2025, 20 homes, 25 s): no battery £552.93, plan £229.60, hindsight £137.56; saving £323.33, regret
-  £92.04 = 22.2% of the potential saving.
+- April 2025, 20 homes, `follow_plan`, 25 s: no battery £552.93, plan £220.61, hindsight £128.62; saving £332.32, regret
+  £91.99 = 21.7% of the potential saving.
 - Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
   1. Period summary (three bills, saving, regret)
   2. Day by day (three bills per day)
@@ -95,9 +108,12 @@ make run ARGS="--homes 50"   # all arguments default to engine/config.py
 - Comparisons: `forecast_window_weeks` = 1, 2, 4, 8; execution policy `follow_plan` vs `replan`.
 - Reproduce: `make windows` (four runs, ~2 min) then `make notebook` (executes it in place). Analysis logic lives in
   `engine/results.py` (tested); charts in `notebooks/charts.py`. The notebook is committed with outputs.
-- First results (April 2025, 20 homes, 4-week window): saving £323, regret £92 = 22% of the potential saving. Regret by
-  window: 25.4% (1 wk), 23.3% (2), 22.2% (4), 21.4% (8): longer windows win despite more spring over-forecast,
+- Results (April 2025, 20 homes, 4-week window): saving £332, regret £92 = 21.7% of the potential saving. Regret by
+  window: 25.0% (1 wk), 22.9% (2), 21.7% (4), 20.9% (8): longer windows win despite more spring over-forecast,
   because the half-hour shape improves and over-forecasting is the cheaper error.
+- Policies (4-week window): `follow_plan` 21.7% (0.4 min); `replan` every 30 min without correction 21.5% (6.4 min);
+  with correction every 2 h 20.7% (2.1 min), every 30 min 18.8% (6.6 min, ~13 ms per solve). Measured decays: load
+  0.59, solar 0.76 per slot.
 
 ## 7. Sanity checks (must exist as tests)
 - SoC never leaves `[soc_min, capacity]`; charge/discharge never exceed power limits.

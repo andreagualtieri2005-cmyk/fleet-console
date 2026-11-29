@@ -231,3 +231,29 @@ def window_comparison(table: pd.DataFrame):
     right.margins(y=0.15)
     fig.tight_layout()
     return fig
+
+
+def policy_comparison(table: pd.DataFrame):
+    """Regret share and runtime per execution policy (two panels, one axis each)."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.5, 3.6))
+    labels = [label.replace(", ", ",\n").replace("replan ", "replan\n") for label in table.index]
+    left.bar(labels, table["regret_share"] * 100, width=0.6, color=COLORS["regret"], zorder=2)
+    for i, v in enumerate(table["regret_share"] * 100):
+        left.annotate(f"{v:.1f}%", (i, v), xytext=(0, 3), textcoords="offset points",
+                      ha="center", fontsize=8, color=COLORS["ink_secondary"])  # fmt: skip
+    left.set_title("Regret, % of potential saving")
+    left.set_ylabel("%")
+    left.margins(y=0.15)
+
+    minutes = table["runtime_s"] / 60
+    right.bar(labels, minutes, width=0.6, color=COLORS["ink_secondary"], zorder=2)
+    for i, v in enumerate(minutes):
+        right.annotate(f"{v:.1f}", (i, v), xytext=(0, 3), textcoords="offset points",
+                       ha="center", fontsize=8, color=COLORS["ink_secondary"])  # fmt: skip
+    right.set_title("Runtime for the whole run, minutes")
+    right.set_ylabel("min")
+    right.margins(y=0.15)
+    for ax in (left, right):
+        ax.tick_params(axis="x", labelsize=8)
+    fig.tight_layout()
+    return fig

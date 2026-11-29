@@ -12,7 +12,7 @@ Mark steps done here as we go.
 - [x] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.
 - [x] 8. Fleet generator + CLI run over a date range.
 - [x] 9. Results notebook: three zoom levels + forecast-window comparison.
-- [ ] 10. `replan` execution policy + runtime measurement + `follow_plan` vs `replan` comparison.
+- [x] 10. `replan` execution policy + runtime measurement + `follow_plan` vs `replan` comparison.
 - [ ] 11. README for v0: what it does, what's real vs simulated, how to run, first results.
 
 ## Open decisions (owner: Andrea)
@@ -20,5 +20,5 @@ Mark steps done here as we go.
 - [x] Number of homes for v0 runs: 20 by default (`--homes` for more).
 - [x] Battery may export stored grid energy (pure arbitrage): yes.
 - [x] Variable-length days: plan 46/50-slot clock-change days like any other day.
-- [ ] Re-plan frequency (every 30 min vs every 2 h), after measuring runtime in step 10.
+- [ ] Re-plan frequency (every 30 min vs every 2 h). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
 - [ ] Final project name.

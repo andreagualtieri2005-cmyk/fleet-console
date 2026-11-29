@@ -1,34 +1,39 @@
 """One home, one day: plan on forecasts, execute on actuals, hindsight, no battery, score."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import pandas as pd
 
-from engine.battery import Battery
+from engine.battery import Battery, efficiencies
+from engine.clock import plan_time_utc
 from engine.config import SimConfig
 from engine.execute import execute
-from engine.optimise import optimise
+from engine.inputs import DayInputs
+from engine.optimise import Plan, optimise
 from engine.score import bill_gbp, no_battery_flows, soc_adjustment_gbp
 
 
-@dataclass(frozen=True)
-class DayInputs:
-    """Everything known about one home's day. All series share the day's slot index (UTC)."""
+def expected_soc_at_next_plan(
+    day: date, plan: Plan, executed: pd.DataFrame, soc_start_kwh: float, battery: Battery,
+    config: SimConfig,
+) -> float:  # fmt: skip
+    """End-of-day SoC as known when tomorrow is planned (today at `plan_time_local`).
 
-    import_price_p_per_kwh: pd.Series
-    export_price_p_per_kwh: pd.Series
-    load_forecast_kwh: pd.Series
-    load_actual_kwh: pd.Series
-    solar_forecast_kwh: pd.Series
-    solar_actual_kwh: pd.Series
-
-    def __post_init__(self) -> None:
-        index = self.import_price_p_per_kwh.index
-        for name, series in vars(self).items():
-            if not series.index.equals(index):
-                raise ValueError(f"{name} is not on the same slot index as the prices")
+    Actual SoC at the plan time, plus the day-ahead plan's charge/discharge for the slots still to
+    come. Only what happens to the plan after the plan time is unknown. Without a UTC slot index
+    (plain test inputs) it falls back to the plan's end SoC.
+    """
+    if not isinstance(executed.index, pd.DatetimeIndex):
+        return float(plan.slots["soc_kwh"].iloc[-1])
+    plan_time = plan_time_utc(day + timedelta(days=1), config)
+    finished = executed.index + timedelta(minutes=config.slot_minutes) <= plan_time
+    soc_now = float(executed["soc_kwh"][finished].iloc[-1]) if finished.any() else soc_start_kwh
+    eta_c, eta_d = efficiencies(config)
+    rest = plan.slots[~finished]
+    delta = float((rest["charge_kwh"] * eta_c - rest["discharge_kwh"] / eta_d).sum())
+    return min(max(soc_now + delta, battery.soc_min_kwh(config)), battery.capacity_kwh)
 
 
 @dataclass(frozen=True)
@@ -47,8 +52,16 @@ def simulate_day(
     battery: Battery,
     soc_start_kwh: float,
     config: SimConfig,
+    plan_soc_kwh: float | None = None,
 ) -> DayResult:
-    """Run the daily loop for one home. The end-of-day rule keeps SoC >= `soc_start_kwh`."""
+    """Run the daily loop for one home.
+
+    `soc_start_kwh` is the actual SoC at the start of the day; `plan_soc_kwh` the SoC expected at
+    plan time (day D-1, 16:30: see `expected_soc_at_next_plan`), which the day-ahead plan starts
+    from (defaults to the actual).
+    End-of-day rule: SoC at the end >= the SoC the day (or plan) started from.
+    """
+    plan_soc = soc_start_kwh if plan_soc_kwh is None else plan_soc_kwh
     imp, exp = inputs.import_price_p_per_kwh, inputs.export_price_p_per_kwh
     load, solar = inputs.load_actual_kwh, inputs.solar_actual_kwh
 
@@ -58,11 +71,11 @@ def simulate_day(
         inputs.load_forecast_kwh,
         inputs.solar_forecast_kwh,
         battery,
-        soc_start_kwh,
-        soc_start_kwh,
+        plan_soc,
+        plan_soc,
         config,
     )
-    executed = execute(plan, load, solar, battery, soc_start_kwh, config)
+    executed = execute(plan, inputs, battery, soc_start_kwh, config)
     hindsight = optimise(imp, exp, load, solar, battery, soc_start_kwh, soc_start_kwh, config)
     no_battery = no_battery_flows(load, solar, config)
 
@@ -88,6 +101,12 @@ def simulate_day(
         "kwh_curtailed": float(executed["curtailed_kwh"].sum()),
         "soc_start_kwh": soc_start_kwh,
         "soc_end_kwh": soc_end,
+        "planned_soc_end_kwh": float(plan.slots["soc_kwh"].iloc[-1]),
+        "expected_soc_end_kwh": expected_soc_at_next_plan(
+            day, plan, executed, soc_start_kwh, battery, config
+        ),
+        "replan_solves": executed.attrs.get("solves", 0),
+        "replan_solve_s": executed.attrs.get("solve_time_s", 0.0),
         "plan_solve_s": plan.solve_time_s,
         "hindsight_solve_s": hindsight.solve_time_s,
     }

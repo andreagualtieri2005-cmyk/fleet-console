@@ -20,11 +20,12 @@ from typing import Any
 import pandas as pd
 
 from engine.config import SimConfig
-from engine.consumption import ConsumptionData, actual_load_kwh, forecast_load_kwh
+from engine.consumption import ConsumptionData, actual_load_kwh, forecast_load_kwh, warmup_start
 from engine.data.http import GetJson, make_http_get_json
 from engine.data.octopus import get_prices
 from engine.data.weather import get_actual_weather, get_day_ahead_irradiance
 from engine.fleet import Home, fleet_frame, generate_fleet
+from engine.intraday import estimate_load_decay, estimate_solar_decay
 from engine.simulate import DayInputs, simulate_day
 from engine.solar import solar_kwh
 
@@ -52,15 +53,46 @@ class RunResult:
 def load_inputs(
     config: SimConfig, get_json: GetJson, consumption: ConsumptionData | None = None
 ) -> RunInputs:
-    """Prices and weather for the simulation period, plus the processed consumption subset."""
+    """Prices and weather for the simulation period, plus the processed consumption subset.
+
+    Weather also covers the warm-up days when the solar error decay has to be estimated.
+    """
     start, end = config.sim_start_date, config.sim_end_date
+    weather_start = warmup_start(config) if _needs_solar_decay(config) else start
     return RunInputs(
         prices=get_prices(start, end, config, get_json),
-        irradiance_actual_w_per_m2=get_actual_weather(start, end, config, get_json)[
+        irradiance_actual_w_per_m2=get_actual_weather(weather_start, end, config, get_json)[
             "irradiance_w_per_m2"
         ],
-        irradiance_forecast_w_per_m2=get_day_ahead_irradiance(start, end, config, get_json),
+        irradiance_forecast_w_per_m2=get_day_ahead_irradiance(weather_start, end, config, get_json),
         consumption=consumption or ConsumptionData.load(config),
+    )
+
+
+def _uses_correction(config: SimConfig) -> bool:
+    return config.execution_policy == "replan" and config.intraday_correction
+
+
+def _needs_solar_decay(config: SimConfig) -> bool:
+    return _uses_correction(config) and config.intraday_solar_error_decay is None
+
+
+def with_error_decays(config: SimConfig, inputs: RunInputs) -> SimConfig:
+    """Fill in intraday error decays not set in config, measured on the warm-up days only."""
+    if not _uses_correction(config):
+        return config
+    first = warmup_start(config)
+    days = [first + timedelta(days=i) for i in range((config.sim_start_date - first).days)]
+    load_decay = config.intraday_load_error_decay
+    if load_decay is None:
+        load_decay = estimate_load_decay(inputs.consumption, days, config)
+    solar_decay = config.intraday_solar_error_decay
+    if solar_decay is None:
+        solar_decay = estimate_solar_decay(
+            inputs.irradiance_actual_w_per_m2, inputs.irradiance_forecast_w_per_m2, days, config
+        )
+    return replace(
+        config, intraday_load_error_decay=load_decay, intraday_solar_error_decay=solar_decay
     )
 
 
@@ -75,6 +107,7 @@ def run_simulation(inputs: RunInputs, fleet: Sequence[Home], config: SimConfig) 
     """Every home, every day from `sim_start_date` to `sim_end_date`; SoC carries over days."""
     started = time.perf_counter()
     soc = {h.home_id: config.soc_start_share * h.battery.capacity_kwh for h in fleet}
+    plan_soc = dict(soc)  # end-of-day SoC as known at the next plan time (16:30)
     summaries, slots = [], []
     day = config.sim_start_date
     while day <= config.sim_end_date:
@@ -94,9 +127,11 @@ def run_simulation(inputs: RunInputs, fleet: Sequence[Home], config: SimConfig) 
                 solar_kwh(irr_actual, home.solar_kwp, config).rename(None),
             )
             result = simulate_day(
-                day, home.home_id, day_inputs, home.battery, soc[home.home_id], config
-            )
+                day, home.home_id, day_inputs, home.battery, soc[home.home_id], config,
+                plan_soc_kwh=plan_soc[home.home_id],
+            )  # fmt: skip
             soc[home.home_id] = result.soc_end_kwh
+            plan_soc[home.home_id] = result.summary["expected_soc_end_kwh"]
             summaries.append(result.summary)
             slots.append(result.slots)
         day += timedelta(days=1)
@@ -125,6 +160,8 @@ def summarise(result: RunResult) -> dict[str, Any]:
         "home_days": len(daily),
         "days": int(daily["date"].nunique()),
         "runtime_s": result.runtime_s,
+        "replan_solves": int(daily["replan_solves"].sum()),
+        "replan_solve_s": float(daily["replan_solve_s"].sum()),
         "fleet": totals(daily),
         "with_solar": totals(daily[daily["solar_kwp"] > 0])
         if (daily["solar_kwp"] > 0).any()
@@ -142,6 +179,19 @@ def format_summary(summary: dict[str, Any], config: SimConfig) -> str:
         f"forecast window {config.forecast_window_weeks}w | seed {config.fleet_seed}",
         f"{summary['home_days']} home-days ({summary['fleet']['homes']} homes x "
         f"{summary['days']} days) in {summary['runtime_s']:.1f}s",
+    ]
+    if config.execution_policy == "replan":
+        correction = (
+            f"intraday correction on (decay per slot: load {config.intraday_load_error_decay:.2f}, "
+            f"solar {config.intraday_solar_error_decay:.2f})"
+            if config.intraday_correction
+            else "intraday correction off"
+        )
+        lines.append(
+            f"re-plan every {config.replan_every_slots} slot(s), {correction}; "
+            f"{summary['replan_solves']} solves, {summary['replan_solve_s']:.1f}s solving"
+        )
+    lines += [
         "",
         f"{'':16}{'homes':>6}{'no battery':>12}{'plan':>10}{'hindsight':>11}"
         f"{'saving':>10}{'regret':>9}{'regret %':>10}",
@@ -167,6 +217,8 @@ def run_id(config: SimConfig, now: datetime) -> str:
     return (
         f"{now:%Y%m%d-%H%M%S}_{config.execution_policy}_h{config.fleet_homes}"
         f"_s{config.fleet_seed}_w{config.forecast_window_weeks}"
+        + (f"_r{config.replan_every_slots}" if config.execution_policy == "replan" else "")
+        + ("_nc" if config.execution_policy == "replan" and not config.intraday_correction else "")
     )
 
 
@@ -193,6 +245,10 @@ def parse_args(argv: Sequence[str] | None, base: SimConfig) -> SimConfig:
     parser.add_argument("--seed", type=int, default=base.fleet_seed)
     parser.add_argument("--policy", default=base.execution_policy)
     parser.add_argument("--window", type=int, default=base.forecast_window_weeks)
+    parser.add_argument("--replan-every", type=int, default=base.replan_every_slots)
+    parser.add_argument(
+        "--no-correction", action="store_true", help="replan without intraday forecast correction"
+    )
     args = parser.parse_args(argv)
     if args.end < args.start:
         parser.error("--end must not be before --start")
@@ -204,6 +260,8 @@ def parse_args(argv: Sequence[str] | None, base: SimConfig) -> SimConfig:
         fleet_seed=args.seed,
         execution_policy=args.policy,
         forecast_window_weeks=args.window,
+        replan_every_slots=args.replan_every,
+        intraday_correction=base.intraday_correction and not args.no_correction,
     )
 
 
@@ -216,6 +274,7 @@ def main(
     """Run from the command line; returns the output folder. Tests inject data sources."""
     config = parse_args(argv, base_config or SimConfig())
     inputs = load_inputs(config, get_json or make_http_get_json(config), consumption)
+    config = with_error_decays(config, inputs)
     fleet = generate_fleet(inputs.consumption.households, config)
     result = run_simulation(inputs, fleet, config)
     summary = summarise(result)
