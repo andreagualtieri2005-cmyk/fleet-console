@@ -13,7 +13,7 @@ Mark steps done here as we go.
 - [x] 8. Fleet generator + CLI run over a date range.
 - [x] 9. Results notebook: three zoom levels + forecast-window comparison.
 - [x] 10. `replan` execution policy + runtime measurement + `follow_plan` vs `replan` comparison.
-- [ ] 11. README for v0: what it does, what's real vs simulated, how to run, first results.
+- [x] 11. README for v0: what it does, what's real vs simulated, how to run, first results.
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period for the first results: 1-30 Apr 2025; warm-up = the forecast window before it (4-31 Mar for 4 weeks); full year 2025 later.
