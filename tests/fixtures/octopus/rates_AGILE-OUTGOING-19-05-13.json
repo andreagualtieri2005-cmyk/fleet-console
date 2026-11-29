@@ -336,6 +336,342 @@
   "payment_method": null
  },
  {
+  "value_exc_vat": 9.85,
+  "value_inc_vat": 9.85,
+  "valid_from": "2025-03-31T22:30:00Z",
+  "valid_to": "2025-03-31T23:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.86,
+  "value_inc_vat": 9.86,
+  "valid_from": "2025-03-31T22:00:00Z",
+  "valid_to": "2025-03-31T22:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 7.95,
+  "value_inc_vat": 7.95,
+  "valid_from": "2025-03-31T21:30:00Z",
+  "valid_to": "2025-03-31T22:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.02,
+  "value_inc_vat": 9.02,
+  "valid_from": "2025-03-31T21:00:00Z",
+  "valid_to": "2025-03-31T21:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.47,
+  "value_inc_vat": 9.47,
+  "valid_from": "2025-03-31T20:30:00Z",
+  "valid_to": "2025-03-31T21:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 11.29,
+  "value_inc_vat": 11.29,
+  "valid_from": "2025-03-31T20:00:00Z",
+  "valid_to": "2025-03-31T20:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.22,
+  "value_inc_vat": 12.22,
+  "valid_from": "2025-03-31T19:30:00Z",
+  "valid_to": "2025-03-31T20:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.31,
+  "value_inc_vat": 13.31,
+  "valid_from": "2025-03-31T19:00:00Z",
+  "valid_to": "2025-03-31T19:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.92,
+  "value_inc_vat": 13.92,
+  "valid_from": "2025-03-31T18:30:00Z",
+  "valid_to": "2025-03-31T19:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.0,
+  "value_inc_vat": 14.0,
+  "valid_from": "2025-03-31T18:00:00Z",
+  "valid_to": "2025-03-31T18:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.8,
+  "value_inc_vat": 19.8,
+  "valid_from": "2025-03-31T17:30:00Z",
+  "valid_to": "2025-03-31T18:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 19.58,
+  "value_inc_vat": 19.58,
+  "valid_from": "2025-03-31T17:00:00Z",
+  "valid_to": "2025-03-31T17:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 18.16,
+  "value_inc_vat": 18.16,
+  "valid_from": "2025-03-31T16:30:00Z",
+  "valid_to": "2025-03-31T17:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 16.35,
+  "value_inc_vat": 16.35,
+  "valid_from": "2025-03-31T16:00:00Z",
+  "valid_to": "2025-03-31T16:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 15.19,
+  "value_inc_vat": 15.19,
+  "valid_from": "2025-03-31T15:30:00Z",
+  "valid_to": "2025-03-31T16:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.83,
+  "value_inc_vat": 14.83,
+  "valid_from": "2025-03-31T15:00:00Z",
+  "valid_to": "2025-03-31T15:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.71,
+  "value_inc_vat": 8.71,
+  "valid_from": "2025-03-31T14:30:00Z",
+  "valid_to": "2025-03-31T15:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.05,
+  "value_inc_vat": 9.05,
+  "valid_from": "2025-03-31T14:00:00Z",
+  "valid_to": "2025-03-31T14:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.8,
+  "value_inc_vat": 8.8,
+  "valid_from": "2025-03-31T13:30:00Z",
+  "valid_to": "2025-03-31T14:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.58,
+  "value_inc_vat": 8.58,
+  "valid_from": "2025-03-31T13:00:00Z",
+  "valid_to": "2025-03-31T13:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.42,
+  "value_inc_vat": 8.42,
+  "valid_from": "2025-03-31T12:30:00Z",
+  "valid_to": "2025-03-31T13:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.04,
+  "value_inc_vat": 9.04,
+  "valid_from": "2025-03-31T12:00:00Z",
+  "valid_to": "2025-03-31T12:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.02,
+  "value_inc_vat": 9.02,
+  "valid_from": "2025-03-31T11:30:00Z",
+  "valid_to": "2025-03-31T12:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.26,
+  "value_inc_vat": 9.26,
+  "valid_from": "2025-03-31T11:00:00Z",
+  "valid_to": "2025-03-31T11:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.08,
+  "value_inc_vat": 9.08,
+  "valid_from": "2025-03-31T10:30:00Z",
+  "valid_to": "2025-03-31T11:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.1,
+  "value_inc_vat": 9.1,
+  "valid_from": "2025-03-31T10:00:00Z",
+  "valid_to": "2025-03-31T10:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.32,
+  "value_inc_vat": 10.32,
+  "valid_from": "2025-03-31T09:30:00Z",
+  "valid_to": "2025-03-31T10:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.94,
+  "value_inc_vat": 9.94,
+  "valid_from": "2025-03-31T09:00:00Z",
+  "valid_to": "2025-03-31T09:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 11.75,
+  "value_inc_vat": 11.75,
+  "valid_from": "2025-03-31T08:30:00Z",
+  "valid_to": "2025-03-31T09:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.7,
+  "value_inc_vat": 12.7,
+  "valid_from": "2025-03-31T08:00:00Z",
+  "valid_to": "2025-03-31T08:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.09,
+  "value_inc_vat": 13.09,
+  "valid_from": "2025-03-31T07:30:00Z",
+  "valid_to": "2025-03-31T08:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.22,
+  "value_inc_vat": 14.22,
+  "valid_from": "2025-03-31T07:00:00Z",
+  "valid_to": "2025-03-31T07:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.43,
+  "value_inc_vat": 14.43,
+  "valid_from": "2025-03-31T06:30:00Z",
+  "valid_to": "2025-03-31T07:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 14.01,
+  "value_inc_vat": 14.01,
+  "valid_from": "2025-03-31T06:00:00Z",
+  "valid_to": "2025-03-31T06:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 13.31,
+  "value_inc_vat": 13.31,
+  "valid_from": "2025-03-31T05:30:00Z",
+  "valid_to": "2025-03-31T06:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 12.33,
+  "value_inc_vat": 12.33,
+  "valid_from": "2025-03-31T05:00:00Z",
+  "valid_to": "2025-03-31T05:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.52,
+  "value_inc_vat": 8.52,
+  "valid_from": "2025-03-31T04:30:00Z",
+  "valid_to": "2025-03-31T05:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.13,
+  "value_inc_vat": 9.13,
+  "valid_from": "2025-03-31T04:00:00Z",
+  "valid_to": "2025-03-31T04:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 8.42,
+  "value_inc_vat": 8.42,
+  "valid_from": "2025-03-31T03:30:00Z",
+  "valid_to": "2025-03-31T04:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.49,
+  "value_inc_vat": 9.49,
+  "valid_from": "2025-03-31T03:00:00Z",
+  "valid_to": "2025-03-31T03:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.76,
+  "value_inc_vat": 9.76,
+  "valid_from": "2025-03-31T02:30:00Z",
+  "valid_to": "2025-03-31T03:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.32,
+  "value_inc_vat": 10.32,
+  "valid_from": "2025-03-31T02:00:00Z",
+  "valid_to": "2025-03-31T02:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.44,
+  "value_inc_vat": 10.44,
+  "valid_from": "2025-03-31T01:30:00Z",
+  "valid_to": "2025-03-31T02:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.84,
+  "value_inc_vat": 10.84,
+  "valid_from": "2025-03-31T01:00:00Z",
+  "valid_to": "2025-03-31T01:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 11.6,
+  "value_inc_vat": 11.6,
+  "valid_from": "2025-03-31T00:30:00Z",
+  "valid_to": "2025-03-31T01:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 10.57,
+  "value_inc_vat": 10.57,
+  "valid_from": "2025-03-31T00:00:00Z",
+  "valid_to": "2025-03-31T00:30:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.81,
+  "value_inc_vat": 9.81,
+  "valid_from": "2025-03-30T23:30:00Z",
+  "valid_to": "2025-03-31T00:00:00Z",
+  "payment_method": null
+ },
+ {
+  "value_exc_vat": 9.96,
+  "value_inc_vat": 9.96,
+  "valid_from": "2025-03-30T23:00:00Z",
+  "valid_to": "2025-03-30T23:30:00Z",
+  "payment_method": null
+ },
+ {
   "value_exc_vat": 9.52,
   "value_inc_vat": 9.52,
   "valid_from": "2025-03-30T22:30:00Z",

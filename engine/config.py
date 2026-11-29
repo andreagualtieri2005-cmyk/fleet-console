@@ -61,6 +61,15 @@ class SimConfig:
     # Max page size accepted by the Octopus API.
     octopus_page_size: int = 1500
 
+    # --- Fleet (seeded: same seed = same fleet) ---
+    fleet_homes: int = 20
+    fleet_seed: int = 42
+    battery_capacity_kwh_range: tuple[float, float] = (5.0, 13.5)
+    battery_power_kw_range: tuple[float, float] = (2.5, 5.0)
+    solar_share: float = 0.5  # probability a home has solar panels
+    solar_kwp_range: tuple[float, float] = (3.0, 5.0)
+    fleet_size_decimals: int = 1  # sizes rounded like product specs (e.g. 9.5 kWh, 3.6 kW)
+
     # --- Battery and grid ---
     round_trip_efficiency: float = 0.9  # split evenly: eta_charge = eta_discharge = sqrt(0.9)
     soc_min_share: float = 0.10  # lowest allowed state of charge, as a share of capacity
@@ -93,5 +102,6 @@ class SimConfig:
     cache_dir: Path = Path("data/cache")
     raw_dir: Path = Path("data/raw")
     processed_dir: Path = Path("data/processed")
+    outputs_dir: Path = Path("outputs")
     http_timeout_s: float = 30.0
     download_chunk_bytes: int = 1 << 20

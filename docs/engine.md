@@ -7,6 +7,8 @@ A seeded generator creates N homes. Each home has:
 - solar with probability `solar_share` (default 0.5): kWp drawn from a range (default 3-5 kWp)
 
 Same seed = same fleet, so results are reproducible.
+- Implemented in `engine/fleet.py`. Sizes are drawn uniformly from the ranges and rounded to 0.1 (like product specs);
+  default fleet: 20 homes, seed 42.
 
 ## 2. Optimiser
 Use **PuLP** for a readable formulation with the **HiGHS** solver (fast; needed for re-planning).
@@ -78,9 +80,14 @@ All policies: the end-of-day SoC from execution becomes the next day's starting 
 
 ## 6. CLI and results
 ```
-python -m engine.run --start 2025-03-01 --end 2025-03-31 --homes 20 --seed 42 --policy follow_plan
+python -m engine.run --start 2025-04-01 --end 2025-04-30 --homes 20 --seed 42 --policy follow_plan --window 4
+make run ARGS="--homes 50"   # all arguments default to engine/config.py
 ```
 - Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
+- `<run_id>` = timestamp + policy, homes, seed, window. Files: `fleet.parquet`, `daily.parquet` (one row per home per
+  day), `slots.parquet` (half-hourly detail), `config.json`, `summary.json`. Summary is also split by solar / no solar.
+- First run (April 2025, 20 homes, 25 s): no battery £552.93, plan £229.60, hindsight £137.56; saving £323.33, regret
+  £92.04 = 22.2% of the potential saving.
 - Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
   1. Period summary (three bills, saving, regret)
   2. Day by day (three bills per day)

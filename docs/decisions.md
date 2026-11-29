@@ -43,6 +43,8 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: The plan for day D starts from the actual end SoC of day D-1. Why: under `follow_plan` that SoC is fully determined by D-1's plan, so it is known at the 16:30 plan time. Under `replan` (step 10) it is not, so that policy will need the expected SoC instead.
 - 2026-11-29: Bills are energy only, no standing charge. Why: the standing charge is identical in all three bills and cancels out of saving and regret; totals are therefore not full household bills.
 - 2026-11-29: SoC fairness stays at the day's average import price, as specified. Why: measured on 300 real home-days, hindsight <= adjusted plan on every day (adjustment 0 to +£0.10), so no stricter valuation is needed.
+- 2026-11-29: Default fleet = 20 homes (seed 42). Why: an April run takes ~25 s, so the 4-window comparison (step 9) and `replan` (step 10) stay within minutes; `--homes` up to 200 for final results (~5 min with `follow_plan`).
+- 2026-11-29: Battery capacity, power and solar kWp drawn uniformly from the configured ranges, rounded to 0.1; power independent of capacity. Why: simple and transparent; real product sizes are discrete but cover similar ranges.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).

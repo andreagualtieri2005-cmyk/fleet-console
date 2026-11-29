@@ -8,8 +8,8 @@ data:   ## Download and process datasets (prices, weather, consumption)
 	uv run python -m engine.data.weather
 	uv run python -m engine.data.lcl
 
-run:    ## Run the simulation (from step 8)
-	@echo "make run: not implemented yet (step 8)"; exit 1
+run:    ## Run the fleet simulation with config defaults (pass ARGS="--homes 50" etc.)
+	uv run python -m engine.run $(ARGS)
 
 test:   ## Run the test suite
 	uv run pytest

@@ -4,7 +4,7 @@
 
 Saves real responses, trimmed to a few local days:
 - 2024-09-30 / 2024-10-01: Agile import switches from AGILE-24-04-03 to AGILE-24-10-01
-- 2025-03-30: clocks go forward (46 slots)
+- 2025-03-30: clocks go forward (46 slots), and 2025-03-31 (so 30 Mar - 1 Apr is contiguous)
 - 2025-04-01: a normal day in the first simulation period
 """
 
@@ -26,11 +26,12 @@ NON_AGILE_KEEP = 2  # a few unrelated products, to exercise filtering
 
 TARIFF_DAYS = {
     "AGILE-24-04-03": [date(2024, 9, 30)],
-    "AGILE-24-10-01": [date(2024, 10, 1), date(2025, 3, 30), date(2025, 4, 1)],
+    "AGILE-24-10-01": [date(2024, 10, 1), date(2025, 3, 30), date(2025, 3, 31), date(2025, 4, 1)],
     "AGILE-OUTGOING-19-05-13": [
         date(2024, 9, 30),
         date(2024, 10, 1),
         date(2025, 3, 30),
+        date(2025, 3, 31),
         date(2025, 4, 1),
     ],
 }
