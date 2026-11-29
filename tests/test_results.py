@@ -21,6 +21,9 @@ from engine.results import (
     policy_comparison,
     policy_label,
     regret_share_by,
+    run_label,
+    seed_differences,
+    seed_table,
     window_comparison,
     worst_home_day,
 )
@@ -142,3 +145,37 @@ def test_regret_and_bias_by_period(outputs: Path) -> None:
     assert bias.notna().all().all()
     with pytest.raises(ValueError):
         regret_share_by(runs, "week")
+
+
+def test_seed_table_reads_summaries(outputs: Path) -> None:
+    table = seed_table(outputs, homes=3)
+    assert set(table["setup"]) == {
+        "follow_plan, 1 wk",
+        "follow_plan, 2 wk",
+        "replan every 2 h, 4 wk",
+    }
+    assert (table["seed"] == 42).all()
+    run = load_run(latest_run(outputs, window=1, policy="follow_plan"))
+    row = table.set_index("setup").loc[run_label(run.config)]
+    assert row["saving_gbp"] == pytest.approx(run.summary["fleet"]["saving_gbp"])
+    days = run.summary["days"]
+    assert row["saving_per_home_month_gbp"] == pytest.approx(
+        run.summary["fleet"]["saving_gbp"] / 3 / days * 365.25 / 12
+    )
+
+
+def test_seed_differences_are_paired() -> None:
+    table = pd.DataFrame(
+        {
+            "seed": [1, 1, 2, 2, 3, 3],
+            "setup": ["base", "new"] * 3,
+            "regret_share": [0.20, 0.18, 0.30, 0.31, 0.25, 0.22],
+        }
+    )
+    diff = seed_differences(table, baseline="base").loc["new"]
+    assert diff["mean"] == pytest.approx((-0.02 + 0.01 - 0.03) / 3)
+    assert diff["min"] == pytest.approx(-0.03)
+    assert diff["max"] == pytest.approx(0.01)
+    assert (diff["fleets"], diff["fleets_lower"]) == (3, 2)
+    with pytest.raises(ValueError):
+        seed_differences(table, baseline="missing")

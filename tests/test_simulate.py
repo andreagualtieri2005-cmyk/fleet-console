@@ -112,3 +112,21 @@ def test_expected_soc_uses_actual_soc_at_plan_time() -> None:
     late.loc[late.index >= pd.Timestamp("2025-04-01 15:30", tz="UTC"), "soc_kwh"] += 2.0
     expected = expected_soc_at_next_plan(DAY, plan, late, 4.0, BATTERY, CONFIG)
     assert expected == pytest.approx(planned["soc_kwh"].iloc[-1])
+
+
+def test_end_floor_is_start_capped_at_reference() -> None:
+    reference = CONFIG.soc_start_share * BATTERY.capacity_kwh
+    assert BATTERY.end_soc_floor_kwh(3.0, CONFIG) == 3.0
+    assert BATTERY.end_soc_floor_kwh(9.0, CONFIG) == reference
+
+
+def test_surplus_above_reference_can_be_sold() -> None:
+    """A day starting above the reference may end at the reference, not its start (no ratchet)."""
+    n = 8
+    index = pd.date_range("2025-03-31 23:00", periods=n, freq="30min", tz="UTC")
+    s = lambda v: pd.Series(np.full(n, v, dtype=float), index=index)  # noqa: E731
+    day = DayInputs(s(20.0), s(15.0), s(0.2), s(0.2), s(0.0), s(0.0))
+    result = simulate_day(DAY, "H", day, BATTERY, 9.0, CONFIG)
+    reference = CONFIG.soc_start_share * BATTERY.capacity_kwh
+    assert result.soc_end_kwh == pytest.approx(reference, abs=1e-6)
+    assert result.summary["bill_hindsight_gbp"] < 0  # the surplus earned money

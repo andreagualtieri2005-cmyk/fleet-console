@@ -73,7 +73,8 @@ class SimConfig:
     # --- Battery and grid ---
     round_trip_efficiency: float = 0.9  # split evenly: eta_charge = eta_discharge = sqrt(0.9)
     soc_min_share: float = 0.10  # lowest allowed state of charge, as a share of capacity
-    soc_start_share: float = 0.50  # state of charge on the first simulated day
+    # SoC on the first simulated day; also the reference level that caps the end-of-day rule.
+    soc_start_share: float = 0.50
     export_limit_kw: float = 3.68  # typical UK domestic export limit (G98)
     import_limit_kw: float = 23.0  # 100 A supply at 230 V; also bounds the optimiser's binaries
     wear_cost_p_per_kwh: float = 0.0  # cost per kWh discharged (v2)

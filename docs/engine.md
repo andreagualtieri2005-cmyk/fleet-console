@@ -26,7 +26,9 @@ intraday re-planning and hindsight.
 - `soc_min <= soc <= capacity` (soc_min e.g. 10% of capacity)
 - charge, discharge per slot <= `power_kw x 0.5`
 - export per slot <= export limit (default 3.68 kW x 0.5 h, typical UK domestic limit)
-- **End-of-day rule:** `soc[end of day] >= soc[start of day]`, so the optimiser can't "win" by emptying the battery at midnight. Applies to plan, re-plans and hindsight.
+- **End-of-day rule:** `soc[end of day] >= min(soc[start of day], soc_start_share x capacity)`, so the optimiser can't
+  "win" by emptying the battery at midnight, yet may sell energy left above the reference level (50%) by an earlier
+  day (`Battery.end_soc_floor_kwh`). Applies to plan, re-plans and hindsight.
 - **Grid direction:** if import price can drop below export price (e.g. negative prices), the LP may import and export in the same slot. Prevent this with a binary variable (MILP) and add a test case.
 - **Battery direction:** a second binary prevents charging and discharging in the same slot (with negative prices the LP
   would otherwise do it to waste energy for profit). Verified: relaxing both binaries produces simultaneous flows.
@@ -65,7 +67,7 @@ Model predictive control (rolling horizon) within the day:
   an **intraday error correction**: at each re-plan point the remaining load and solar forecasts are shifted by the
   error of the slot just finished, fading per slot (`decay^(h+1)`); the decay is the AR(1) coefficient of forecast
   errors measured on the warm-up days (`engine/intraday.py`). `--no-correction` runs the plain version as a reference.
-- End-of-day rule in re-plans: SoC back to the start-of-day SoC, **relaxed to what is still reachable** at full charging
+- End-of-day rule in re-plans: the same floor as the plan, **relaxed to what is still reachable** at full charging
   power (late re-plans could otherwise be infeasible).
 - Implemented in `engine/execute.py: replan`; `follow_plan` and `replan` share `execute_slot`. CLI: `--policy replan
   --replan-every N [--no-correction]`; `make policies` runs the comparison.
@@ -73,8 +75,8 @@ Model predictive control (rolling horizon) within the day:
 **Day-ahead plan SoC (all policies):** day D is planned at 16:30 on D-1, before D-1 ends, so the plan starts from the
 SoC expected at midnight: the actual SoC at 16:30 plus the plan's charge/discharge for the rest of D-1
 (`engine/simulate.py: expected_soc_at_next_plan`). Execution then starts from the actual SoC.
-A slow residual ratchet remains under `follow_plan` when the export limit cuts a planned discharge (known
-simplification, quantified in `decisions.md`).
+The end-of-day rule is capped at the reference level so that energy left over when execution cuts a planned
+discharge (e.g. at the export limit) cannot ratchet the floor up day after day (`decisions.md`).
 
 **`rule` (optional, later)**
 Follow the plan, but if actual load exceeds forecast in a high-price slot, cover the extra from the battery; if there is more solar than forecast, store it rather than export when there is room.
@@ -101,9 +103,8 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
 - Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
 - `<run_id>` = timestamp + policy, homes, seed, window. Files: `fleet.parquet`, `daily.parquet` (one row per home per
   day), `slots.parquet` (half-hourly detail), `config.json`, `summary.json`. Summary is also split by solar / no solar.
-- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min): no battery £9,908.29, plan £5,459.07, hindsight
-  £4,366.77; saving £4,449.22, regret £1,092.30 = 19.7% of the potential saving. April alone (~25 s): saving £332.32,
-  regret £91.99 = 21.7%.
+- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min): no battery £9,908.29, plan £5,359.45, hindsight
+  £4,273.12; saving £4,548.84, regret £1,086.33 = 19.3% of the potential saving.
 - Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
   1. Period summary (three bills, saving, regret), then month by month (bills and regret share)
   2. Day by day (three bills per day)
@@ -112,11 +113,13 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
   (overall and by month).
 - Reproduce: `make windows` (four year runs, ~30 min), `make policies` (~28 min) then `make notebook` (executes it in place). Analysis logic lives in
   `engine/results.py` (tested); charts in `notebooks/charts.py`. The notebook is committed with outputs.
-- Results (full year 2025, 20 homes, 4-week window): saving £4,449, regret £1,092 = 19.7%. Regret by window: 22.6%
-  (1 wk), 20.8% (2), 19.7% (4), 19.2% (8), the same order in every season, although longer windows lag the seasonal
-  level (spring over-forecast, autumn under-forecast). `replan` every 2 h: 18.5% in 28 min (vs 7.6 min, ~14 ms per
-  solve; decays load 0.62, solar 0.75). Regret as a share is highest in months with narrow price spreads (Feb 33%).
-- April 2025 (first results): windows 25.0 / 22.9 / 21.7 / 20.9%; `follow_plan` 21.7% (0.4 min); `replan` every 30
+- Results (full year 2025, 20 homes, 4-week window): saving £4,549, regret £1,086 = 19.3%. Regret by window: 22.2%
+  (1 wk), 20.4% (2), 19.3% (4), 18.8% (8), the same order in every season, although longer windows lag the seasonal
+  level (spring over-forecast, autumn under-forecast). `replan` every 2 h: 18.4%. Regret as a share is highest in
+  months with narrow price spreads (Feb 33%).
+- Across 5 fleets (`make seeds`, seeds 42-46): regret 17.7-19.8% with the 4-week window; paired vs 4 weeks, 1 week
+  +2.7 points (all fleets worse), 8 weeks −0.3 (all better), `replan` every 2 h −0.6 (all better).
+- April 2025 (first results, before the end-rule cap): windows 25.0 / 22.9 / 21.7 / 20.9%; `follow_plan` 21.7% (0.4 min); `replan` every 30
   min without correction 21.5% (6.4 min); with correction every 2 h 20.7% (2.1 min), every 30 min 18.8% (6.6 min).
   `make policies-full` reruns all three `replan` variants.
 

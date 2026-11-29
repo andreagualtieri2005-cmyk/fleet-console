@@ -59,7 +59,8 @@ def simulate_day(
     `soc_start_kwh` is the actual SoC at the start of the day; `plan_soc_kwh` the SoC expected at
     plan time (day D-1, 16:30: see `expected_soc_at_next_plan`), which the day-ahead plan starts
     from (defaults to the actual).
-    End-of-day rule: SoC at the end >= the SoC the day (or plan) started from.
+    End-of-day rule: SoC at the end >= the SoC the day (or plan) started from, capped at the
+    reference level (`Battery.end_soc_floor_kwh`).
     """
     plan_soc = soc_start_kwh if plan_soc_kwh is None else plan_soc_kwh
     imp, exp = inputs.import_price_p_per_kwh, inputs.export_price_p_per_kwh
@@ -72,11 +73,12 @@ def simulate_day(
         inputs.solar_forecast_kwh,
         battery,
         plan_soc,
-        plan_soc,
+        battery.end_soc_floor_kwh(plan_soc, config),
         config,
     )
     executed = execute(plan, inputs, battery, soc_start_kwh, config)
-    hindsight = optimise(imp, exp, load, solar, battery, soc_start_kwh, soc_start_kwh, config)
+    end_floor = battery.end_soc_floor_kwh(soc_start_kwh, config)
+    hindsight = optimise(imp, exp, load, solar, battery, soc_start_kwh, end_floor, config)
     no_battery = no_battery_flows(load, solar, config)
 
     bill_no_battery = bill_gbp(no_battery["import_kwh"], no_battery["export_kwh"], imp, exp)

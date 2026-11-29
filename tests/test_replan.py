@@ -118,11 +118,12 @@ def test_end_rule_relaxes_to_what_is_reachable() -> None:
     load_fc, load = [2.0, 0.1, 0.1], [2.0, 11.4, 0.1]
     exp = [40.0, 0.0, 0.0]
     inputs = DayInputs(s([50.0, 5.0, 5.0]), s(exp), s(load_fc), s(load), s(zeros), s(zeros))
-    plan = day_ahead(inputs, 9.0, NO_CORRECTION)
+    config = replace(NO_CORRECTION, soc_start_share=0.9)  # reference 9 kWh: the floor stays at 9
+    plan = day_ahead(inputs, 9.0, config)
     assert plan.slots["charge_kwh"].iloc[1] > 0  # refill must start in slot 1
-    executed = replan(plan, inputs, BATTERY, 9.0, NO_CORRECTION)  # must not raise
+    executed = replan(plan, inputs, BATTERY, 9.0, config)  # must not raise
     soc_before_last = executed["soc_kwh"].iloc[1]
-    reachable = reachable_soc_kwh(soc_before_last, 1, BATTERY, NO_CORRECTION)
+    reachable = reachable_soc_kwh(soc_before_last, 1, BATTERY, config)
     assert reachable < 9.0
     assert executed["soc_kwh"].iloc[-1] == pytest.approx(reachable, abs=1e-3)
 

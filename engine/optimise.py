@@ -7,8 +7,8 @@ Per slot (all kWh): charge, discharge, soc (end of slot), grid import, grid expo
 - Energy balance: solar - curtailed + import + discharge = load + charge + export
 - SoC: soc[t] = soc[t-1] + charge * eta_c - discharge / eta_d, within [soc_min, capacity]
 - Power limits on charge/discharge; export limit; import limit (supply fuse)
-- End rule: soc at the end >= `soc_end_min_kwh` (the start-of-day SoC, so a plan can't win by
-  emptying the battery)
+- End rule: soc at the end >= `soc_end_min_kwh` (the start-of-day SoC capped at a reference level,
+  see `Battery.end_soc_floor_kwh`, so a plan can't win by emptying the battery)
 - Binaries: no import and export in the same slot (matters when prices go negative); no charge and
   discharge in the same slot (a real battery can't, and with negative prices the LP would do it to
   waste energy for profit)

@@ -1,4 +1,4 @@
-.PHONY: setup data run windows policies policies-full notebook test lint format
+.PHONY: setup data run windows policies policies-full seeds notebook test lint format
 
 setup:  ## Create the venv and install dependencies
 	uv sync
@@ -21,6 +21,13 @@ policies-full: ## also replan every 30 min, with and without correction (slow ov
 	uv run python -m engine.run --policy replan --replan-every 4 $(ARGS)
 	uv run python -m engine.run --policy replan --replan-every 1 $(ARGS)
 	uv run python -m engine.run --policy replan --replan-every 1 --no-correction $(ARGS)
+
+SEEDS ?= 42 43 44 45 46
+JOBS ?= 6
+seeds:  ## Key comparisons on several fleets, JOBS runs in parallel (~1 h for the full year)
+	{ for s in $(SEEDS); do echo "--seed $$s --policy replan --replan-every 4"; done; \
+	  for s in $(SEEDS); do for w in 1 4 8; do echo "--seed $$s --window $$w"; done; done; } \
+	| xargs -P $(JOBS) -I{} sh -c 'uv run python -m engine.run {} $(ARGS) > /dev/null && echo "done: {}"'
 
 notebook: ## Execute notebooks/v0_results.ipynb in place (needs `make windows` first)
 	uv run python notebooks/execute.py notebooks/v0_results.ipynb

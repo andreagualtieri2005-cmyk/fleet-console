@@ -17,7 +17,7 @@ Mark steps done here as we go.
 
 ## After v0
 - [x] 12. Full-year 2025 as the default period: year runs (windows 1/2/4/8, `replan` every 2 h), monthly and seasonal views, annual README numbers.
-- [ ] 13. Robustness across seeds: repeat the key comparisons on several fleets.
+- [x] 13. Robustness across seeds: forecast windows 1/4/8 and `replan` every 2 h on 5 fleets (`make seeds`), paired differences in the notebook. Includes the end-of-day rule cap that removed the follow_plan SoC ratchet.
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.

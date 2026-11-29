@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 
 BILLS = ["bill_no_battery_gbp", "bill_plan_gbp", "bill_hindsight_gbp"]
+DAYS_PER_MONTH = 365.25 / 12  # average month length, for "per home per month" figures
 GROUPS = {"fleet": "Fleet", "with_solar": "With solar", "without_solar": "Without solar"}
 
 
@@ -243,3 +244,57 @@ def load_bias_by(runs: dict[str, Run], by: str = "season") -> pd.DataFrame:
         error = error.reset_index(name="error")
         columns[label] = error.groupby(_period_key(error["date"], by))["error"].mean()
     return _sort_periods(pd.DataFrame(columns), by)
+
+
+def run_label(config: dict[str, Any]) -> str:
+    """Execution policy plus forecast window, e.g. 'follow_plan, 4 wk'."""
+    return f"{policy_label(config)}, {config['forecast_window_weeks']} wk"
+
+
+def seed_table(outputs_dir: Path, **settings: Any) -> pd.DataFrame:
+    """One row per (fleet seed, run setup): latest matching run's fleet totals.
+
+    Reads only `config.json` and `summary.json`. `settings` filter as in `latest_run`
+    (e.g. `homes=20, start="2025-01-01"`).
+    """
+    runs = list_runs(outputs_dir)
+    for key, value in settings.items():
+        runs = runs[runs[key] == value]
+    rows = {}
+    for run_dir in runs["run_dir"]:  # newest last, so the latest run per setup wins
+        config = json.loads((Path(run_dir) / "config.json").read_text())
+        summary = json.loads((Path(run_dir) / "summary.json").read_text())
+        fleet, months = summary["fleet"], summary["days"] / DAYS_PER_MONTH
+        rows[(config["fleet_seed"], run_label(config))] = {
+            "seed": config["fleet_seed"],
+            "setup": run_label(config),
+            "solar_homes": summary["with_solar"]["homes"],
+            "saving_gbp": fleet["saving_gbp"],
+            "regret_gbp": fleet["regret_gbp"],
+            "regret_share": fleet["regret_share_of_potential"],
+            "saving_per_home_month_gbp": fleet["saving_gbp"] / fleet["homes"] / months,
+        }
+    return pd.DataFrame(list(rows.values()))
+
+
+def seed_differences(
+    table: pd.DataFrame, baseline: str, value: str = "regret_share"
+) -> pd.DataFrame:
+    """Per setup, the paired difference to `baseline` across fleets (same seed, same homes).
+
+    Columns: mean, min and max of (setup - baseline), fleets compared and fleets where the setup
+    is lower than the baseline.
+    """
+    wide = table.pivot(index="seed", columns="setup", values=value)
+    if baseline not in wide:
+        raise ValueError(f"baseline {baseline!r} not among setups {list(wide.columns)}")
+    diff = wide.drop(columns=baseline).sub(wide[baseline], axis=0)
+    return pd.DataFrame(
+        {
+            "mean": diff.mean(),
+            "min": diff.min(),
+            "max": diff.max(),
+            "fleets": diff.notna().sum(),
+            "fleets_lower": (diff < 0).sum(),
+        }
+    )

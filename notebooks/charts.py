@@ -333,3 +333,30 @@ def policies_by_month(shares: pd.DataFrame):
     ax.set_ylim(bottom=0)
     fig.tight_layout()
     return fig
+
+
+def across_fleets(table: pd.DataFrame, setups: list[str]):
+    """Regret share per run setup: one thin gray line per fleet (paired), the mean in violet.
+
+    Fleets are not labelled on the chart (the notebook table lists them).
+    """
+    wide = table.pivot(index="seed", columns="setup", values="regret_share")[setups] * 100
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    x = range(len(setups))
+    for _, row in wide.iterrows():
+        ax.plot(x, row.to_numpy(), color=COLORS["axis"], linewidth=1, marker="o", markersize=4,
+                zorder=1)  # fmt: skip
+    mean = wide.mean().to_numpy()
+    ax.plot(x, mean, color=COLORS["regret"], linewidth=LINE_WIDTH, marker="o", markersize=8,
+            zorder=2, label=f"Mean of {len(wide)} fleets")  # fmt: skip
+    for i, v in enumerate(mean):
+        ax.annotate(f"{v:.1f}%", (i, v), xytext=(14, 0), textcoords="offset points", va="center",
+                    fontsize=9, color=COLORS["ink"], zorder=3,
+                    bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none"})  # fmt: skip
+    ax.set_xlim(-0.3, len(setups) - 0.4)
+    ax.set_xticks(list(x), [s.replace(", ", "\n") for s in setups])
+    ax.set_title("Regret by setup across fleets (gray: one line per fleet)", pad=22)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
+    ax.set_ylabel("% of potential saving")
+    fig.tight_layout()
+    return fig

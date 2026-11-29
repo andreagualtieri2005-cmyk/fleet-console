@@ -110,7 +110,7 @@ def replan(
 ) -> pd.DataFrame:
     """Re-optimise the rest of the day every `replan_every_slots` slots from the actual SoC.
 
-    The end-of-day rule (SoC back to `soc_start_kwh`) is relaxed to what is still reachable.
+    The end-of-day rule (`Battery.end_soc_floor_kwh`) is relaxed to what is still reachable.
     """
     every = config.replan_every_slots
     if every < 1:
@@ -123,6 +123,7 @@ def replan(
     if correct and None in (config.intraday_load_error_decay, config.intraday_solar_error_decay):
         raise ValueError("intraday correction needs both error decays (estimate them first)")
 
+    end_floor = battery.end_soc_floor_kwh(soc_start_kwh, config)
     rows, soc, solve_time = [], soc_start_kwh, 0.0
     for k in range(0, n, every):
         load_tail, solar_tail = load_fc[k:], solar_fc[k:]
@@ -134,7 +135,7 @@ def replan(
                 solar_tail, solar[k - 1] - solar_fc[k - 1], config.intraday_solar_error_decay,
                 keep_zeros=True,
             )  # fmt: skip
-        soc_end_min = min(soc_start_kwh, reachable_soc_kwh(soc, n - k, battery, config))
+        soc_end_min = min(end_floor, reachable_soc_kwh(soc, n - k, battery, config))
         started = time.perf_counter()
         sub = optimise(imp[k:], exp[k:], load_tail, solar_tail, battery, soc, soc_end_min, config)
         solve_time += time.perf_counter() - started
