@@ -1,0 +1,91 @@
+"""Results helpers on small synthetic run folders written by the real CLI."""
+
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from test_run import Router, synthetic_consumption
+
+from engine.config import SimConfig
+from engine.results import (
+    daily_table,
+    forecast_accuracy,
+    home_day_slots,
+    latest_run,
+    list_runs,
+    load_run,
+    period_table,
+    window_comparison,
+    worst_home_day,
+)
+from engine.run import main
+
+
+@pytest.fixture(scope="module")
+def outputs(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    tmp = tmp_path_factory.mktemp("results")
+    base = SimConfig(cache_dir=tmp / "cache", outputs_dir=tmp / "outputs")
+    consumption = synthetic_consumption(base)
+    for window in [1, 2]:
+        main(
+            [
+                "--start",
+                "2025-03-31",
+                "--end",
+                "2025-04-01",
+                "--homes",
+                "3",
+                "--window",
+                str(window),
+            ],
+            base_config=base,
+            get_json=Router(),
+            consumption=consumption,
+        )
+    return tmp / "outputs"
+
+
+def test_list_and_find_runs(outputs: Path) -> None:
+    runs = list_runs(outputs)
+    assert sorted(runs["window"]) == [1, 2]
+    assert (runs["homes"] == 3).all()
+    assert latest_run(outputs, window=2) is not None
+    assert latest_run(outputs, window=8) is None
+
+
+def test_period_and_daily_tables_add_up(outputs: Path) -> None:
+    run = load_run(latest_run(outputs, window=1))
+    period = period_table(run)
+    assert period.loc["Fleet", "plan_gbp"] == pytest.approx(run.daily["bill_plan_gbp"].sum())
+    daily = daily_table(run)
+    assert len(daily) == 2
+    assert daily["regret_gbp"].sum() == pytest.approx(period.loc["Fleet", "regret_gbp"])
+    assert daily["avg_import_p_per_kwh"].notna().all()
+
+
+def test_worst_home_day_and_its_slots(outputs: Path) -> None:
+    run = load_run(latest_run(outputs, window=1))
+    home, day = worst_home_day(run)
+    assert run.daily["regret_gbp"].max() == pytest.approx(
+        run.daily.loc[
+            (run.daily["home_id"] == home) & (pd.to_datetime(run.daily["date"]).dt.date == day),
+            "regret_gbp",
+        ].iloc[0]
+    )
+    slots = home_day_slots(run, home, day, "Europe/London")
+    assert len(slots) == 48
+    assert slots.index[0].hour == 0 and slots.index[0].minute == 0  # local midnight
+    with pytest.raises(ValueError):
+        home_day_slots(run, "nobody", day, "Europe/London")
+
+
+def test_forecast_accuracy_and_window_comparison(outputs: Path) -> None:
+    runs = [load_run(latest_run(outputs, window=w)) for w in [2, 1]]
+    table = window_comparison(runs)
+    assert list(table.index) == [1, 2]
+    accuracy = forecast_accuracy(runs[1])
+    assert accuracy["load_mae_halfhour_kwh"] >= 0
+    assert table.loc[1, "load_bias_daily_kwh"] == pytest.approx(accuracy["load_bias_daily_kwh"])
+    assert table.loc[1, "regret_share"] == pytest.approx(
+        table.loc[1, "regret_gbp"] / table.loc[1, "potential_saving_gbp"]
+    )

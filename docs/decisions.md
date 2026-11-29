@@ -45,6 +45,9 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: SoC fairness stays at the day's average import price, as specified. Why: measured on 300 real home-days, hindsight <= adjusted plan on every day (adjustment 0 to +£0.10), so no stricter valuation is needed.
 - 2026-11-29: Default fleet = 20 homes (seed 42). Why: an April run takes ~25 s, so the 4-window comparison (step 9) and `replan` (step 10) stay within minutes; `--homes` up to 200 for final results (~5 min with `follow_plan`).
 - 2026-11-29: Battery capacity, power and solar kWp drawn uniformly from the configured ranges, rounded to 0.1; power independent of capacity. Why: simple and transparent; real product sizes are discrete but cover similar ranges.
+- 2026-11-29: Results notebook uses static matplotlib charts and is committed with its outputs. Why: renders on GitHub and feeds the v0 README; it holds only aggregated results and one home-day, no raw datasets (`outputs/` stays gitignored).
+- 2026-11-29: Chart colours follow the entity across the notebook: no battery blue, plan orange, hindsight aqua (validated together for colour-blind separation), regret violet (never on a chart with blue, which it fails against). One y-axis per chart; values also shown as labels and tables.
+- 2026-11-29: Finding: longer load-forecast windows lower regret (25.4% at 1 week to 21.4% at 8) despite larger spring over-forecast. Why it happens: the half-hour shape improves with more history, and over-forecasting makes the battery keep energy for the evening peak, which is the cheaper error. One month and 20 homes only; not yet tested across seeds or seasons.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
@@ -52,6 +55,7 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-26: Added `requests` (HTTP for the data clients) and `pandas` (half-hourly series; needed for parquet from step 3). Tests inject a fake HTTP getter instead of adding a mocking library.
 - 2026-11-29: Added `pyarrow`. Why: pandas needs it to read and write parquet.
 - 2026-11-29: Added `pulp` (4.x) and `highspy`. Why: readable MILP formulation (as `engine.md` specifies) with the fast HiGHS solver. PuLP 4 changed its API (`problem.add_variable`, `LpSolveStatus`).
+- 2026-11-29: Added dev-only `matplotlib`, `ipykernel`, `nbclient`. Why: charts, running the notebook in an editor, and executing it from `make notebook`. The engine itself gains no dependency.
 
 ## Later (not in v0)
 - FastAPI + Next.js sandbox (v1)

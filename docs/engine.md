@@ -93,6 +93,11 @@ make run ARGS="--homes 50"   # all arguments default to engine/config.py
   2. Day by day (three bills per day)
   3. One day, one home (48 half-hours: prices, load, solar, charge/discharge, SoC)
 - Comparisons: `forecast_window_weeks` = 1, 2, 4, 8; execution policy `follow_plan` vs `replan`.
+- Reproduce: `make windows` (four runs, ~2 min) then `make notebook` (executes it in place). Analysis logic lives in
+  `engine/results.py` (tested); charts in `notebooks/charts.py`. The notebook is committed with outputs.
+- First results (April 2025, 20 homes, 4-week window): saving £323, regret £92 = 22% of the potential saving. Regret by
+  window: 25.4% (1 wk), 23.3% (2), 22.2% (4), 21.4% (8): longer windows win despite more spring over-forecast,
+  because the half-hour shape improves and over-forecasting is the cheaper error.
 
 ## 7. Sanity checks (must exist as tests)
 - SoC never leaves `[soc_min, capacity]`; charge/discharge never exceed power limits.

@@ -1,4 +1,4 @@
-.PHONY: setup data run test lint format
+.PHONY: setup data run windows notebook test lint format
 
 setup:  ## Create the venv and install dependencies
 	uv sync
@@ -10,6 +10,12 @@ data:   ## Download and process datasets (prices, weather, consumption)
 
 run:    ## Run the fleet simulation with config defaults (pass ARGS="--homes 50" etc.)
 	uv run python -m engine.run $(ARGS)
+
+windows: ## Run forecast windows 1, 2, 4 and 8 weeks on the same fleet (for the notebook)
+	for w in 1 2 4 8; do uv run python -m engine.run --window $$w $(ARGS) || exit 1; done
+
+notebook: ## Execute notebooks/v0_results.ipynb in place (needs `make windows` first)
+	uv run python notebooks/execute.py notebooks/v0_results.ipynb
 
 test:   ## Run the test suite
 	uv run pytest

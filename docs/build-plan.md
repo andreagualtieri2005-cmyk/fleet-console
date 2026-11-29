@@ -11,7 +11,7 @@ Mark steps done here as we go.
 - [x] 6. Forecast rule + warm-up handling + tests.
 - [x] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.
 - [x] 8. Fleet generator + CLI run over a date range.
-- [ ] 9. Results notebook: three zoom levels + forecast-window comparison.
+- [x] 9. Results notebook: three zoom levels + forecast-window comparison.
 - [ ] 10. `replan` execution policy + runtime measurement + `follow_plan` vs `replan` comparison.
 - [ ] 11. README for v0: what it does, what's real vs simulated, how to run, first results.
 
