@@ -73,6 +73,8 @@ Model predictive control (rolling horizon) within the day:
 **Day-ahead plan SoC (all policies):** day D is planned at 16:30 on D-1, before D-1 ends, so the plan starts from the
 SoC expected at midnight: the actual SoC at 16:30 plus the plan's charge/discharge for the rest of D-1
 (`engine/simulate.py: expected_soc_at_next_plan`). Execution then starts from the actual SoC.
+A slow residual ratchet remains under `follow_plan` when the export limit cuts a planned discharge (known
+simplification, quantified in `decisions.md`).
 
 **`rule` (optional, later)**
 Follow the plan, but if actual load exceeds forecast in a high-price slot, cover the extra from the battery; if there is more solar than forecast, store it rather than export when there is room.
@@ -93,27 +95,30 @@ All policies: the end-of-day SoC from execution becomes the next day's starting 
 
 ## 6. CLI and results
 ```
-python -m engine.run --start 2025-04-01 --end 2025-04-30 --homes 20 --seed 42 --policy follow_plan --window 4
-make run ARGS="--homes 50"   # all arguments default to engine/config.py
+python -m engine.run --start 2025-01-01 --end 2025-12-31 --homes 20 --seed 42 --policy follow_plan --window 4
+make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to engine/config.py
 ```
 - Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
 - `<run_id>` = timestamp + policy, homes, seed, window. Files: `fleet.parquet`, `daily.parquet` (one row per home per
   day), `slots.parquet` (half-hourly detail), `config.json`, `summary.json`. Summary is also split by solar / no solar.
-- April 2025, 20 homes, `follow_plan`, 25 s: no battery £552.93, plan £220.61, hindsight £128.62; saving £332.32, regret
-  £91.99 = 21.7% of the potential saving.
+- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min): no battery £9,908.29, plan £5,459.07, hindsight
+  £4,366.77; saving £4,449.22, regret £1,092.30 = 19.7% of the potential saving. April alone (~25 s): saving £332.32,
+  regret £91.99 = 21.7%.
 - Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
-  1. Period summary (three bills, saving, regret)
+  1. Period summary (three bills, saving, regret), then month by month (bills and regret share)
   2. Day by day (three bills per day)
   3. One day, one home (48 half-hours: prices, load, solar, charge/discharge, SoC)
-- Comparisons: `forecast_window_weeks` = 1, 2, 4, 8; execution policy `follow_plan` vs `replan`.
-- Reproduce: `make windows` (four runs, ~2 min) then `make notebook` (executes it in place). Analysis logic lives in
+- Comparisons: `forecast_window_weeks` = 1, 2, 4, 8 (overall and by season); execution policy `follow_plan` vs `replan`
+  (overall and by month).
+- Reproduce: `make windows` (four year runs, ~30 min), `make policies` (~28 min) then `make notebook` (executes it in place). Analysis logic lives in
   `engine/results.py` (tested); charts in `notebooks/charts.py`. The notebook is committed with outputs.
-- Results (April 2025, 20 homes, 4-week window): saving £332, regret £92 = 21.7% of the potential saving. Regret by
-  window: 25.0% (1 wk), 22.9% (2), 21.7% (4), 20.9% (8): longer windows win despite more spring over-forecast,
-  because the half-hour shape improves and over-forecasting is the cheaper error.
-- Policies (4-week window): `follow_plan` 21.7% (0.4 min); `replan` every 30 min without correction 21.5% (6.4 min);
-  with correction every 2 h 20.7% (2.1 min), every 30 min 18.8% (6.6 min, ~13 ms per solve). Measured decays: load
-  0.59, solar 0.76 per slot.
+- Results (full year 2025, 20 homes, 4-week window): saving £4,449, regret £1,092 = 19.7%. Regret by window: 22.6%
+  (1 wk), 20.8% (2), 19.7% (4), 19.2% (8), the same order in every season, although longer windows lag the seasonal
+  level (spring over-forecast, autumn under-forecast). `replan` every 2 h: 18.5% in 28 min (vs 7.6 min, ~14 ms per
+  solve; decays load 0.62, solar 0.75). Regret as a share is highest in months with narrow price spreads (Feb 33%).
+- April 2025 (first results): windows 25.0 / 22.9 / 21.7 / 20.9%; `follow_plan` 21.7% (0.4 min); `replan` every 30
+  min without correction 21.5% (6.4 min); with correction every 2 h 20.7% (2.1 min), every 30 min 18.8% (6.6 min).
+  `make policies-full` reruns all three `replan` variants.
 
 ## 7. Sanity checks (must exist as tests)
 - SoC never leaves `[soc_min, capacity]`; charge/discharge never exceed power limits.

@@ -14,10 +14,13 @@ from engine.results import (
     home_day_slots,
     latest_run,
     list_runs,
+    load_bias_by,
     load_run,
+    monthly_table,
     period_table,
     policy_comparison,
     policy_label,
+    regret_share_by,
     window_comparison,
     worst_home_day,
 )
@@ -112,3 +115,30 @@ def test_policy_labels_and_comparison(outputs: Path) -> None:
     assert table.loc["replan every 2 h", "solves"] == 3 * 2 * 12
     assert table.loc["replan every 2 h", "ms_per_solve"] > 0
     assert table.loc["follow_plan", "solves"] == 0
+
+
+def test_monthly_table_adds_up_and_splits_by_solar(outputs: Path) -> None:
+    run = load_run(latest_run(outputs, policy="follow_plan", window=1))
+    table = monthly_table(run)
+    assert list(table.index) == [3, 4]  # 31 Mar and 1 Apr
+    assert table["regret_gbp"].sum() == pytest.approx(run.daily["regret_gbp"].sum())
+    assert table["regret_share"].iloc[0] == pytest.approx(
+        table["regret_gbp"].iloc[0] / table["potential_saving_gbp"].iloc[0]
+    )
+    with_solar, without = monthly_table(run, solar=True), monthly_table(run, solar=False)
+    total = with_solar["saving_gbp"].add(without["saving_gbp"], fill_value=0)
+    pd.testing.assert_series_equal(total, table["saving_gbp"], check_names=False)
+
+
+def test_regret_and_bias_by_period(outputs: Path) -> None:
+    runs = {
+        f"{w} wk": load_run(latest_run(outputs, policy="follow_plan", window=w)) for w in [1, 2]
+    }
+    by_season = regret_share_by(runs, "season")
+    assert list(by_season.index) == ["Spring"] and list(by_season.columns) == ["1 wk", "2 wk"]
+    by_month = regret_share_by(runs, "month")
+    assert list(by_month.index) == [3, 4]
+    bias = load_bias_by(runs, "month")
+    assert bias.notna().all().all()
+    with pytest.raises(ValueError):
+        regret_share_by(runs, "week")

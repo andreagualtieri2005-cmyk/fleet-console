@@ -24,8 +24,8 @@ class SimConfig:
 
     # --- Simulation period (local dates, inclusive) ---
     # Warm-up is derived: the `forecast_window_weeks` before the start (consumption history only).
-    sim_start_date: date = date(2025, 4, 1)
-    sim_end_date: date = date(2025, 4, 30)
+    sim_start_date: date = date(2025, 1, 1)
+    sim_end_date: date = date(2025, 12, 31)
 
     # --- Consumption forecast ---
     # Forecast = mean of the same weekday over this many previous weeks.

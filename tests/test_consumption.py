@@ -127,8 +127,10 @@ def test_history_and_warmup() -> None:
         date(2025, 3, 11),
         date(2025, 3, 4),
     ]
-    assert warmup_start(CONFIG) == date(2025, 3, 4)
-    assert warmup_start(replace(CONFIG, forecast_window_weeks=8)) == date(2025, 2, 4)
+    april = replace(CONFIG, sim_start_date=date(2025, 4, 1))
+    assert warmup_start(april) == date(2025, 3, 4)
+    assert warmup_start(replace(april, forecast_window_weeks=8)) == date(2025, 2, 4)
+    assert warmup_start(replace(april, sim_start_date=date(2025, 1, 1))) == date(2024, 12, 4)
     with pytest.raises(ValueError):
         history_days(date(2025, 4, 1), replace(CONFIG, forecast_window_weeks=0))
 

@@ -10,32 +10,37 @@ forecast errors?**
 > This is a simulation. The batteries, the fleet and the households are simulated; there is no real customer data.
 > Prices and weather are real; household consumption patterns come from a public 2013 smart-meter study.
 
-## Results (v0: April 2025, 20 homes)
+## Results (v0: full year 2025, 20 homes)
 
-![Three bills for April 2025: no battery £553, our plan £221, hindsight £129](docs/images/three_bills.png)
+![Three bills for 2025: no battery £9,908, our plan £5,459, hindsight £4,367](docs/images/three_bills.png)
 
-| April 2025, 20 homes | No battery | Our plan | Hindsight | Saving | Regret |
+| 2025, 20 homes | No battery | Our plan | Hindsight | Saving | Regret |
 |---|---|---|---|---|---|
-| Fleet | £552.93 | £220.61 | £128.62 | £332.32 | £91.99 (21.7%) |
-| With solar (10 homes) | £42.22 | −£131.51 | −£184.24 | £173.74 | £52.72 (23%) |
-| Without solar (10 homes) | £510.70 | £352.12 | £312.86 | £158.58 | £39.27 (20%) |
+| Fleet | £9,908 | £5,459 | £4,367 | £4,449 | £1,092 (19.7%) |
+| With solar (10 homes) | £3,198 | £969 | £345 | £2,229 | £624 (22%) |
+| Without solar (10 homes) | £6,711 | £4,490 | £4,022 | £2,220 | £468 (17%) |
 
 Energy-only bills (no standing charge). *Regret* = our plan − hindsight; the percentage is regret as a share of the
-possible saving (no battery − hindsight). Solar homes have negative bills because in April their export earnings exceed
-what they pay for imports.
+possible saving (no battery − hindsight).
 
 ![Regret and runtime by execution policy](docs/images/policy_comparison.png)
 
 **Key findings**
 
-- **The battery pays:** about £17 per home per month in April, capturing 78% of what perfect knowledge would save.
-- **Forecast errors cost about a fifth of the possible saving.** The costliest days are timing misses: an evening peak
-  arriving an hour earlier than forecast, right when prices are highest.
-- **Longer forecast windows help**, even though they over-forecast in spring: regret falls from 25.0% (1 week of
-  history) to 20.9% (8 weeks). Over-forecasting is the cheaper mistake: the battery keeps energy for the evening.
-- **Re-planning only helps with new information.** Re-optimising every 30 minutes with the same forecasts changes
-  almost nothing (21.5%). Feeding back the last half-hour's forecast error cuts regret to 18.8% every 30 minutes,
-  or 20.7% every 2 hours (the default) in a third of the runtime.
+- **The battery pays all year:** about £18.50 per home per month, capturing 80% of what perfect knowledge would save.
+  It saves most in January (£28 per home: big winter loads, wide price spreads) and in September–October (£24–25).
+- **Forecast errors cost about a fifth of the possible saving.** In pounds, regret follows consumption (£7.60 per home
+  in January, £3.30 in September). As a share it is highest in February (33%), July and December (26%), when price
+  spreads are narrow and there is less saving to lose it from. The costliest days are misses around the evening
+  peak (more load, or load at a different time, than forecast), right when prices are highest.
+- **Longer forecast windows help in every season:** regret falls from 22.6% (1 week of history) to 19.2% (8 weeks),
+  even though long windows lag the seasons (over-forecasting in spring, under-forecasting in autumn).
+- **Re-planning helps only with new information, and only a little:** re-optimising every 2 hours with the latest
+  forecast error fed back lowers regret to 18.5% (+£125 for the fleet over the year) at about 4× the runtime.
+  In April, every 30 minutes reached 18.8% vs 21.7%; re-planning without the error feedback changed almost nothing.
+
+The first results were for April 2025 alone (saving £332, regret 21.7%); they are kept in
+[`docs/engine.md`](docs/engine.md).
 
 Full analysis, day-by-day charts and a single home-day drill-down:
 [`notebooks/v0_results.ipynb`](notebooks/v0_results.ipynb).
@@ -82,23 +87,26 @@ and need no API keys.
 ```bash
 make setup      # create the environment and install dependencies
 make data       # download prices, weather and consumption (796 MB zip; a few minutes plus the download)
-make run        # simulate April 2025 for 20 homes (~30 s); prints the three bills
-make windows    # forecast windows 1, 2, 4, 8 weeks (~2 min)
-make policies   # replan every 30 min / every 2 h / without correction (~15 min)
+make run        # simulate 2025 for 20 homes (~8 min); prints the three bills
+make windows    # forecast windows 1, 2, 4, 8 weeks (~30 min)
+make policies   # replan every 2 h (~30 min); make policies-full adds every 30 min and no correction
 make notebook   # re-run the results notebook on the latest runs
 make test       # full test suite (~450 tests), no network needed
 ```
 
-`make run` accepts options, e.g. `make run ARGS="--homes 50 --policy replan --start 2025-04-01 --end 2025-04-30"`.
+`make run` accepts options, e.g. `make run ARGS="--start 2025-04-01 --end 2025-04-30"` for one month (~25 s) or
+`--homes 50 --policy replan`.
 Each run writes parquet tables and its full configuration to `outputs/<run_id>/` (not committed).
 
 ## Limitations
 
-- One month (April 2025) and one fleet of 20 homes; differences between settings are a few pounds per home-month and
-  have not been tested across seeds or seasons yet.
+- One fleet of 20 homes (seed 42); differences between settings are a few pounds per home per month and have not been
+  tested across fleets yet.
+- Under `follow_plan` a few homes' overnight charge level creeps up over the year when the export limit cuts a
+  planned discharge (logged in `docs/decisions.md`; regret is unaffected).
 - The "actual" weather is ECMWF's own analysis, not ground measurements, so solar forecast errors are probably
   understated.
-- 2013 consumption mapped onto 2025: bank holidays (e.g. Easter 2025) do not line up.
+- 2013 consumption mapped onto 2025: bank holidays and school holidays do not line up.
 - Flat panels (no tilt or orientation), no battery degradation, energy-only bills.
 - Open-Meteo's free API is for non-commercial use.
 

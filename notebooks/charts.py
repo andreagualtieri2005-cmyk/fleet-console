@@ -186,9 +186,7 @@ def home_day(slots: pd.DataFrame, title: str):
     a.bar(x, slots["charge_kwh"], width=width, align="edge", color=COLORS["plan"], zorder=2)
     a.bar(x, -slots["discharge_kwh"], width=width, align="edge", color=COLORS["plan"], zorder=2)
     _zero_line(a)
-    a.set_ylabel("kWh")
-    a.text(0.005, 0.92, "charge (+) / discharge (−), executed", transform=a.transAxes,
-           fontsize=8, color=COLORS["ink_secondary"], va="top")  # fmt: skip
+    a.set_ylabel("Charge (+) / discharge (−), kWh", fontsize=8)
 
     a = ax["soc"]
     same = (slots["soc_kwh"] - slots["planned_soc_kwh"]).abs().max() < 1e-3
@@ -255,5 +253,83 @@ def policy_comparison(table: pd.DataFrame):
     right.margins(y=0.15)
     for ax in (left, right):
         ax.tick_params(axis="x", labelsize=8)
+    fig.tight_layout()
+    return fig
+
+
+WINDOW_RAMP = ["#84b9f3", "#519ced", "#2370cd", "#0f4a96"]  # ordinal blue: 1, 2, 4, 8 weeks
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def monthly_view(table: pd.DataFrame):
+    """Fleet bills per month (top) and regret share per month (bottom)."""
+    fig, (top, bottom) = plt.subplots(
+        2, 1, figsize=(9, 5.6), sharex=True, gridspec_kw={"height_ratios": [3, 2]}
+    )
+    x = [MONTHS[m - 1] for m in table.index]
+    columns = ["bill_no_battery_gbp", "bill_plan_gbp", "bill_hindsight_gbp"]
+    for column, (_, label, color) in zip(columns, BILL_SERIES, strict=True):
+        y = table[column].to_numpy()
+        top.plot(x, y, color=color, linewidth=LINE_WIDTH, marker="o", markersize=4, label=label)
+        top.annotate(label, (len(x) - 1, y[-1]), xytext=(6, 0), textcoords="offset points",
+                     va="center", fontsize=8, color=COLORS["ink_secondary"])  # fmt: skip
+    _zero_line(top)
+    top.set_title("Three bills, month by month", pad=22)
+    top.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=3, borderaxespad=0.2)
+    top.set_ylabel("Fleet energy bill, £/month")
+
+    shares = table["regret_share"].to_numpy() * 100
+    bottom.bar(x, shares, width=0.6, color=COLORS["regret"], zorder=2)
+    for i, v in enumerate(shares):
+        bottom.annotate(f"{v:.0f}%", (i, v), xytext=(0, 3), textcoords="offset points",
+                        ha="center", fontsize=8, color=COLORS["ink_secondary"])  # fmt: skip
+    bottom.set_title("Regret, % of potential saving", fontsize=10)
+    bottom.set_ylabel("%")
+    bottom.margins(y=0.2)
+    fig.tight_layout()
+    return fig
+
+
+def _grouped_by_window(ax, table: pd.DataFrame, fmt: str) -> None:
+    periods, windows = list(table.index), list(table.columns)
+    width = 0.8 / len(windows)
+    for i, (window, color) in enumerate(zip(windows, WINDOW_RAMP, strict=False)):
+        xs = [p + (i - (len(windows) - 1) / 2) * width for p in range(len(periods))]
+        ax.bar(xs, table[window], width=width * (1 - BAR_GAP), color=color, label=window, zorder=2)
+    ax.set_xticks(range(len(periods)), periods)
+    _zero_line(ax)
+    ax.margins(y=0.15)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: fmt.format(v)))
+
+
+def windows_by_season(regret: pd.DataFrame, bias: pd.DataFrame):
+    """Regret share and load-forecast bias per season, one bar per forecast window."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8))
+    _grouped_by_window(left, regret * 100, "{:.0f}%")
+    left.set_title("Regret, % of potential saving", pad=22)
+    left.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=4, borderaxespad=0.2,
+                title=None, fontsize=8)  # fmt: skip
+    _grouped_by_window(right, bias, "{:+.1f}")
+    right.set_title("Load forecast bias, kWh/home/day", pad=22)
+    fig.tight_layout()
+    return fig
+
+
+def policies_by_month(shares: pd.DataFrame):
+    """Regret share per month for each execution policy (lines with end labels)."""
+    fig, ax = plt.subplots(figsize=(9, 3.4))
+    x = [MONTHS[m - 1] for m in shares.index]
+    styles = {0: (COLORS["ink_secondary"], (0, (4, 2))), 1: (COLORS["regret"], "-")}
+    for i, label in enumerate(shares.columns):
+        color, style = styles.get(i, (COLORS["ink"], "-"))
+        y = shares[label].to_numpy() * 100
+        ax.plot(x, y, color=color, linestyle=style, linewidth=LINE_WIDTH, marker="o",
+                markersize=4, label=label)  # fmt: skip
+        ax.annotate(label, (len(x) - 1, y[-1]), xytext=(6, 0), textcoords="offset points",
+                    va="center", fontsize=8, color=COLORS["ink_secondary"])  # fmt: skip
+    ax.set_title("Regret by month: day-ahead plan vs re-planning", pad=22)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2, borderaxespad=0.2)
+    ax.set_ylabel("% of potential saving")
+    ax.set_ylim(bottom=0)
     fig.tight_layout()
     return fig

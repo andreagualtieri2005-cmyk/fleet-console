@@ -178,3 +178,68 @@ def policy_comparison(runs: list[Run]) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows).set_index("policy")
+
+
+SEASONS = {
+    12: "Winter", 1: "Winter", 2: "Winter",
+    3: "Spring", 4: "Spring", 5: "Spring",
+    6: "Summer", 7: "Summer", 8: "Summer",
+    9: "Autumn", 10: "Autumn", 11: "Autumn",
+}  # fmt: skip
+SEASON_ORDER = ["Winter", "Spring", "Summer", "Autumn"]
+
+
+def _period_key(dates: pd.Series, by: str) -> pd.Series:
+    months = pd.to_datetime(dates).dt.month
+    if by == "month":
+        return months
+    if by == "season":
+        return months.map(SEASONS)
+    raise ValueError(f"by must be 'month' or 'season', got {by!r}")
+
+
+def _sort_periods(table: pd.DataFrame, by: str) -> pd.DataFrame:
+    if by == "season":
+        return table.reindex([s for s in SEASON_ORDER if s in table.index])
+    return table.sort_index()
+
+
+def monthly_table(run: Run, solar: bool | None = None) -> pd.DataFrame:
+    """Per month: fleet bills, saving, regret, regret share and saving per home.
+
+    `solar`: None = all homes, True = homes with solar only, False = homes without.
+    """
+    daily = run.daily.merge(run.fleet[["home_id", "solar_kwp"]], on="home_id")
+    if solar is not None:
+        daily = daily[(daily["solar_kwp"] > 0) == solar]
+    month = _period_key(daily["date"], "month").rename("month")
+    table = daily.groupby(month)[BILLS + ["saving_gbp", "regret_gbp"]].sum()
+    potential = table["bill_no_battery_gbp"] - table["bill_hindsight_gbp"]
+    table["potential_saving_gbp"] = potential
+    table["regret_share"] = table["regret_gbp"] / potential
+    table["saving_per_home_gbp"] = table["saving_gbp"] / daily["home_id"].nunique()
+    return table
+
+
+def regret_share_by(runs: dict[str, Run], by: str = "season") -> pd.DataFrame:
+    """Regret as a share of the potential saving per month or season, one column per run."""
+    columns = {}
+    for label, run in runs.items():
+        key = _period_key(run.daily["date"], by)
+        sums = run.daily.groupby(key)[BILLS + ["regret_gbp"]].sum()
+        potential = sums["bill_no_battery_gbp"] - sums["bill_hindsight_gbp"]
+        columns[label] = sums["regret_gbp"] / potential
+    return _sort_periods(pd.DataFrame(columns), by)
+
+
+def load_bias_by(runs: dict[str, Run], by: str = "season") -> pd.DataFrame:
+    """Mean daily load-forecast bias per home (kWh, forecast - actual), one column per run."""
+    columns = {}
+    for label, run in runs.items():
+        s = run.slots
+        error = (
+            (s["load_forecast_kwh"] - s["load_actual_kwh"]).groupby([s["home_id"], s["date"]]).sum()
+        )
+        error = error.reset_index(name="error")
+        columns[label] = error.groupby(_period_key(error["date"], by))["error"].mean()
+    return _sort_periods(pd.DataFrame(columns), by)

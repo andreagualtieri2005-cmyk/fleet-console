@@ -15,8 +15,12 @@ Mark steps done here as we go.
 - [x] 10. `replan` execution policy + runtime measurement + `follow_plan` vs `replan` comparison.
 - [x] 11. README for v0: what it does, what's real vs simulated, how to run, first results.
 
+## After v0
+- [x] 12. Full-year 2025 as the default period: year runs (windows 1/2/4/8, `replan` every 2 h), monthly and seasonal views, annual README numbers.
+- [ ] 13. Robustness across seeds: repeat the key comparisons on several fleets.
+
 ## Open decisions (owner: Andrea)
-- [x] Simulation period for the first results: 1-30 Apr 2025; warm-up = the forecast window before it (4-31 Mar for 4 weeks); full year 2025 later.
+- [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
 - [x] Number of homes for v0 runs: 20 by default (`--homes` for more).
 - [x] Battery may export stored grid energy (pure arbitrage): yes.
 - [x] Variable-length days: plan 46/50-slot clock-change days like any other day.
