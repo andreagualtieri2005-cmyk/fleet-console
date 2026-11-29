@@ -41,6 +41,25 @@ class SimConfig:
     # Max page size accepted by the Octopus API.
     octopus_page_size: int = 1500
 
+    # --- Low Carbon London consumption ---
+    lcl_download_url: str = (
+        "https://data.london.gov.uk/download/vqm0d/04feba67-f1a3-4563-98d0-f3071e3d56d1/"
+        "Partitioned%20LCL%20Data.zip"
+    )
+    lcl_zip_name: str = "Partitioned LCL Data.zip"
+    lcl_zip_bytes: int = 795_722_689  # size served by the London Datastore (checked 2026-11-29)
+    lcl_tariff_group: str = "Std"  # the ToU group was on an experimental tariff in 2013
+    lcl_year: int = 2013
+    lcl_households: int = 200
+    lcl_min_coverage: float = 0.98  # share of the year's slots with a valid reading
+    lcl_max_kwh_per_slot: float = 10.0  # above this a half-hour reading is a meter error (20 kW)
+    lcl_interpolate_max_slots: int = 2  # longer gaps are filled from the same slot a week earlier
+    lcl_seed: int = 42
+    lcl_csv_chunk_rows: int = 2_000_000
+
     # --- I/O ---
     cache_dir: Path = Path("data/cache")
+    raw_dir: Path = Path("data/raw")
+    processed_dir: Path = Path("data/processed")
     http_timeout_s: float = 30.0
+    download_chunk_bytes: int = 1 << 20

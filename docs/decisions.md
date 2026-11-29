@@ -18,11 +18,17 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-26: Import prices include VAT (5%); export has none. Why: that's what a household actually pays and receives.
 - 2026-11-26: Price client handles 46/50-slot clock-change days and fails loudly on any missing or duplicate slot. Why: silent gaps would corrupt bills. Whether the engine plans variable-length days is still open (step 5).
 - 2026-11-26: Octopus responses are cached per tariff and UTC month, only once the month is complete. Why: published prices never change, so complete months are safe to keep; partial months must be refetched.
+- 2026-11-29: Low Carbon London is used under CC BY 4.0, credited to UK Power Networks / London Datastore. Why: the licence requires attribution; the data is never redistributed (gitignored).
+- 2026-11-29: LCL timestamps are treated as UTC, start of half-hour. Why: verified on the data (no 46/50-reading days, and behaviour shifts by an hour in timestamp terms at both clock changes).
+- 2026-11-29: Subset = seeded random 200 of the 4,005 Std households with >= 98% valid 2013 readings. Why: reproducible, and coverage is high enough that filling is rare.
+- 2026-11-29: Gaps <= 2 half-hours are interpolated; longer gaps copy the same slot a week earlier (or later). Readings < 0 or > 10 kWh per half-hour count as missing. Why: keeps every home a complete year with realistic shapes; filled counts are saved per home for transparency.
+- 2026-11-29: Weekday-matched 2013 date stays inside 2013 (up to 6 days off at the year edges). Why: only 2013 is loaded; a week's shift in late December is a smaller error than mixing years. Bank holidays are not aligned (known limitation).
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
 - 2026-11-26: No runtime dependencies until a step needs one; each is added with a reason. Why: keeps the engine lean and every dependency justified.
 - 2026-11-26: Added `requests` (HTTP for the data clients) and `pandas` (half-hourly series; needed for parquet from step 3). Tests inject a fake HTTP getter instead of adding a mocking library.
+- 2026-11-29: Added `pyarrow`. Why: pandas needs it to read and write parquet.
 
 ## Later (not in v0)
 - FastAPI + Next.js sandbox (v1)

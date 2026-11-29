@@ -25,12 +25,28 @@ All sources are free and need no API key. Each source gets a small client module
 - **Use only the standard-tariff group ("Std").** The "ToU" group was on an experimental dynamic tariff in 2013, which changed its behaviour.
 - The full file is large. The loader extracts a **subset** (e.g. 200 households with good 2013 coverage), cleans it
   (missing values, duplicates, obvious meter errors) and saves parquet to `data/processed/`.
-- If the download can't be automated, document the manual step in `data/README.md`.
-- Check and record the dataset licence in `decisions.md`.
+- Source: https://data.london.gov.uk/dataset/smartmeter-energy-use-data-in-london-households, file
+  "Partitioned LCL Data.zip" (796 MB, 168 CSVs, ~8.5 GB unzipped). Licence **CC BY 4.0** (credit UK Power Networks /
+  London Datastore). Download is automated (`engine/data/lcl.py`); the CSVs are read straight from the zip.
+- Columns: `LCLid, stdorToU, DateTime, KWH/hh (per half hour)`. **Timestamps are UTC and mark the start of each
+  half-hour** (checked: 48 readings on 31 Mar 2013, and the weekday morning ramp moves by 1 h in timestamp terms at both
+  2013 clock changes). Values contain `Null`; ~0.1% exact duplicate rows.
+- Subset: households with >= 98% valid 2013 slots (4,005 of 4,411 Std), seeded random 200. Output
+  `data/processed/lcl_2013.parquet` (`household_id, start_utc, energy_kwh`, 17,520 slots per home) plus
+  `lcl_2013_households.parquet` (coverage and filled-slot counts per home).
+- Cleaning: drop duplicates and off-grid timestamps; negative or > 10 kWh per half-hour = missing; gaps of <= 2 slots
+  interpolated, longer gaps copied from the same slot a week earlier (or later). Result: median home has 1 interpolated
+  slot; worst case one week copied from the previous week.
+- Sanity: median 8.5 kWh/day (~3,100 kWh/yr, close to a typical UK home), p90 18 kWh/day.
 
 ### Mapping 2013 consumption onto simulation dates
 For each simulation date `d`, use the 2013 date with the **same weekday** and the **closest day of year** to `d`.
 Known limitation: bank holidays won't align. Document it.
+- Implemented in `engine/data/date_mapping.py: map_to_lcl_date`. Within 3 days of the same calendar date, up to 6 at the
+  year edges (it never leaves 2013, e.g. Wed 31 Dec 2025 -> Wed 25 Dec 2013).
+- Take the mapped day by **local** time (local midnight to local midnight, converted to UTC), so the household's routine
+  lines up with the simulation day's clock. 2013's clock-change days (31 Mar, 27 Oct) have 46/50 local slots, like
+  2025's.
 
 ## 3. Weather and irradiance: Open-Meteo
 - **Actual** weather: Historical Weather API (`archive-api.open-meteo.com`).

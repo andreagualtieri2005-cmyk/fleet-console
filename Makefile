@@ -3,8 +3,9 @@
 setup:  ## Create the venv and install dependencies
 	uv sync
 
-data:   ## Download datasets into data/cache (prices so far; weather and consumption in steps 3-4)
+data:   ## Download and process datasets (prices, consumption; weather in step 4)
 	uv run python -m engine.data.octopus
+	uv run python -m engine.data.lcl
 
 run:    ## Run the simulation (from step 8)
 	@echo "make run: not implemented yet (step 8)"; exit 1
