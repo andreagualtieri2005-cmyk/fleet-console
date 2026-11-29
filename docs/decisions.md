@@ -23,6 +23,12 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: Subset = seeded random 200 of the 4,005 Std households with >= 98% valid 2013 readings. Why: reproducible, and coverage is high enough that filling is rare.
 - 2026-11-29: Gaps <= 2 half-hours are interpolated; longer gaps copy the same slot a week earlier (or later). Readings < 0 or > 10 kWh per half-hour count as missing. Why: keeps every home a complete year with realistic shapes; filled counts are saved per home for transparency.
 - 2026-11-29: Weekday-matched 2013 date stays inside 2013 (up to 6 days off at the year edges). Why: only 2013 is loaded; a week's shift in late December is a smaller error than mixing years. Bank holidays are not aligned (known limitation).
+- 2026-11-29: Weather models pinned: forecast `ecmwf_ifs025` (Previous Runs), actual `ecmwf_ifs` (Historical Weather). Why: Open-Meteo's default uses the UK Met Office model for London, which has no `previous_day2`, so the strict cutoff would silently mix two models within a day; ECMWF has both leads and its error grows with lead time as real skill should.
+- 2026-11-29: Known simplification: "actual" irradiance is ECMWF analysis (model output), not ground measurement, so forecast errors are probably understated. Why accepted: no free ground-measured irradiance for London covers 2025 in this form; the gap is recorded.
+- 2026-11-29: ECMWF runs every 6 h, so `previous_dayN` comes from the latest run at or before T - N days; treating T - N days as the issue time is an upper bound (conservative for the cutoff).
+- 2026-11-29: Hourly radiation (mean over the preceding hour) is given to both half-hours of that hour, not interpolated. Why: conserves energy and doesn't shift sunshine by 30 min.
+- 2026-11-29: Solar = horizontal irradiance x kWp x performance ratio 0.8; no tilt, orientation or temperature effects. Why: enough for v0 bills; documented as a simplification.
+- 2026-11-29: Open-Meteo data (CC BY 4.0) is used through the free API, which is for non-commercial use. Why: fine for a demo; a commercial deployment would need their paid API.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).

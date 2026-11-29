@@ -10,21 +10,19 @@ Run `python -m engine.data.octopus [--start YYYY-MM-DD] [--end YYYY-MM-DD]` to f
 
 import argparse
 import json
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
 import pandas as pd
-import requests
 
 from engine.clock import slots_utc
 from engine.config import SimConfig
+from engine.data.http import GetJson, make_http_get_json
 
 Direction = Literal["IMPORT", "EXPORT"]
-# (url, params) -> decoded JSON. params is None when following a pagination `next` URL.
-GetJson = Callable[[str, dict[str, Any] | None], dict[str, Any]]
 
 PRICE_COLUMNS = {"IMPORT": "import_price_p_per_kwh", "EXPORT": "export_price_p_per_kwh"}
 
@@ -43,18 +41,6 @@ class Product:
         return self.available_from <= moment and (
             self.available_to is None or moment < self.available_to
         )
-
-
-def make_http_get_json(config: SimConfig) -> GetJson:
-    """Real HTTP getter (the only function here that touches the network)."""
-    session = requests.Session()
-
-    def get_json(url: str, params: dict[str, Any] | None) -> dict[str, Any]:
-        response = session.get(url, params=params, timeout=config.http_timeout_s)
-        response.raise_for_status()
-        return response.json()
-
-    return get_json
 
 
 def _parse_time(value: str | None) -> datetime | None:

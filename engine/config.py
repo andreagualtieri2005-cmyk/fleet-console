@@ -27,9 +27,24 @@ class SimConfig:
     sim_start_date: date = date(2025, 4, 1)
     sim_end_date: date = date(2025, 4, 30)
 
-    # --- Weather forecasts ---
+    # --- Weather (Open-Meteo) ---
+    # Single location for the whole fleet in v0: central London.
+    weather_latitude: float = 51.5074
+    weather_longitude: float = -0.1278
+    openmeteo_archive_url: str = "https://archive-api.open-meteo.com/v1/archive"
+    openmeteo_previous_runs_url: str = "https://previous-runs-api.open-meteo.com/v1/forecast"
+    # Actual weather: ECMWF IFS analysis (archive default for London, pinned for reproducibility).
+    weather_actual_model: str = "ecmwf_ifs"
+    # Day-ahead forecasts: ECMWF IFS 0.25 deg, complete day1 and day2 runs from one model.
+    weather_forecast_model: str = "ecmwf_ifs025"
     # Open-Meteo Previous Runs leads tried for day-ahead forecasts, freshest first.
     forecast_lead_days: tuple[int, ...] = (1, 2)
+    # Cache a month only this long after it ends (the archive lags real time by a few days).
+    openmeteo_cache_after_days: int = 7
+
+    # --- Solar ---
+    # Share of panel nameplate output reaching the home (inverter, wiring, temperature, soiling).
+    performance_ratio: float = 0.8
 
     # --- Octopus prices ---
     octopus_base_url: str = "https://api.octopus.energy/v1"

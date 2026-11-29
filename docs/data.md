@@ -49,7 +49,14 @@ Known limitation: bank holidays won't align. Document it.
   2025's.
 
 ## 3. Weather and irradiance: Open-Meteo
-- **Actual** weather: Historical Weather API (`archive-api.open-meteo.com`).
+- Implemented in `engine/data/weather.py`; cached per API, model and UTC month in `data/cache/open-meteo/` (only once a
+  month ended 7+ days ago, as the archive lags real time).
+- **Models are pinned** (config): actual = `ecmwf_ifs`, forecast = `ecmwf_ifs025`. Open-Meteo's default (`best_match`)
+  uses the UK Met Office model for London, which has **no** `previous_day2`; the default then silently mixes in another
+  model for day2. ECMWF has complete day1 and day2.
+- **Actual** weather: Historical Weather API (`archive-api.open-meteo.com`). For London its default is ECMWF IFS analysis,
+  i.e. model output close to the forecast model's own analysis, not ground measurements. April 2025 daily error vs
+  actual: ECMWF same-day 0.10, day1 0.28, day2 0.53 kWh/m². Forecast errors are likely somewhat understated vs reality.
 - **Day-ahead forecast:** Previous Runs API (`previous-runs-api.open-meteo.com/v1/forecast`), variable
   `shortwave_radiation_previous_day1` = the forecast made ~24 h before each hour. Available from January 2024.
   Verified 2026-11-26: present for London with no gaps over 3 Mar - 30 Apr 2025.
@@ -59,8 +66,11 @@ Known limitation: bank holidays won't align. Document it.
     come from a run issued *after* the plan. For those hours use `shortwave_radiation_previous_day2` instead
     (`engine/data/weather.py: select_day_ahead`). Fetch both leads.
   - Fallback `forecast = actual + realistic noise` only if a future period lacks data, and only after asking.
-- Variables: `shortwave_radiation` (W/m²), `temperature_2m`. Location: central London (single location in v0).
-- Hourly data → interpolate to half-hourly.
+- Variables: `shortwave_radiation` (W/m²), `temperature_2m` (actual only, not used in v0). Location: central London
+  (single location in v0).
+- **Hourly → half-hourly:** Open-Meteo radiation labelled T is the mean over the *preceding* hour [T-1h, T) (confirmed:
+  non-zero at 19:00 UTC on 1 Apr 2025, after the 18:35 sunset). Both half-hours of that hour take its mean: energy is
+  conserved and nothing shifts (interpolating would move sunshine by 30 min). The day-ahead cutoff applies to labels.
 
 ## 4. Consumption forecast rule (v0)
 > Forecast for half-hour `h` on day `D` = average consumption at half-hour `h` on the same weekday over the previous 4 weeks.
@@ -75,6 +85,6 @@ Known limitation: bank holidays won't align. Document it.
 ## 5. Solar model (physics, no ML)
 `solar_kwh = kWp x (irradiance_W_m2 / 1000) x performance_ratio x 0.5 h`
 
-- `performance_ratio` default 0.8 (config).
+- `performance_ratio` default 0.8 (config). Implemented in `engine/solar.py: solar_kwh` (slot length from config).
 - Planning uses **forecast** irradiance; execution and hindsight use **actual** irradiance.
 - Simplification: horizontal irradiance, no panel tilt or orientation. Document it.

@@ -75,3 +75,44 @@ class FakeOctopus:
 @pytest.fixture
 def fake_octopus() -> FakeOctopus:
     return FakeOctopus.from_fixtures()
+
+
+class FakeOpenMeteo:
+    """Answers archive and previous-runs requests from saved hourly fixtures (UTC days)."""
+
+    def __init__(self) -> None:
+        from engine.config import SimConfig
+
+        config = SimConfig()
+        folder = FIXTURES / "open_meteo"
+        self.data = {
+            config.openmeteo_archive_url: (
+                config.weather_actual_model,
+                json.loads((folder / "archive.json").read_text()),
+            ),
+            config.openmeteo_previous_runs_url: (
+                config.weather_forecast_model,
+                json.loads((folder / "previous_runs.json").read_text()),
+            ),
+        }
+        self.calls: list[tuple[str, str]] = []
+
+    def __call__(self, url: str, params: dict[str, Any] | None) -> dict[str, Any]:
+        model, hourly = self.data[url]
+        assert params is not None and params["models"] == model
+        assert params["timezone"] == "UTC"
+        self.calls.append((url, params["start_date"]))
+        keep = [
+            i
+            for i, t in enumerate(hourly["time"])
+            if params["start_date"] <= t[:10] <= params["end_date"]
+        ]
+        out = {"time": [hourly["time"][i] for i in keep]}
+        for variable in params["hourly"].split(","):
+            out[variable] = [hourly[variable][i] for i in keep]
+        return {"hourly": out}
+
+
+@pytest.fixture
+def fake_open_meteo() -> FakeOpenMeteo:
+    return FakeOpenMeteo()

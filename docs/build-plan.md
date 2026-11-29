@@ -6,7 +6,7 @@ Mark steps done here as we go.
 - [x] 1. Repo hygiene: `.gitignore` (Python + `data/` + `outputs/` + `.env*`), `pyproject.toml` (Python 3.12, uv), Makefile (setup / data / run / test / lint), ruff, pytest, `decisions.md`, `data/README.md`.
 - [x] 2. Octopus client: import + export, product discovery, multi-product date ranges, caching + tests.
 - [x] 3. Low Carbon London loader: subset, clean, parquet; date-mapping function + tests.
-- [ ] 4. Open-Meteo client (actual via Historical Weather API + day-ahead forecast via Previous Runs API) + solar model + tests.
+- [x] 4. Open-Meteo client (actual via Historical Weather API + day-ahead forecast via Previous Runs API) + solar model + tests.
 - [ ] 5. Optimiser (any horizon, starting SoC) + sanity tests.
 - [ ] 6. Forecast rule + warm-up handling + tests.
 - [ ] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.

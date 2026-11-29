@@ -3,8 +3,9 @@
 setup:  ## Create the venv and install dependencies
 	uv sync
 
-data:   ## Download and process datasets (prices, consumption; weather in step 4)
+data:   ## Download and process datasets (prices, weather, consumption)
 	uv run python -m engine.data.octopus
+	uv run python -m engine.data.weather
 	uv run python -m engine.data.lcl
 
 run:    ## Run the simulation (from step 8)
