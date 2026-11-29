@@ -42,8 +42,9 @@ All sources are free and need no API key. Each source gets a small client module
 ### Mapping 2013 consumption onto simulation dates
 For each simulation date `d`, use the 2013 date with the **same weekday** and the **closest day of year** to `d`.
 Known limitation: bank holidays won't align. Document it.
-- Implemented in `engine/data/date_mapping.py: map_to_lcl_date`. Within 3 days of the same calendar date, up to 6 at the
-  year edges (it never leaves 2013, e.g. Wed 31 Dec 2025 -> Wed 25 Dec 2013).
+- Implemented in `engine/data/date_mapping.py: map_to_lcl_date`. "Closest" is measured around the calendar, so late
+  December can map to early January 2013 (e.g. Wed 31 Dec 2025 -> Wed 2 Jan 2013): at most 4 days away, and a day and
+  the 8 weeks before it always map to distinct 2013 days (tested), so a forecast never sees its target day's data.
 - Take the mapped day by **local** time (local midnight to local midnight, converted to UTC), so the household's routine
   lines up with the simulation day's clock. 2013's clock-change days (31 Mar, 27 Oct) have 46/50 local slots, like
   2025's.
@@ -77,8 +78,16 @@ Known limitation: bank holidays won't align. Document it.
 
 - Parameter `forecast_window_weeks` (default 4). Compare 1, 2, 4 and 8 by regret.
 - **Warm-up:** the simulation loads the 4 weeks before the start date as history; results are reported from the start date only.
-  First period: warm-up 3-31 Mar 2025, results 1-30 Apr 2025 (see `decisions.md`).
-- Implement behind a simple interface, `forecast(home, day) -> 48 values`, so other rules and (in v2) ML models can be swapped in.
+  Warm-up is derived (`engine/consumption.py: warmup_start`): `forecast_window_weeks` x 7 days before the start, e.g.
+  4-31 Mar 2025 for the 4-week window. It needs consumption only (always available via the 2013 mapping), not prices or
+  weather.
+- Implemented in `engine/consumption.py`. Interface: `LoadForecaster(data, day, config) -> DataFrame` (rows = slots of
+  `day`, columns = homes; 46/48/50 rows), selected by `load_forecast_method`. Vectorised over homes.
+- History = each past day's own **actual** (mapped) load, aligned by local clock time; on clock-change days a repeated
+  hour reuses the first occurrence and a missing hour reuses the previous slot.
+- First results (April 2025, 200 homes, 10.2 kWh/home/day actual): half-hour MAE ~0.13 kWh, daily MAE ~28-30%. The rule
+  **over-forecasts in spring**, more with longer windows (daily bias +0.7 kWh at 1 week, +1.5 at 4, +1.8 at 8): demand
+  falls as days lengthen and history reaches back into colder weeks.
 - Why no ML in v0: household consumption is mostly routine; the rule captures time of day, weekday and season. ML is a v2
   experiment, kept only if it beats the rule on regret.
 

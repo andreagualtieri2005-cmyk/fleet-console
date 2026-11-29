@@ -8,7 +8,7 @@ Mark steps done here as we go.
 - [x] 3. Low Carbon London loader: subset, clean, parquet; date-mapping function + tests.
 - [x] 4. Open-Meteo client (actual via Historical Weather API + day-ahead forecast via Previous Runs API) + solar model + tests.
 - [x] 5. Optimiser (any horizon, starting SoC) + sanity tests.
-- [ ] 6. Forecast rule + warm-up handling + tests.
+- [x] 6. Forecast rule + warm-up handling + tests.
 - [ ] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.
 - [ ] 8. Fleet generator + CLI run over a date range.
 - [ ] 9. Results notebook: three zoom levels + forecast-window comparison.
@@ -16,7 +16,7 @@ Mark steps done here as we go.
 - [ ] 11. README for v0: what it does, what's real vs simulated, how to run, first results.
 
 ## Open decisions (owner: Andrea)
-- [x] Simulation period for the first results: 1-30 Apr 2025, warm-up 3-31 Mar 2025; full year 2025 later.
+- [x] Simulation period for the first results: 1-30 Apr 2025; warm-up = the forecast window before it (4-31 Mar for 4 weeks); full year 2025 later.
 - [ ] Number of homes for v0 runs (suggested 20). Needed before step 8.
 - [x] Battery may export stored grid energy (pure arbitrage): yes.
 - [x] Variable-length days: plan 46/50-slot clock-change days like any other day.

@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> None:
     """CLI: fetch prices for a date range into the cache and print a summary."""
     config = SimConfig()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--start", type=date.fromisoformat, default=config.warmup_start_date)
+    parser.add_argument("--start", type=date.fromisoformat, default=config.sim_start_date)
     parser.add_argument("--end", type=date.fromisoformat, default=config.sim_end_date)
     args = parser.parse_args(argv)
 

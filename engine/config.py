@@ -23,9 +23,14 @@ class SimConfig:
     plan_time_local: time = time(16, 30)
 
     # --- Simulation period (local dates, inclusive) ---
-    warmup_start_date: date = date(2025, 3, 3)
+    # Warm-up is derived: the `forecast_window_weeks` before the start (consumption history only).
     sim_start_date: date = date(2025, 4, 1)
     sim_end_date: date = date(2025, 4, 30)
+
+    # --- Consumption forecast ---
+    # Forecast = mean of the same weekday over this many previous weeks.
+    forecast_window_weeks: int = 4
+    load_forecast_method: str = "same_weekday_mean"  # key in engine.consumption.FORECASTERS
 
     # --- Weather (Open-Meteo) ---
     # Single location for the whole fleet in v0: central London.
