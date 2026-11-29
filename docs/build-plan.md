@@ -9,7 +9,7 @@ Mark steps done here as we go.
 - [x] 4. Open-Meteo client (actual via Historical Weather API + day-ahead forecast via Previous Runs API) + solar model + tests.
 - [x] 5. Optimiser (any horizon, starting SoC) + sanity tests.
 - [x] 6. Forecast rule + warm-up handling + tests.
-- [ ] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.
+- [x] 7. Execution (`follow_plan`), hindsight, no-battery bill, scoring + tests.
 - [ ] 8. Fleet generator + CLI run over a date range.
 - [ ] 9. Results notebook: three zoom levels + forecast-window comparison.
 - [ ] 10. `replan` execution policy + runtime measurement + `follow_plan` vs `replan` comparison.

@@ -69,8 +69,9 @@ class SimConfig:
     import_limit_kw: float = 23.0  # 100 A supply at 230 V; also bounds the optimiser's binaries
     wear_cost_p_per_kwh: float = 0.0  # cost per kWh discharged (v2)
 
-    # --- Optimiser ---
+    # --- Optimiser and execution ---
     solver_time_limit_s: float = 30.0
+    execution_policy: str = "follow_plan"  # key in engine.execute.POLICIES
 
     # --- Low Carbon London consumption ---
     lcl_download_url: str = (

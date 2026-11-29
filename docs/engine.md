@@ -43,7 +43,13 @@ Execution is pluggable via `execution_policy` in config. Design `execute.py` aro
 
 **`follow_plan` (build first, the baseline)**
 - The battery follows the planned charge/discharge per slot, clipped so SoC stays within limits.
-- Mismatch between planned and actual load or solar is absorbed by the grid (extra import or export), respecting the export limit (excess solar is curtailed).
+- Planned solar curtailment is followed too (capped at actual solar): at negative import prices the plan switches panels
+  off to import more, and that is a real control action.
+- Mismatch between planned and actual load or solar is absorbed by the grid (extra import or export), respecting the export limit.
+- If actual surplus exceeds the export limit: first reduce battery discharge (energy stays stored), then curtail solar.
+  If import would exceed the import limit: reduce charging; load alone above it raises an error.
+- Implemented in `engine/execute.py` (`POLICIES`, chosen by `execution_policy`); the daily loop is
+  `engine/simulate.py: simulate_day`, scoring in `engine/score.py`.
 
 **`replan` (build right after the baseline works)**
 Model predictive control (rolling horizon) within the day:
@@ -64,6 +70,9 @@ All policies: the end-of-day SoC from execution becomes the next day's starting 
 
 ## 5. Scoring
 - **End-of-day SoC fairness:** execution may end the day at a different SoC than hindsight. Value the difference at that day's average import price and adjust `bill_plan` accordingly. Document it.
+  Checked on 300 real home-days (April 2025): hindsight <= adjusted plan on every day; adjustment between 0 and +£0.10.
+- Bills are **energy only** (import cost - export revenue); the standing charge is identical in all three bills, so it
+  cancels out of saving and regret.
 - **Outputs per home per day:** `date, home_id, bill_no_battery_gbp, bill_plan_gbp, bill_hindsight_gbp, saving_gbp, regret_gbp, kwh_charged, kwh_discharged, kwh_exported, kwh_curtailed`
 - **Half-hourly detail** for drill-down: price, load forecast/actual, solar forecast/actual, charge, discharge, SoC, import, export.
 

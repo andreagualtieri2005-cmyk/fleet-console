@@ -1,0 +1,92 @@
+"""Daily loop and scoring: three bills, saving, regret, SoC fairness."""
+
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from engine.battery import Battery
+from engine.config import SimConfig
+from engine.score import bill_gbp, no_battery_flows, soc_adjustment_gbp
+from engine.simulate import DayInputs, simulate_day
+
+CONFIG = SimConfig()
+BATTERY = Battery(capacity_kwh=10.0, power_kw=5.0)
+DAY = date(2025, 4, 1)
+TOL_GBP = 0.01
+
+
+def inputs(seed: int, noise: bool = True, n: int = 48) -> DayInputs:
+    rng = np.random.default_rng(seed)
+    index = pd.date_range("2025-03-31 23:00", periods=n, freq="30min", tz="UTC")
+    imp = rng.uniform(-5, 45, n)
+    load_fc = rng.uniform(0.1, 1.5, n)
+    solar_fc = np.clip(np.sin(np.linspace(0, np.pi, n)) * rng.uniform(0, 2.5), 0, None)
+    load = np.clip(load_fc + rng.normal(0, 0.4, n), 0, None) if noise else load_fc
+    solar = np.clip(solar_fc * rng.uniform(0.3, 1.6, n), 0, None) if noise else solar_fc
+
+    def s(values) -> pd.Series:
+        return pd.Series(values, index=index)
+
+    return DayInputs(
+        s(imp), s(np.clip(imp * 0.5, 0, None)), s(load_fc), s(load), s(solar_fc), s(solar)
+    )
+
+
+def test_bill_and_no_battery_by_hand() -> None:
+    assert bill_gbp([1.0, 2.0], [0.5, 0.0], [10.0, 20.0], [4.0, 4.0]) == pytest.approx(0.48)
+    flows = no_battery_flows([1.0, 0.2, 0.0], [0.0, 1.0, 3.0], CONFIG)
+    assert flows["import_kwh"].tolist() == [1.0, 0.0, 0.0]
+    assert flows["export_kwh"].tolist() == pytest.approx([0.0, 0.8, 1.84])
+    assert flows["curtailed_kwh"].tolist() == pytest.approx([0.0, 0.0, 3.0 - 1.84])
+
+
+def test_soc_adjustment_by_hand() -> None:
+    # 1 kWh more left in the battery than hindsight, average import price 20p -> 20p credit.
+    assert soc_adjustment_gbp(6.0, 5.0, [10.0, 30.0]) == pytest.approx(0.20)
+    assert soc_adjustment_gbp(5.0, 6.0, [10.0, 30.0]) == pytest.approx(-0.20)
+
+
+def test_perfect_forecast_has_no_regret() -> None:
+    result = simulate_day(DAY, "A", inputs(1, noise=False), BATTERY, 5.0, CONFIG)
+    assert abs(result.summary["regret_gbp"]) < 1e-4
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_bill_ordering(seed: int) -> None:
+    s = simulate_day(DAY, "A", inputs(seed), BATTERY, 5.0, CONFIG).summary
+    assert s["bill_hindsight_gbp"] <= s["bill_no_battery_gbp"] + 1e-6
+    assert s["bill_hindsight_gbp"] <= s["bill_plan_gbp"] + TOL_GBP
+    assert s["saving_gbp"] == pytest.approx(s["bill_no_battery_gbp"] - s["bill_plan_gbp"])
+    assert s["regret_gbp"] == pytest.approx(s["bill_plan_gbp"] - s["bill_hindsight_gbp"])
+
+
+def test_summary_and_detail_shape() -> None:
+    result = simulate_day(DAY, "A", inputs(2), BATTERY, 5.0, CONFIG)
+    expected = {
+        "date", "home_id", "bill_no_battery_gbp", "bill_plan_gbp", "bill_hindsight_gbp",
+        "saving_gbp", "regret_gbp", "kwh_charged", "kwh_discharged", "kwh_exported",
+        "kwh_curtailed",
+    }  # fmt: skip
+    assert expected <= set(result.summary)
+    assert len(result.slots) == 48
+    assert result.soc_end_kwh == result.summary["soc_end_kwh"]
+    assert {"load_forecast_kwh", "load_actual_kwh", "soc_kwh", "import_kwh"} <= set(
+        result.slots.columns
+    )
+
+
+def test_misaligned_inputs_raise() -> None:
+    good = inputs(3)
+    shifted = good.load_actual_kwh.copy()
+    shifted.index = shifted.index + pd.Timedelta(minutes=30)
+    with pytest.raises(ValueError, match="same slot index"):
+        DayInputs(
+            good.import_price_p_per_kwh,
+            good.export_price_p_per_kwh,
+            good.load_forecast_kwh,
+            shifted,
+            good.solar_forecast_kwh,
+            good.solar_actual_kwh,
+        )
