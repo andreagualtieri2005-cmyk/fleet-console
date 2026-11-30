@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Colour tokens. Chart series keep one meaning everywhere:
+   plan / saving = blue, hindsight / regret = orange, load = aqua, solar = yellow, price = violet.
+   Light and dark steps come from the validated dataviz palette. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.1);
+  --accent: #1b64be;
+  --good-text: #006c10;
+  --bad-text: #b3261e;
+  --plan: #257de0;
+  --hindsight: #f47230;
+  --load: #00b894;
+  --solar: #f2a600;
+  --price: #6a4ce2;
+  --neutral: #8a8a8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #6aabf1;
+    --good-text: #53c556;
+    --bad-text: #eb6263;
+    --plan: #338ced;
+    --hindsight: #e76624;
+    --load: #00a888;
+    --solar: #d28e05;
+    --price: #9887ef;
+    --neutral: #8c8c8c;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.1);
+  --accent: #6aabf1;
+  --good-text: #53c556;
+  --bad-text: #eb6263;
+  --plan: #338ced;
+  --hindsight: #e76624;
+  --load: #00a888;
+  --solar: #d28e05;
+  --price: #9887ef;
+  --neutral: #8c8c8c;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-good: var(--good-text);
+  --color-bad: var(--bad-text);
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,4 +1,4 @@
-.PHONY: setup data run windows policies policies-full seeds notebook sandbox-data api test lint format
+.PHONY: setup data run windows policies policies-full seeds notebook sandbox-data api web-setup web web-types test lint format
 
 setup:  ## Create the venv and install dependencies
 	uv sync
@@ -37,6 +37,16 @@ sandbox-data: ## Prices + weather for 2025 in one local file, so sandbox runs ne
 
 api:    ## Serve saved runs and the sandbox at http://localhost:8000 (try endpoints at /docs); FLEET_RESULTS_DIR overrides outputs/
 	uv run uvicorn api.main:create_app --factory --reload
+
+web-setup: ## Install the web app's packages (web/node_modules)
+	cd web && npm ci
+
+web:    ## Serve the web app at http://localhost:3000 (needs `make api` running)
+	cd web && npm run dev
+
+web-types: ## Regenerate web/src/api/schema.ts from the API (after changing api/models.py)
+	uv run python -m api.openapi > web/openapi.json
+	cd web && npx openapi-typescript openapi.json -o src/api/schema.ts
 
 test:   ## Run the test suite
 	uv run pytest

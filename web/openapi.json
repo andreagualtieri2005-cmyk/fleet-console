@@ -1,0 +1,1778 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fleet Console API",
+    "description": "Simulated London home batteries on real Agile prices and weather. Simulation only: no real customer data.",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs": {
+      "get": {
+        "summary": "List Runs",
+        "description": "Every saved run, oldest first.",
+        "operationId": "list_runs_runs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RunInfo"
+                  },
+                  "type": "array",
+                  "title": "Response List Runs Runs Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/summary": {
+      "get": {
+        "summary": "Summary",
+        "description": "Three bills, saving and regret over the whole run: fleet, with and without solar.",
+        "operationId": "summary_runs__run_id__summary_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/months": {
+      "get": {
+        "summary": "Months",
+        "description": "Period totals month by month.",
+        "operationId": "months_runs__run_id__months_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "solar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true = solar homes only, false = without solar",
+              "title": "Solar"
+            },
+            "description": "true = solar homes only, false = without solar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MonthTotals"
+                  },
+                  "title": "Response Months Runs  Run Id  Months Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/days": {
+      "get": {
+        "summary": "Days",
+        "description": "Fleet bills per day, with the day's average import price.",
+        "operationId": "days_runs__run_id__days_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayTotals"
+                  },
+                  "title": "Response Days Runs  Run Id  Days Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/days/{day}/homes": {
+      "get": {
+        "summary": "Day Homes",
+        "description": "Every home's bills on one day.",
+        "operationId": "day_homes_runs__run_id__days__day__homes_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HomeDayTotals"
+                  },
+                  "title": "Response Day Homes Runs  Run Id  Days  Day  Homes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/homes": {
+      "get": {
+        "summary": "Homes",
+        "description": "Each home's battery, solar and period totals.",
+        "operationId": "homes_runs__run_id__homes_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Homes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/runs/{run_id}/homes/{home_id}/days/{day}": {
+      "get": {
+        "summary": "Home Day",
+        "description": "One home's day, half-hour by half-hour (local time).",
+        "operationId": "home_day_runs__run_id__homes__home_id__days__day__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "home_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Home Id"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/headline": {
+      "get": {
+        "summary": "Headline",
+        "description": "The run the web app leads with (full year, best setup) and its baseline run.",
+        "operationId": "headline_headline_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Headline"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comparisons/fleets": {
+      "get": {
+        "summary": "Fleets",
+        "description": "Forecast windows and execution policies compared on several fleets (paired).",
+        "operationId": "fleets_comparisons_fleets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetComparison"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/limits": {
+      "get": {
+        "summary": "Sandbox Limits ",
+        "description": "What a sandbox run may ask for, and the defaults for the form.",
+        "operationId": "sandbox_limits__sandbox_limits_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxLimits"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs": {
+      "post": {
+        "summary": "Sandbox Submit",
+        "description": "Start a run (or find the same one already run): poll its status, then read results.",
+        "operationId": "sandbox_submit_sandbox_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}": {
+      "get": {
+        "summary": "Sandbox Status",
+        "description": "queued (with place in queue), running, done or failed (with the error).",
+        "operationId": "sandbox_status_sandbox_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}/summary": {
+      "get": {
+        "summary": "Summary",
+        "description": "Three bills, saving and regret over the whole run: fleet, with and without solar.",
+        "operationId": "summary_sandbox_runs__run_id__summary_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}/months": {
+      "get": {
+        "summary": "Months",
+        "description": "Period totals month by month.",
+        "operationId": "months_sandbox_runs__run_id__months_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "solar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true = solar homes only, false = without solar",
+              "title": "Solar"
+            },
+            "description": "true = solar homes only, false = without solar"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MonthTotals"
+                  },
+                  "title": "Response Months Sandbox Runs  Run Id  Months Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}/days": {
+      "get": {
+        "summary": "Days",
+        "description": "Fleet bills per day, with the day's average import price.",
+        "operationId": "days_sandbox_runs__run_id__days_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayTotals"
+                  },
+                  "title": "Response Days Sandbox Runs  Run Id  Days Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}/days/{day}/homes": {
+      "get": {
+        "summary": "Day Homes",
+        "description": "Every home's bills on one day.",
+        "operationId": "day_homes_sandbox_runs__run_id__days__day__homes_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HomeDayTotals"
+                  },
+                  "title": "Response Day Homes Sandbox Runs  Run Id  Days  Day  Homes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}/homes": {
+      "get": {
+        "summary": "Homes",
+        "description": "Each home's battery, solar and period totals.",
+        "operationId": "homes_sandbox_runs__run_id__homes_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Homes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/runs/{run_id}/homes/{home_id}/days/{day}": {
+      "get": {
+        "summary": "Home Day",
+        "description": "One home's day, half-hour by half-hour (local time).",
+        "operationId": "home_day_sandbox_runs__run_id__homes__home_id__days__day__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "home_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Home Id"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DayTotals": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "bill_no_battery_gbp": {
+            "type": "number",
+            "title": "Bill No Battery Gbp"
+          },
+          "bill_plan_gbp": {
+            "type": "number",
+            "title": "Bill Plan Gbp"
+          },
+          "bill_hindsight_gbp": {
+            "type": "number",
+            "title": "Bill Hindsight Gbp"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          },
+          "avg_import_price_p_per_kwh": {
+            "type": "number",
+            "title": "Avg Import Price P Per Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "bill_no_battery_gbp",
+          "bill_plan_gbp",
+          "bill_hindsight_gbp",
+          "saving_gbp",
+          "regret_gbp",
+          "avg_import_price_p_per_kwh"
+        ],
+        "title": "DayTotals",
+        "description": "Fleet totals for one day. Daily bills include that day's end-of-day SoC credit, so they\ndo not add up to the period totals."
+      },
+      "FleetComparison": {
+        "properties": {
+          "baseline": {
+            "type": "string",
+            "title": "Baseline"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Seeds"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FleetResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/SetupDifference"
+            },
+            "type": "array",
+            "title": "Differences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline",
+          "seeds",
+          "results",
+          "differences"
+        ],
+        "title": "FleetComparison"
+      },
+      "FleetResult": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "setup": {
+            "type": "string",
+            "title": "Setup"
+          },
+          "solar_homes": {
+            "type": "integer",
+            "title": "Solar Homes"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          },
+          "regret_share": {
+            "type": "number",
+            "title": "Regret Share"
+          },
+          "saving_per_home_month_gbp": {
+            "type": "number",
+            "title": "Saving Per Home Month Gbp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seed",
+          "setup",
+          "solar_homes",
+          "saving_gbp",
+          "regret_gbp",
+          "regret_share",
+          "saving_per_home_month_gbp"
+        ],
+        "title": "FleetResult"
+      },
+      "GroupTotals": {
+        "properties": {
+          "bill_no_battery_gbp": {
+            "type": "number",
+            "title": "Bill No Battery Gbp"
+          },
+          "bill_plan_gbp": {
+            "type": "number",
+            "title": "Bill Plan Gbp"
+          },
+          "bill_hindsight_gbp": {
+            "type": "number",
+            "title": "Bill Hindsight Gbp"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          },
+          "potential_saving_gbp": {
+            "type": "number",
+            "title": "Potential Saving Gbp"
+          },
+          "regret_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regret Share"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "homes": {
+            "type": "integer",
+            "title": "Homes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bill_no_battery_gbp",
+          "bill_plan_gbp",
+          "bill_hindsight_gbp",
+          "saving_gbp",
+          "regret_gbp",
+          "potential_saving_gbp",
+          "regret_share",
+          "group",
+          "label",
+          "homes"
+        ],
+        "title": "GroupTotals"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Headline": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/RunInfo"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "baseline"
+        ],
+        "title": "Headline",
+        "description": "The run the web app leads with, and the baseline run on the same fleet (if saved)."
+      },
+      "Home": {
+        "properties": {
+          "home_id": {
+            "type": "string",
+            "title": "Home Id"
+          },
+          "battery_capacity_kwh": {
+            "type": "number",
+            "title": "Battery Capacity Kwh"
+          },
+          "battery_power_kw": {
+            "type": "number",
+            "title": "Battery Power Kw"
+          },
+          "solar_kwp": {
+            "type": "number",
+            "title": "Solar Kwp"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          },
+          "regret_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regret Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "home_id",
+          "battery_capacity_kwh",
+          "battery_power_kw",
+          "solar_kwp",
+          "saving_gbp",
+          "regret_gbp",
+          "regret_share"
+        ],
+        "title": "Home"
+      },
+      "HomeDay": {
+        "properties": {
+          "home_id": {
+            "type": "string",
+            "title": "Home Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "bill_no_battery_gbp": {
+            "type": "number",
+            "title": "Bill No Battery Gbp"
+          },
+          "bill_plan_gbp": {
+            "type": "number",
+            "title": "Bill Plan Gbp"
+          },
+          "bill_hindsight_gbp": {
+            "type": "number",
+            "title": "Bill Hindsight Gbp"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          },
+          "soc_start_kwh": {
+            "type": "number",
+            "title": "Soc Start Kwh"
+          },
+          "soc_end_kwh": {
+            "type": "number",
+            "title": "Soc End Kwh"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "type": "array",
+            "title": "Slots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "home_id",
+          "date",
+          "bill_no_battery_gbp",
+          "bill_plan_gbp",
+          "bill_hindsight_gbp",
+          "saving_gbp",
+          "regret_gbp",
+          "soc_start_kwh",
+          "soc_end_kwh",
+          "slots"
+        ],
+        "title": "HomeDay"
+      },
+      "HomeDayRef": {
+        "properties": {
+          "home_id": {
+            "type": "string",
+            "title": "Home Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "home_id",
+          "date",
+          "regret_gbp"
+        ],
+        "title": "HomeDayRef"
+      },
+      "HomeDayTotals": {
+        "properties": {
+          "home_id": {
+            "type": "string",
+            "title": "Home Id"
+          },
+          "battery_capacity_kwh": {
+            "type": "number",
+            "title": "Battery Capacity Kwh"
+          },
+          "battery_power_kw": {
+            "type": "number",
+            "title": "Battery Power Kw"
+          },
+          "solar_kwp": {
+            "type": "number",
+            "title": "Solar Kwp"
+          },
+          "bill_no_battery_gbp": {
+            "type": "number",
+            "title": "Bill No Battery Gbp"
+          },
+          "bill_plan_gbp": {
+            "type": "number",
+            "title": "Bill Plan Gbp"
+          },
+          "bill_hindsight_gbp": {
+            "type": "number",
+            "title": "Bill Hindsight Gbp"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "home_id",
+          "battery_capacity_kwh",
+          "battery_power_kw",
+          "solar_kwp",
+          "bill_no_battery_gbp",
+          "bill_plan_gbp",
+          "bill_hindsight_gbp",
+          "saving_gbp",
+          "regret_gbp"
+        ],
+        "title": "HomeDayTotals",
+        "description": "One home's bills on one day (with its battery and solar, to tell homes apart)."
+      },
+      "Homes": {
+        "properties": {
+          "homes": {
+            "items": {
+              "$ref": "#/components/schemas/Home"
+            },
+            "type": "array",
+            "title": "Homes"
+          },
+          "highest_regret_day": {
+            "$ref": "#/components/schemas/HomeDayRef"
+          }
+        },
+        "type": "object",
+        "required": [
+          "homes",
+          "highest_regret_day"
+        ],
+        "title": "Homes"
+      },
+      "MonthTotals": {
+        "properties": {
+          "bill_no_battery_gbp": {
+            "type": "number",
+            "title": "Bill No Battery Gbp"
+          },
+          "bill_plan_gbp": {
+            "type": "number",
+            "title": "Bill Plan Gbp"
+          },
+          "bill_hindsight_gbp": {
+            "type": "number",
+            "title": "Bill Hindsight Gbp"
+          },
+          "saving_gbp": {
+            "type": "number",
+            "title": "Saving Gbp"
+          },
+          "regret_gbp": {
+            "type": "number",
+            "title": "Regret Gbp"
+          },
+          "potential_saving_gbp": {
+            "type": "number",
+            "title": "Potential Saving Gbp"
+          },
+          "regret_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regret Share"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "saving_per_home_gbp": {
+            "type": "number",
+            "title": "Saving Per Home Gbp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bill_no_battery_gbp",
+          "bill_plan_gbp",
+          "bill_hindsight_gbp",
+          "saving_gbp",
+          "regret_gbp",
+          "potential_saving_gbp",
+          "regret_share",
+          "month",
+          "saving_per_home_gbp"
+        ],
+        "title": "MonthTotals"
+      },
+      "RunInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "window_weeks": {
+            "type": "integer",
+            "title": "Window Weeks"
+          },
+          "replan_every_slots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replan Every Slots"
+          },
+          "intraday_correction": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intraday Correction"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "homes": {
+            "type": "integer",
+            "title": "Homes"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "runtime_s": {
+            "type": "number",
+            "title": "Runtime S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "policy",
+          "window_weeks",
+          "replan_every_slots",
+          "intraday_correction",
+          "seed",
+          "homes",
+          "start_date",
+          "end_date",
+          "days",
+          "runtime_s"
+        ],
+        "title": "RunInfo"
+      },
+      "RunSummary": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/RunInfo"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupTotals"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "groups"
+        ],
+        "title": "RunSummary"
+      },
+      "SandboxLimits": {
+        "properties": {
+          "first_date": {
+            "type": "string",
+            "format": "date",
+            "title": "First Date"
+          },
+          "last_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Date"
+          },
+          "max_days": {
+            "type": "integer",
+            "title": "Max Days"
+          },
+          "max_homes_follow_plan": {
+            "type": "integer",
+            "title": "Max Homes Follow Plan"
+          },
+          "max_homes_replan": {
+            "type": "integer",
+            "title": "Max Homes Replan"
+          },
+          "windows_weeks": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Windows Weeks"
+          },
+          "battery_capacity_kwh_min": {
+            "type": "number",
+            "title": "Battery Capacity Kwh Min"
+          },
+          "battery_capacity_kwh_max": {
+            "type": "number",
+            "title": "Battery Capacity Kwh Max"
+          },
+          "battery_power_kw_min": {
+            "type": "number",
+            "title": "Battery Power Kw Min"
+          },
+          "battery_power_kw_max": {
+            "type": "number",
+            "title": "Battery Power Kw Max"
+          },
+          "replan_every_slots": {
+            "type": "integer",
+            "title": "Replan Every Slots"
+          },
+          "defaults": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defaults"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_date",
+          "last_date",
+          "max_days",
+          "max_homes_follow_plan",
+          "max_homes_replan",
+          "windows_weeks",
+          "battery_capacity_kwh_min",
+          "battery_capacity_kwh_max",
+          "battery_power_kw_min",
+          "battery_power_kw_max",
+          "replan_every_slots",
+          "defaults"
+        ],
+        "title": "SandboxLimits",
+        "description": "What a sandbox run may ask for; `defaults` pre-fills the form."
+      },
+      "SandboxRequest": {
+        "properties": {
+          "homes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Homes",
+            "default": 5
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date",
+            "default": "2025-04-07"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date",
+            "default": "2025-04-13"
+          },
+          "battery_capacity_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Capacity Kwh"
+          },
+          "battery_power_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Power Kw"
+          },
+          "solar_share": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Solar Share",
+            "default": 0.5
+          },
+          "window_weeks": {
+            "type": "integer",
+            "title": "Window Weeks",
+            "default": 4
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "follow_plan",
+              "replan"
+            ],
+            "title": "Policy",
+            "default": "follow_plan"
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 42
+          }
+        },
+        "type": "object",
+        "title": "SandboxRequest",
+        "description": "A visitor's run. Battery size: leave both empty for a mixed fleet, or set both."
+      },
+      "SandboxStatus": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "queue_place": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Place"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "SandboxStatus"
+      },
+      "SetupDifference": {
+        "properties": {
+          "setup": {
+            "type": "string",
+            "title": "Setup"
+          },
+          "regret_share_mean": {
+            "type": "number",
+            "title": "Regret Share Mean"
+          },
+          "regret_share_min": {
+            "type": "number",
+            "title": "Regret Share Min"
+          },
+          "regret_share_max": {
+            "type": "number",
+            "title": "Regret Share Max"
+          },
+          "saving_mean_gbp": {
+            "type": "number",
+            "title": "Saving Mean Gbp"
+          },
+          "saving_min_gbp": {
+            "type": "number",
+            "title": "Saving Min Gbp"
+          },
+          "saving_max_gbp": {
+            "type": "number",
+            "title": "Saving Max Gbp"
+          },
+          "fleets": {
+            "type": "integer",
+            "title": "Fleets"
+          },
+          "fleets_lower_regret": {
+            "type": "integer",
+            "title": "Fleets Lower Regret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "setup",
+          "regret_share_mean",
+          "regret_share_min",
+          "regret_share_max",
+          "saving_mean_gbp",
+          "saving_min_gbp",
+          "saving_max_gbp",
+          "fleets",
+          "fleets_lower_regret"
+        ],
+        "title": "SetupDifference",
+        "description": "Paired difference to the baseline across fleets (same seed, same homes)."
+      },
+      "Slot": {
+        "properties": {
+          "start_local": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Local"
+          },
+          "import_price_p_per_kwh": {
+            "type": "number",
+            "title": "Import Price P Per Kwh"
+          },
+          "export_price_p_per_kwh": {
+            "type": "number",
+            "title": "Export Price P Per Kwh"
+          },
+          "load_forecast_kwh": {
+            "type": "number",
+            "title": "Load Forecast Kwh"
+          },
+          "load_actual_kwh": {
+            "type": "number",
+            "title": "Load Actual Kwh"
+          },
+          "solar_forecast_kwh": {
+            "type": "number",
+            "title": "Solar Forecast Kwh"
+          },
+          "solar_actual_kwh": {
+            "type": "number",
+            "title": "Solar Actual Kwh"
+          },
+          "planned_soc_kwh": {
+            "type": "number",
+            "title": "Planned Soc Kwh"
+          },
+          "charge_kwh": {
+            "type": "number",
+            "title": "Charge Kwh"
+          },
+          "discharge_kwh": {
+            "type": "number",
+            "title": "Discharge Kwh"
+          },
+          "soc_kwh": {
+            "type": "number",
+            "title": "Soc Kwh"
+          },
+          "import_kwh": {
+            "type": "number",
+            "title": "Import Kwh"
+          },
+          "export_kwh": {
+            "type": "number",
+            "title": "Export Kwh"
+          },
+          "curtailed_kwh": {
+            "type": "number",
+            "title": "Curtailed Kwh"
+          },
+          "hindsight_soc_kwh": {
+            "type": "number",
+            "title": "Hindsight Soc Kwh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_local",
+          "import_price_p_per_kwh",
+          "export_price_p_per_kwh",
+          "load_forecast_kwh",
+          "load_actual_kwh",
+          "solar_forecast_kwh",
+          "solar_actual_kwh",
+          "planned_soc_kwh",
+          "charge_kwh",
+          "discharge_kwh",
+          "soc_kwh",
+          "import_kwh",
+          "export_kwh",
+          "curtailed_kwh",
+          "hindsight_soc_kwh"
+        ],
+        "title": "Slot"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
