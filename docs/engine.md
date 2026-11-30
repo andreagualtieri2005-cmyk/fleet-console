@@ -122,7 +122,8 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
   level (spring over-forecast, autumn under-forecast). `replan` every 2 h: 18.4%. Regret as a share is highest in
   months with narrow price spreads (Feb 33%).
 - Across 5 fleets (`make seeds`, seeds 42-46): regret 17.8-20.0% with the 4-week window; paired vs 4 weeks, 1 week
-  +2.7 points (all fleets worse), 8 weeks −0.3 (all better), `replan` every 2 h −0.7 (all better).
+  +2.7 points (all fleets worse), 8 weeks −0.3 (all better), `replan` every 2 h −0.7 (all better), `replan`
+  every 2 h on 8 weeks −1.1 (−0.8 to −1.6, all better; mean 17.7%).
 - April 2025 (first results, before the end-rule cap): windows 25.0 / 22.9 / 21.7 / 20.9%; `follow_plan` 21.7% (0.4 min); `replan` every 30
   min without correction 21.5% (6.4 min); with correction every 2 h 20.7% (2.1 min), every 30 min 18.8% (6.6 min).
   `make policies-full` reruns all three `replan` variants.

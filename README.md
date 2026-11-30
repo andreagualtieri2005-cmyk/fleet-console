@@ -43,6 +43,9 @@ day's average import price, once.
   but only £1.50–3.30 more saving per home per year, at about 4× the runtime of the simulation (a real battery would need a fraction of a
   second per day). Its new information is only the latest forecast error; re-planning without it changed almost
   nothing in April.
+- **The best setup combines both:** re-planning every 2 hours on the 8-week window cuts regret by 1.1 points
+  (0.8 to 1.6, better in every fleet; 17.7% on average), slightly more than the two gains added up. The window
+  improves the day-ahead shape, re-planning reacts to the day's surprises.
 
 The first results were for April 2025 alone (saving £337, regret 21.3%); they are kept in
 [`docs/engine.md`](docs/engine.md).
@@ -95,7 +98,7 @@ make data       # download prices, weather and consumption (796 MB zip; a few mi
 make run        # simulate 2025 for 20 homes (~8 min); prints the three bills
 make windows    # forecast windows 1, 2, 4, 8 weeks (~30 min)
 make policies   # replan every 2 h (~30 min); make policies-full adds every 30 min and no correction
-make seeds      # the key comparisons on 5 fleets, 6 runs in parallel (~1 h)
+make seeds      # the key comparisons on 5 fleets, 6 runs in parallel (~1.5 h)
 make notebook   # re-run the results notebook on the latest runs
 make sandbox-data  # 2025 prices and weather in one local file, for the sandbox (seconds, once)
 make api        # serve saved runs and the live sandbox at http://localhost:8000 (docs/api.md)

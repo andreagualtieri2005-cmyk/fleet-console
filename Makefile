@@ -24,8 +24,8 @@ policies-full: ## also replan every 30 min, with and without correction (slow ov
 
 SEEDS ?= 42 43 44 45 46
 JOBS ?= 6
-seeds:  ## Key comparisons on several fleets, JOBS runs in parallel (~1 h for the full year)
-	{ for s in $(SEEDS); do echo "--seed $$s --policy replan --replan-every 4"; done; \
+seeds:  ## Key comparisons on several fleets, JOBS runs in parallel (~1.5 h for the full year)
+	{ for s in $(SEEDS); do for w in 4 8; do echo "--seed $$s --policy replan --replan-every 4 --window $$w"; done; done; \
 	  for s in $(SEEDS); do for w in 1 4 8; do echo "--seed $$s --window $$w"; done; done; } \
 	| xargs -P $(JOBS) -I{} sh -c 'uv run python -m engine.run {} $(ARGS) > /dev/null && echo "done: {}"'
 
