@@ -19,10 +19,19 @@ Mark steps done here as we go.
 - [x] 12. Full-year 2025 as the default period: year runs (windows 1/2/4/8, `replan` every 2 h), monthly and seasonal views, annual README numbers.
 - [x] 13. Robustness across seeds: forecast windows 1/4/8 and `replan` every 2 h on 5 fleets (`make seeds`), paired differences in the notebook. Includes the end-of-day rule cap that removed the follow_plan SoC ratchet.
 
+## v1: demo web app
+- [ ] 14. API over saved runs: FastAPI service (`api/`) serving run list, summary, months, days, homes, one home-day and the cross-fleet comparison, from a results folder; tests on a tiny run.
+- [ ] 15. Live sandbox endpoint: visitor chooses homes, battery size, solar share and dates within limits; results cached.
+- [ ] 16. Next.js frontend (`web/`): headline page (year results and findings) + sandbox with the three zoom levels.
+- [ ] 17. Deploy: frontend on Vercel, API on a Python host with the processed data and showcase runs; README section.
+
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
 - [x] Number of homes for v0 runs: 20 by default (`--homes` for more).
 - [x] Battery may export stored grid energy (pure arbitrage): yes.
 - [x] Variable-length days: plan 46/50-slot clock-change days like any other day.
 - [x] Re-plan frequency: every 2 h by default (`replan_every_slots = 4`). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
+- [x] v1 shape: live sandbox kept (capped), Next.js frontend, tariff choice later.
+- [ ] Sandbox limits (homes, period length): proposed in step 15.
+- [ ] API host (Render / Fly.io / Railway): step 17.
 - [ ] Final project name.

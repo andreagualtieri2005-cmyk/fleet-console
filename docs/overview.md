@@ -46,5 +46,5 @@ whether better forecasting is worth building. In v0 nothing adjusts itself autom
 
 ## Roadmap
 - **v0 (now):** Python engine + CLI + results notebook. A handful of homes, any date range. Baseline execution first, then intraday re-planning.
-- **v1:** FastAPI service wrapping the engine + Next.js sandbox on Vercel. Visitors choose homes, battery sizes, solar share, tariff and dates, and see the three bills by period, by day and by half-hour.
+- **v1:** FastAPI service wrapping the engine + Next.js demo on Vercel (API on a Python host). A headline page shows the pre-computed full-year results; a live sandbox lets visitors choose homes, battery sizes, solar share and dates (within size limits, so a run takes seconds) and see the three bills by period, by day and by half-hour. Agile only: tariff choice comes later.
 - **v2 (options):** LightGBM consumption forecaster (kept only if it beats the rule on regret); intraday forecast updates; live daily mode via GitHub Actions; ops console with fault injection and exception detection; battery wear cost.

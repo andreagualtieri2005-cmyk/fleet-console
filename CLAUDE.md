@@ -7,14 +7,16 @@ Core output per home per day: **three bills** (no battery / our plan / perfect h
 Full overview: `docs/overview.md`.
 
 ## Scope
-**Current scope: v0 only** (Python engine + CLI + results notebook).
-No web app, no API, no ML unless I explicitly ask. If something belongs to v1/v2, note it under "Later" in `docs/decisions.md` instead of building it.
+**Current scope: v1** (v0 engine + CLI + notebook are done): FastAPI service over the engine + Next.js demo
+(headline results and a capped live sandbox). No ML, no tariff choice unless I explicitly ask. If something
+belongs to v2 or later, note it under "Later" in `docs/decisions.md` instead of building it.
 
 ## Read before working on a module
 | Working on | Read first |
 |---|---|
 | Data clients, consumption mapping, forecast rule, solar | `docs/data.md` |
 | Optimiser, execution policies, scoring, tests | `docs/engine.md` |
+| API service, web app | `docs/api.md` |
 | What to build next, open decisions | `docs/build-plan.md` |
 
 Read only what the current step needs.
@@ -41,6 +43,8 @@ Read only what the current step needs.
 ## Repo layout
 ```
 engine/         config.py, data/ (octopus, weather, lcl), fleet, solar, forecast, optimise, execute, score, run (CLI)
+api/            FastAPI service over the engine (v1)
+web/            Next.js demo (v1)
 tests/
 notebooks/      v0_results.ipynb
 docs/           overview, data, engine, build-plan, decisions

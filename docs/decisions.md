@@ -59,6 +59,11 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: Finding (5 fleets, seeds 42-46, full year 2025, end-rule cap applied): regret with the 4-week window 17.7-19.8%; saving £18-20 per home per month. Paired vs 4 weeks: 1 week +2.7 points (+2.2 to +3.0, worse in all 5 fleets), 8 weeks −0.3 (−0.5 to −0.0, better in all 5), `replan` every 2 h −0.6 (−0.8 to −0.3, better in all 5). The earlier single-fleet `replan` gain (−1.2 points, +£125) was half an artefact: `follow_plan` suffered from the floor ratchet and `replan` did not.
 - 2026-11-30: Period totals (run, month, season) no longer sum the daily SoC-adjusted bills (`engine/score.py: period_totals`). Plan = cash actually paid minus the value of the charge gained over the period (at the last day's average import price); regret = sum of daily regrets; hindsight = plan − regret; saving = no battery − plan. Why (Andrea's decision): energy credited at the end of one day is used again the next, so summed daily credits counted it twice (seed 42, 2025: saving overstated by ~£40, 0.9%). Daily rows keep the per-day adjustment, which is the fair comparison within a day; seasons add up their months (winter is not consecutive). Effect on the 5 fleets: saving −£25 to −£52 per fleet, regret unchanged, regret share +0.1-0.2 points (4-week window now 17.8-20.0%, £18-19 per home per month). The double count flattered `follow_plan` more than `replan`, so the paired `replan` gain becomes −0.7 points (−1.0 to −0.4) and +£30 to +£66 of saving per fleet; window comparisons are unchanged (1 week +2.7, 8 weeks −0.3).
 
+## v1
+- 2026-11-30: v1 = FastAPI over the engine + Next.js demo, for showing to people. Why (Andrea's decision): v0 results are checked on 5 fleets and stable, so making them visible is worth more now than a better forecast; any later engine improvement shows up in the app after a re-run.
+- 2026-11-30: Keep the live sandbox from `overview.md`, capped in size. Why (Andrea's decision): a sandbox makes the demo convincing, and small runs are fast (1 home for a month ~2 s, 5 homes ~10 s); full-year results are served pre-computed.
+- 2026-11-30: Tariff choice moved to Later. Why (Andrea's decision): the engine only knows Agile; another tariff is new engine work, not app work.
+
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
 - 2026-11-26: No runtime dependencies until a step needs one; each is added with a reason. Why: keeps the engine lean and every dependency justified.
@@ -67,6 +72,6 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: Added `pulp` (4.x) and `highspy`. Why: readable MILP formulation (as `engine.md` specifies) with the fast HiGHS solver. PuLP 4 changed its API (`problem.add_variable`, `LpSolveStatus`).
 - 2026-11-29: Added dev-only `matplotlib`, `ipykernel`, `nbclient`. Why: charts, running the notebook in an editor, and executing it from `make notebook`. The engine itself gains no dependency.
 
-## Later (not in v0)
-- FastAPI + Next.js sandbox (v1)
+## Later
+- Tariff choice in the sandbox (needs a non-Agile tariff in the engine)
 - LightGBM forecaster, richer intraday forecast updates (v0 has simple error persistence in `replan`), live daily mode, ops console with fault injection, battery wear cost (v2)
