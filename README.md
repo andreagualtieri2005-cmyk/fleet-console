@@ -102,7 +102,9 @@ make seeds      # the key comparisons on 5 fleets, 6 runs in parallel (~1.5 h)
 make notebook   # re-run the results notebook on the latest runs
 make sandbox-data  # 2025 prices and weather in one local file, for the sandbox (seconds, once)
 make api        # serve saved runs and the live sandbox at http://localhost:8000 (docs/api.md)
-make test       # full test suite (~450 tests), no network needed
+make web-setup  # install the web app's packages (Node 20+), once
+make web        # the web app at http://localhost:3000 (with `make api` running in another terminal)
+make test       # full test suite (~490 tests), no network needed
 ```
 
 `make run` accepts options, e.g. `make run ARGS="--start 2025-04-01 --end 2025-04-30"` for one month (~25 s) or

@@ -70,6 +70,10 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-30: Sandbox runs go through a queue to one worker process (spawned, inputs loaded once) and are polled. Why: runs take up to ~15 s, too long for one request; a separate process keeps the API responsive while the solver works; one worker bounds CPU on a small host. Queue capped at 10 (then 503), 200 saved runs kept (oldest deleted).
 - 2026-11-30: A sandbox run id is a hash of every engine setting. Why: the same request (or a shared link) is served from disk instantly, and changing any engine parameter can never serve stale results.
 - 2026-11-30: Sandbox runs read a local inputs bundle (`engine/bundle.py`), never the network. Why: a visitor's run must not depend on Octopus or Open-Meteo being up (a seed-44 year run failed on an Open-Meteo timeout for an uncached warm-up month); the bundle is 280 KB.
+- 2026-11-30: The web app leads with `replan every 2 h, 8 wk` (full year, fleet 42), with the `follow_plan, 4 wk` run on the same homes as its baseline; the sandbox form defaults to `follow_plan, 4 wk`. Why (Andrea's decision): the headline shows the best setup we found, while a visitor's first sandbox run stays quick (~2 s, and up to 10 homes).
+- 2026-11-30: The web app fetches from the API in the browser (client components), with static pages. Why: the sandbox has to poll from the browser anyway; one way of loading data everywhere, and the frontend builds and deploys without the API running.
+- 2026-11-30: The chosen day and home live in the URL (`?day=…&home=…`, plus `?run=sb-…` in the sandbox). Why: any view, down to one half-hour chart, can be shared as a link.
+- 2026-11-30: Chart colours keep one meaning across the app (plan / saving blue, hindsight / regret orange, use aqua, solar yellow, price violet), from a palette checked for colour-blind separation in light and dark mode. Every chart has a key and a "Show as table" view, since three colours sit below 3:1 contrast on white.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
@@ -78,6 +82,7 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-29: Added `pyarrow`. Why: pandas needs it to read and write parquet.
 - 2026-11-29: Added `pulp` (4.x) and `highspy`. Why: readable MILP formulation (as `engine.md` specifies) with the fast HiGHS solver. PuLP 4 changed its API (`problem.add_variable`, `LpSolveStatus`).
 - 2026-11-30: Added `fastapi` (the v1 web framework, Andrea's choice; typed responses give an OpenAPI schema the Next.js frontend can use) and `uvicorn` (the server that runs it); dev-only `httpx2` (FastAPI's test client needs it; plain `httpx` is deprecated there).
+- 2026-11-30: Web app (`web/`): Next.js 16 with TypeScript, Tailwind and ESLint, as set up by `create-next-app` (Andrea's choice of Next.js); `recharts` for charts (React components for the bars and lines we need, with tooltips and linked hover); dev-only `openapi-typescript` (generates `web/src/api/schema.ts` from the API's schema, so the frontend types follow `api/models.py`). No frontend tests yet: the pages only display what the API computes, and that logic is tested in Python.
 - 2026-11-29: Added dev-only `matplotlib`, `ipykernel`, `nbclient`. Why: charts, running the notebook in an editor, and executing it from `make notebook`. The engine itself gains no dependency.
 
 ## Later

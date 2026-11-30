@@ -53,3 +53,23 @@ the period totals need) → 409 with a request to re-run it.
 - Months are keyed by number (1-12): a run longer than a year would merge the same month of two years.
 - Loaded runs stay in memory (a full-year run is ~12 MB of half-hourly data). Only listed folders are read, so a run
   id cannot reach paths outside the results folder.
+
+## Web app (`web/`)
+Next.js app over this API. `make web-setup` once, then `make web` (with `make api` running) and open
+http://localhost:3000. `NEXT_PUBLIC_API_URL` points it at another API (default `http://localhost:8000`).
+
+| Page | Shows |
+|---|---|
+| `/` | The headline run (`GET /headline`): the year's three bills, the baseline on the same homes, month by month per home, the fleet comparison and the findings |
+| `/explore?run={id}` | The three zoom levels over a saved run |
+| `/sandbox?run={id}` | The sandbox form (from `/sandbox/limits`), the run's status while it waits, then the three zoom levels |
+
+Zoom levels (`web/src/components/Explorer.tsx`), each kept in the URL (`&day=YYYY-MM-DD&home=H01`):
+1. **Whole period:** three bills, with / without solar, daily saving and regret bars, daily average price, and a link
+   to the home-day with the highest regret. Click a day to zoom in.
+2. **Day:** the fleet's bills that day and every home's bills (`/days/{date}/homes`), costliest first. Click a home.
+3. **Half-hour:** that home-day's prices, battery energy (planned, actual, hindsight) and use and solar (forecast vs
+   actual), on charts that share the hover.
+
+Types: `web/src/api/schema.ts` is generated from this API's OpenAPI schema; after changing `api/models.py`, run
+`make web-types` and commit both files (`web/openapi.json` too).

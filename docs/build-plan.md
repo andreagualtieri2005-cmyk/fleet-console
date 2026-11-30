@@ -22,7 +22,7 @@ Mark steps done here as we go.
 ## v1: demo web app
 - [x] 14. API over saved runs: FastAPI service (`api/`) serving run list, summary, months, days, homes, one home-day and the cross-fleet comparison, from a results folder; tests on a tiny run.
 - [x] 15. Live sandbox endpoint: visitor chooses homes, battery size, solar share and dates within limits; results cached.
-- [ ] 16. Next.js frontend (`web/`): headline page (year results and findings) + sandbox with the three zoom levels.
+- [x] 16. Next.js frontend (`web/`): headline page (year results and findings) + sandbox with the three zoom levels.
 - [ ] 17. Deploy: frontend on Vercel, API on a Python host with the processed data and showcase runs; README section.
 
 ## Open decisions (owner: Andrea)
