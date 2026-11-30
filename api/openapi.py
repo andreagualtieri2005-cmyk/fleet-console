@@ -1,6 +1,6 @@
 """Print the API's OpenAPI schema (JSON), for the web app's generated TypeScript types.
 
-    python -m api.openapi > web/openapi.json
+python -m api.openapi > web/openapi.json
 """
 
 import json
