@@ -39,6 +39,8 @@ def client(outputs: Path) -> TestClient:
         comparison_end=date.fromisoformat(END),
         comparison_homes=3,
         comparison_baseline="follow_plan, 1 wk",
+        headline_setup="follow_plan, 2 wk",
+        headline_seed=3,
     )
     return TestClient(create_app(settings))
 
@@ -116,6 +118,41 @@ def _home_day_regrets(client: TestClient, run_id: str, homes: list[dict]) -> lis
         for h in homes
         for day in [START, END]
     ]
+
+
+def test_day_homes_match_home_days(client: TestClient, run_id: str) -> None:
+    rows = client.get(f"/runs/{run_id}/days/{END}/homes").json()
+    assert [r["home_id"] for r in rows] == ["H1", "H2", "H3"]
+    home = client.get(f"/runs/{run_id}/homes/H2/days/{END}").json()
+    assert rows[1]["bill_plan_gbp"] == pytest.approx(home["bill_plan_gbp"])
+    assert rows[1]["regret_gbp"] == pytest.approx(home["regret_gbp"])
+    day = next(d for d in client.get(f"/runs/{run_id}/days").json() if d["date"] == END)
+    assert sum(r["saving_gbp"] for r in rows) == pytest.approx(day["saving_gbp"])
+    assert client.get(f"/runs/{run_id}/days/2025-05-01/homes").status_code == 404
+
+
+def test_headline_run_and_baseline(client: TestClient) -> None:
+    body = client.get("/headline").json()
+    assert (body["run"]["label"], body["run"]["seed"]) == ("follow_plan, 2 wk", 3)
+    assert body["baseline"] is None  # seed 3 has no baseline run
+    assert client.get(f"/runs/{body['run']['id']}/summary").status_code == 200
+
+
+def test_headline_with_baseline(outputs: Path) -> None:
+    settings = Settings(
+        results_dir=outputs,
+        comparison_start=date.fromisoformat(START),
+        comparison_end=date.fromisoformat(END),
+        comparison_homes=3,
+        comparison_baseline="follow_plan, 1 wk",
+        headline_setup="follow_plan, 2 wk",
+        headline_seed=1,
+    )
+    body = TestClient(create_app(settings)).get("/headline").json()
+    assert body["baseline"]["label"] == "follow_plan, 1 wk"
+    assert body["baseline"]["seed"] == 1
+    no_runs = Settings(results_dir=outputs, headline_setup="replan every 2 h, 8 wk")
+    assert TestClient(create_app(no_runs)).get("/headline").status_code == 404
 
 
 def test_home_day_in_local_time(client: TestClient, run_id: str) -> None:

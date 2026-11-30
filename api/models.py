@@ -72,6 +72,20 @@ class Home(BaseModel):
     regret_share: float | None
 
 
+class HomeDayTotals(BaseModel):
+    """One home's bills on one day (with its battery and solar, to tell homes apart)."""
+
+    home_id: str
+    battery_capacity_kwh: float
+    battery_power_kw: float
+    solar_kwp: float
+    bill_no_battery_gbp: float
+    bill_plan_gbp: float
+    bill_hindsight_gbp: float
+    saving_gbp: float
+    regret_gbp: float
+
+
 class HomeDayRef(BaseModel):
     home_id: str
     date: date
@@ -112,6 +126,13 @@ class HomeDay(BaseModel):
     soc_start_kwh: float
     soc_end_kwh: float
     slots: list[Slot]  # 48 half-hours (46 or 50 on clock-change days)
+
+
+class Headline(BaseModel):
+    """The run the web app leads with, and the baseline run on the same fleet (if saved)."""
+
+    run: RunInfo
+    baseline: RunInfo | None
 
 
 class FleetResult(BaseModel):

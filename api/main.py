@@ -17,7 +17,9 @@ from api import views
 from api.models import (
     DayTotals,
     FleetComparison,
+    Headline,
     HomeDay,
+    HomeDayTotals,
     Homes,
     MonthTotals,
     RunInfo,
@@ -78,6 +80,14 @@ def run_routes(store: RunStore, timezone: str) -> APIRouter:
     def days(run_id: str) -> list[DayTotals]:
         """Fleet bills per day, with the day's average import price."""
         return views.days(run(run_id))
+
+    @router.get("/{run_id}/days/{day}/homes")
+    def day_homes(run_id: str, day: date) -> list[HomeDayTotals]:
+        """Every home's bills on one day."""
+        result = views.day_homes(run(run_id), day)
+        if result is None:
+            raise HTTPException(404, f"No day {day} in run {run_id!r}")
+        return result
 
     @router.get("/{run_id}/homes")
     def homes(run_id: str) -> Homes:
@@ -160,15 +170,31 @@ def create_app(
 
     app.include_router(run_routes(store, base.timezone), prefix="/runs")
 
+    comparison = {
+        "start": str(settings.comparison_start),
+        "end": str(settings.comparison_end),
+        "homes": settings.comparison_homes,
+    }
+
+    @app.get("/headline")
+    def headline() -> Headline:
+        """The run the web app leads with (full year, best setup) and its baseline run."""
+        result = views.headline(
+            store,
+            settings.headline_setup,
+            settings.comparison_baseline,
+            settings.headline_seed,
+            **comparison,
+        )
+        if result is None:
+            raise HTTPException(404, f"No {settings.headline_setup!r} run to lead with")
+        return result
+
     @app.get("/comparisons/fleets")
     def fleets() -> FleetComparison:
         """Forecast windows and execution policies compared on several fleets (paired)."""
         result = views.fleet_comparison(
-            settings.results_dir,
-            settings.comparison_baseline,
-            start=str(settings.comparison_start),
-            end=str(settings.comparison_end),
-            homes=settings.comparison_homes,
+            settings.results_dir, settings.comparison_baseline, **comparison
         )
         if result is None:
             raise HTTPException(404, f"No {settings.comparison_baseline!r} runs to compare")

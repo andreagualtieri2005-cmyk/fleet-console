@@ -19,6 +19,9 @@ class Settings:
     comparison_end: date = SimConfig.sim_end_date
     comparison_homes: int = SimConfig.fleet_homes
     comparison_baseline: str = "follow_plan, 4 wk"
+    # Headline run for the web app: the latest comparison run of this setup and fleet (seed).
+    headline_setup: str = "replan every 2 h, 8 wk"
+    headline_seed: int = SimConfig.fleet_seed
     # Live sandbox: where its runs are saved, waiting runs allowed, saved runs kept.
     sandbox_dir: Path = Path("outputs/sandbox")
     sandbox_max_queue: int = 10

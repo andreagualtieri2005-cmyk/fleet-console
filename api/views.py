@@ -12,9 +12,11 @@ from api.models import (
     FleetComparison,
     FleetResult,
     GroupTotals,
+    Headline,
     Home,
     HomeDay,
     HomeDayRef,
+    HomeDayTotals,
     Homes,
     MonthTotals,
     RunInfo,
@@ -24,6 +26,7 @@ from api.models import (
     Slot,
 )
 from api.sandbox import Limits, SandboxRequest
+from api.store import RunStore
 from engine.results import (
     GROUPS,
     Run,
@@ -134,6 +137,17 @@ def homes(run: Run) -> Homes:
     return Homes(homes=rows, highest_regret_day=_home_day_ref(run, home_id, day))
 
 
+def day_homes(run: Run, day: date) -> list[HomeDayTotals] | None:
+    """Every home's bills on one day, in fleet order. None if the day is not in the run."""
+    d = run.daily
+    rows = d[pd.to_datetime(d["date"]).dt.date == day]
+    if rows.empty:
+        return None
+    table = run.fleet.merge(rows, on="home_id")
+    fields = list(HomeDayTotals.model_fields)
+    return [HomeDayTotals(**{f: r[f] for f in fields}) for r in table.to_dict("records")]
+
+
 def _daily_row(run: Run, home_id: str, day: date) -> pd.Series | None:
     d = run.daily
     rows = d[(d["home_id"] == home_id) & (pd.to_datetime(d["date"]).dt.date == day)]
@@ -163,6 +177,30 @@ def home_day(run: Run, home_id: str, day: date, timezone: str) -> HomeDay | None
         ],
         **{k: row[k] for k in DAY_COLUMNS},
     )
+
+
+def headline(
+    store: RunStore, setup: str, baseline: str, seed: int, **settings: Any
+) -> Headline | None:
+    """Latest run of `setup` on fleet `seed` with the comparison settings (start, end, homes),
+    and the latest `baseline` run on the same fleet. None if `setup` was never run so."""
+
+    def latest(label: str) -> RunInfo | None:
+        found = None
+        for run_id in store.ids():  # folder names start with the time, so the latest is last
+            info = run_info(run_id, *store.meta(run_id))
+            wanted = {"start_date": settings["start"], "end_date": settings["end"]}
+            if (
+                info.label == label
+                and info.seed == seed
+                and info.homes == settings["homes"]
+                and all(str(getattr(info, k)) == str(v) for k, v in wanted.items())
+            ):
+                found = info
+        return found
+
+    run = latest(setup)
+    return None if run is None else Headline(run=run, baseline=latest(baseline))
 
 
 def fleet_comparison(results_dir: Path, baseline: str, **settings: Any) -> FleetComparison | None:
