@@ -97,6 +97,7 @@ make windows    # forecast windows 1, 2, 4, 8 weeks (~30 min)
 make policies   # replan every 2 h (~30 min); make policies-full adds every 30 min and no correction
 make seeds      # the key comparisons on 5 fleets, 6 runs in parallel (~1 h)
 make notebook   # re-run the results notebook on the latest runs
+make api        # serve saved runs as JSON at http://localhost:8000 (endpoints: docs/api.md)
 make test       # full test suite (~450 tests), no network needed
 ```
 

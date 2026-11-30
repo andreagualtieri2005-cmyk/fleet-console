@@ -63,6 +63,8 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-30: v1 = FastAPI over the engine + Next.js demo, for showing to people. Why (Andrea's decision): v0 results are checked on 5 fleets and stable, so making them visible is worth more now than a better forecast; any later engine improvement shows up in the app after a re-run.
 - 2026-11-30: Keep the live sandbox from `overview.md`, capped in size. Why (Andrea's decision): a sandbox makes the demo convincing, and small runs are fast (1 home for a month ~2 s, 5 homes ~10 s); full-year results are served pre-computed.
 - 2026-11-30: Tariff choice moved to Later. Why (Andrea's decision): the engine only knows Agile; another tariff is new engine work, not app work.
+- 2026-11-30: The API serves run folders as written by the CLI (`FLEET_RESULTS_DIR`, default `outputs/`); a run id is the folder name and only complete, listed folders are read. Why: no database or export step to keep in sync; the analysis in `engine/results.py` is reused as is, so the API and the notebook show the same numbers.
+- 2026-11-30: `/comparisons/fleets` keeps only setups run on every fleet the baseline (`follow_plan, 4 wk`, full year, 20 homes) ran on. Why: paired differences must compare the same fleets; a setup still running on one fleet is left out until it finishes.
 
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
@@ -70,6 +72,7 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-26: Added `requests` (HTTP for the data clients) and `pandas` (half-hourly series; needed for parquet from step 3). Tests inject a fake HTTP getter instead of adding a mocking library.
 - 2026-11-29: Added `pyarrow`. Why: pandas needs it to read and write parquet.
 - 2026-11-29: Added `pulp` (4.x) and `highspy`. Why: readable MILP formulation (as `engine.md` specifies) with the fast HiGHS solver. PuLP 4 changed its API (`problem.add_variable`, `LpSolveStatus`).
+- 2026-11-30: Added `fastapi` (the v1 web framework, Andrea's choice; typed responses give an OpenAPI schema the Next.js frontend can use) and `uvicorn` (the server that runs it); dev-only `httpx` (FastAPI's test client needs it; it warns that `httpx2` replaces it, a swap not made yet).
 - 2026-11-29: Added dev-only `matplotlib`, `ipykernel`, `nbclient`. Why: charts, running the notebook in an editor, and executing it from `make notebook`. The engine itself gains no dependency.
 
 ## Later

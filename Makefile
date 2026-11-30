@@ -1,4 +1,4 @@
-.PHONY: setup data run windows policies policies-full seeds notebook test lint format
+.PHONY: setup data run windows policies policies-full seeds notebook api test lint format
 
 setup:  ## Create the venv and install dependencies
 	uv sync
@@ -31,6 +31,9 @@ seeds:  ## Key comparisons on several fleets, JOBS runs in parallel (~1 h for th
 
 notebook: ## Execute notebooks/v0_results.ipynb in place (needs `make windows` first)
 	uv run python notebooks/execute.py notebooks/v0_results.ipynb
+
+api:    ## Serve saved runs at http://localhost:8000 (try endpoints at /docs); FLEET_RESULTS_DIR overrides outputs/
+	uv run uvicorn api.main:create_app --factory --reload
 
 test:   ## Run the test suite
 	uv run pytest
