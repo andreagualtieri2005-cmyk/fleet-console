@@ -26,10 +26,9 @@ from engine.data.octopus import get_prices
 from engine.data.weather import get_actual_weather, get_day_ahead_irradiance
 from engine.fleet import Home, fleet_frame, generate_fleet
 from engine.intraday import estimate_load_decay, estimate_solar_decay
+from engine.score import period_totals
 from engine.simulate import DayInputs, simulate_day
 from engine.solar import solar_kwh
-
-BILLS = ["bill_no_battery_gbp", "bill_plan_gbp", "bill_hindsight_gbp", "saving_gbp", "regret_gbp"]
 
 
 @dataclass(frozen=True)
@@ -144,16 +143,10 @@ def run_simulation(inputs: RunInputs, fleet: Sequence[Home], config: SimConfig) 
 
 
 def summarise(result: RunResult) -> dict[str, Any]:
-    """Fleet totals, potential saving and regret share, overall and by solar / no solar."""
+    """Fleet totals (`period_totals`), potential saving and regret share, overall and by solar."""
 
     def totals(daily: pd.DataFrame) -> dict[str, float]:
-        sums = {k: float(daily[k].sum()) for k in BILLS}
-        potential = sums["bill_no_battery_gbp"] - sums["bill_hindsight_gbp"]
-        return sums | {
-            "potential_saving_gbp": potential,
-            "regret_share_of_potential": sums["regret_gbp"] / potential if potential else 0.0,
-            "homes": int(daily["home_id"].nunique()),
-        }
+        return period_totals(daily) | {"homes": int(daily["home_id"].nunique())}
 
     daily = result.daily.merge(result.fleet[["home_id", "solar_kwp"]], on="home_id")
     return {

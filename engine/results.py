@@ -8,6 +8,8 @@ from typing import Any
 
 import pandas as pd
 
+from engine.score import period_totals
+
 BILLS = ["bill_no_battery_gbp", "bill_plan_gbp", "bill_hindsight_gbp"]
 DAYS_PER_MONTH = 365.25 / 12  # average month length, for "per home per month" figures
 GROUPS = {"fleet": "Fleet", "with_solar": "With solar", "without_solar": "Without solar"}
@@ -90,7 +92,11 @@ def period_table(run: Run) -> pd.DataFrame:
 
 
 def daily_table(run: Run) -> pd.DataFrame:
-    """Fleet totals per day, plus the day's average import price (p/kWh)."""
+    """Fleet totals per day, plus the day's average import price (p/kWh).
+
+    Daily bills include the end-of-day SoC credit, so they do not add up to period totals
+    (see `engine.score.period_totals`).
+    """
     totals = run.daily.groupby("date")[BILLS + ["saving_gbp", "regret_gbp"]].sum()
     price = (
         run.slots.groupby("date")["import_price_p_per_kwh"].mean().rename("avg_import_p_per_kwh")
@@ -205,6 +211,28 @@ def _sort_periods(table: pd.DataFrame, by: str) -> pd.DataFrame:
     return table.sort_index()
 
 
+TOTALS = BILLS + ["saving_gbp", "regret_gbp"]
+
+
+def totals_by(daily: pd.DataFrame, by: str = "month") -> pd.DataFrame:
+    """`period_totals` per month or season (bills, saving, regret, potential, regret share).
+
+    Each month is a run of consecutive days, scored on its own; seasons add up their months
+    (winter = January, February and December of the same year).
+    """
+    months = _period_key(daily["date"], "month")
+    table = pd.DataFrame(
+        {m: period_totals(rows) for m, rows in daily.groupby(months)}
+    ).T.rename_axis("month")
+    if by == "season":
+        table = table[TOTALS].groupby(table.index.map(SEASONS)).sum().rename_axis("season")
+    elif by != "month":
+        raise ValueError(f"by must be 'month' or 'season', got {by!r}")
+    table["potential_saving_gbp"] = table["saving_gbp"] + table["regret_gbp"]
+    table["regret_share"] = table["regret_gbp"] / table["potential_saving_gbp"]
+    return _sort_periods(table[TOTALS + ["potential_saving_gbp", "regret_share"]], by)
+
+
 def monthly_table(run: Run, solar: bool | None = None) -> pd.DataFrame:
     """Per month: fleet bills, saving, regret, regret share and saving per home.
 
@@ -213,23 +241,14 @@ def monthly_table(run: Run, solar: bool | None = None) -> pd.DataFrame:
     daily = run.daily.merge(run.fleet[["home_id", "solar_kwp"]], on="home_id")
     if solar is not None:
         daily = daily[(daily["solar_kwp"] > 0) == solar]
-    month = _period_key(daily["date"], "month").rename("month")
-    table = daily.groupby(month)[BILLS + ["saving_gbp", "regret_gbp"]].sum()
-    potential = table["bill_no_battery_gbp"] - table["bill_hindsight_gbp"]
-    table["potential_saving_gbp"] = potential
-    table["regret_share"] = table["regret_gbp"] / potential
+    table = totals_by(daily, "month")
     table["saving_per_home_gbp"] = table["saving_gbp"] / daily["home_id"].nunique()
     return table
 
 
 def regret_share_by(runs: dict[str, Run], by: str = "season") -> pd.DataFrame:
     """Regret as a share of the potential saving per month or season, one column per run."""
-    columns = {}
-    for label, run in runs.items():
-        key = _period_key(run.daily["date"], by)
-        sums = run.daily.groupby(key)[BILLS + ["regret_gbp"]].sum()
-        potential = sums["bill_no_battery_gbp"] - sums["bill_hindsight_gbp"]
-        columns[label] = sums["regret_gbp"] / potential
+    columns = {label: totals_by(run.daily, by)["regret_share"] for label, run in runs.items()}
     return _sort_periods(pd.DataFrame(columns), by)
 
 

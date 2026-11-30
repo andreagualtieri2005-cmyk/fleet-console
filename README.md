@@ -12,24 +12,25 @@ forecast errors?**
 
 ## Results (v0: full year 2025, 20 homes)
 
-![Three bills for 2025: no battery £9,908, our plan £5,359, hindsight £4,273](docs/images/three_bills.png)
+![Three bills for 2025: no battery £9,908, our plan £5,399, hindsight £4,313](docs/images/three_bills.png)
 
 | 2025, 20 homes | No battery | Our plan | Hindsight | Saving | Regret |
 |---|---|---|---|---|---|
-| Fleet | £9,908 | £5,359 | £4,273 | £4,549 | £1,086 (19.3%) |
-| With solar (10 homes) | £3,198 | £920 | £299 | £2,277 | £621 (21%) |
-| Without solar (10 homes) | £6,711 | £4,439 | £3,974 | £2,271 | £465 (17%) |
+| Fleet | £9,908 | £5,399 | £4,313 | £4,509 | £1,086 (19.4%) |
+| With solar (10 homes) | £3,198 | £942 | £321 | £2,255 | £621 (22%) |
+| Without solar (10 homes) | £6,710 | £4,457 | £3,992 | £2,254 | £465 (17%) |
 
 Energy-only bills (no standing charge). *Regret* = our plan − hindsight; the percentage is regret as a share of the
-possible saving (no battery − hindsight).
+possible saving (no battery − hindsight). Over a period, charge left in the battery at the end counts at that
+day's average import price, once.
 
 ![Regret and runtime by execution policy](docs/images/policy_comparison.png)
 
 **Key findings** (checked on 5 different fleets of 20 homes: the direction of every comparison below holds in all 5)
 
-- **The battery pays all year:** about £19 per home per month (£18–20 across the 5 fleets), capturing about 80% of
+- **The battery pays all year:** about £19 per home per month (£18–19 across the 5 fleets), capturing about 80% of
   what perfect knowledge would save. It saves most in January (£28 per home: big winter loads, wide price spreads)
-  and in September–October (£25–26).
+  and in September–October (£24–25).
 - **Forecast errors cost about a fifth of the possible saving** (18–20% across fleets). In pounds, regret follows
   consumption (£7.60 per home in January, £3.30 in September). As a share it is highest in February (33%), July (25%) and
   December (26%), when price spreads are narrow and there is less saving to lose it from. The costliest days are
@@ -38,8 +39,8 @@ possible saving (no battery − hindsight).
 - **Use at least 4 weeks of history for the consumption forecast.** One week costs 2.7 points more regret than four
   (2.2 to 3.0 across fleets). Eight weeks is slightly better than four in every fleet, but only by 0.3 points
   (0.0 to 0.5), even though long windows lag the seasons (over-forecasting in spring, under-forecasting in autumn).
-- **Re-planning every 2 hours is a small, consistent gain:** 0.6 points less regret (0.3 to 0.8 across fleets),
-  but only £0–1.30 more saving per home per year, at about 4× the runtime of the simulation (a real battery would need a fraction of a
+- **Re-planning every 2 hours is a small, consistent gain:** 0.7 points less regret (0.4 to 1.0 across fleets),
+  but only £1.50–3.30 more saving per home per year, at about 4× the runtime of the simulation (a real battery would need a fraction of a
   second per day). Its new information is only the latest forecast error; re-planning without it changed almost
   nothing in April.
 
@@ -107,8 +108,6 @@ Each run writes parquet tables and its full configuration to `outputs/<run_id>/`
 
 - Fleets of 20 homes; the main results are one fleet (seed 42), the comparisons were repeated on 5. Differences
   between settings are small (fractions of a point to 3 points of regret).
-- The annual saving counts the value of energy left in the battery at the end of each day, and that energy is used
-  again the next day: saving is overstated by about 1% (logged in `docs/decisions.md`; regret is unaffected).
 - The "actual" weather is ECMWF's own analysis, not ground measurements, so solar forecast errors are probably
   understated.
 - 2013 consumption mapped onto 2025: bank holidays and school holidays do not line up.

@@ -90,9 +90,13 @@ All policies: the end-of-day SoC from execution becomes the next day's starting 
 ## 5. Scoring
 - **End-of-day SoC fairness:** execution may end the day at a different SoC than hindsight. Value the difference at that day's average import price and adjust `bill_plan` accordingly. Document it.
   Checked on 300 real home-days (April 2025): hindsight <= adjusted plan on every day; adjustment between 0 and +£0.10.
+- **Period totals** (a run, a month, a season): summing the adjusted daily bills would count the credited energy twice
+  (it is used again the next day). So over a period, plan = cash actually paid minus the value of the charge gained
+  between the period's start and end; regret = sum of daily regrets; hindsight = plan − regret; saving = no battery −
+  plan (`engine/score.py: period_totals`). Daily rows keep the per-day adjustment.
 - Bills are **energy only** (import cost - export revenue); the standing charge is identical in all three bills, so it
   cancels out of saving and regret.
-- **Outputs per home per day:** `date, home_id, bill_no_battery_gbp, bill_plan_gbp, bill_hindsight_gbp, saving_gbp, regret_gbp, kwh_charged, kwh_discharged, kwh_exported, kwh_curtailed`
+- **Outputs per home per day:** `date, home_id, bill_no_battery_gbp, bill_plan_gbp, bill_hindsight_gbp, saving_gbp, regret_gbp, kwh_charged, kwh_discharged, kwh_exported, kwh_curtailed`, plus the unadjusted plan bill, the SoC adjustment, start/end SoC and `soc_value_p_per_kwh` (the price the adjustment uses)
 - **Half-hourly detail** for drill-down: price, load forecast/actual, solar forecast/actual, charge, discharge, SoC, import, export.
 
 ## 6. CLI and results
@@ -103,8 +107,8 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
 - Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
 - `<run_id>` = timestamp + policy, homes, seed, window. Files: `fleet.parquet`, `daily.parquet` (one row per home per
   day), `slots.parquet` (half-hourly detail), `config.json`, `summary.json`. Summary is also split by solar / no solar.
-- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min): no battery £9,908.29, plan £5,359.45, hindsight
-  £4,273.12; saving £4,548.84, regret £1,086.33 = 19.3% of the potential saving.
+- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min): no battery £9,908.29, plan £5,399.30, hindsight
+  £4,312.97; saving £4,508.99, regret £1,086.33 = 19.4% of the potential saving.
 - Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
   1. Period summary (three bills, saving, regret), then month by month (bills and regret share)
   2. Day by day (three bills per day)
@@ -113,12 +117,12 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
   (overall and by month).
 - Reproduce: `make windows` (four year runs, ~30 min), `make policies` (~28 min) then `make notebook` (executes it in place). Analysis logic lives in
   `engine/results.py` (tested); charts in `notebooks/charts.py`. The notebook is committed with outputs.
-- Results (full year 2025, 20 homes, 4-week window): saving £4,549, regret £1,086 = 19.3%. Regret by window: 22.2%
-  (1 wk), 20.4% (2), 19.3% (4), 18.8% (8), the same order in every season, although longer windows lag the seasonal
+- Results (full year 2025, 20 homes, 4-week window): saving £4,509, regret £1,086 = 19.4%. Regret by window: 22.4%
+  (1 wk), 20.5% (2), 19.4% (4), 18.9% (8), the same order in every season, although longer windows lag the seasonal
   level (spring over-forecast, autumn under-forecast). `replan` every 2 h: 18.4%. Regret as a share is highest in
   months with narrow price spreads (Feb 33%).
-- Across 5 fleets (`make seeds`, seeds 42-46): regret 17.7-19.8% with the 4-week window; paired vs 4 weeks, 1 week
-  +2.7 points (all fleets worse), 8 weeks −0.3 (all better), `replan` every 2 h −0.6 (all better).
+- Across 5 fleets (`make seeds`, seeds 42-46): regret 17.8-20.0% with the 4-week window; paired vs 4 weeks, 1 week
+  +2.7 points (all fleets worse), 8 weeks −0.3 (all better), `replan` every 2 h −0.7 (all better).
 - April 2025 (first results, before the end-rule cap): windows 25.0 / 22.9 / 21.7 / 20.9%; `follow_plan` 21.7% (0.4 min); `replan` every 30
   min without correction 21.5% (6.4 min); with correction every 2 h 20.7% (2.1 min), every 30 min 18.8% (6.6 min).
   `make policies-full` reruns all three `replan` variants.

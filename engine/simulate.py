@@ -12,7 +12,7 @@ from engine.config import SimConfig
 from engine.execute import execute
 from engine.inputs import DayInputs
 from engine.optimise import Plan, optimise
-from engine.score import bill_gbp, no_battery_flows, soc_adjustment_gbp
+from engine.score import bill_gbp, no_battery_flows, soc_adjustment_gbp, soc_value_p_per_kwh
 
 
 def expected_soc_at_next_plan(
@@ -97,6 +97,7 @@ def simulate_day(
         "regret_gbp": bill_plan - hindsight.bill_gbp,
         "bill_plan_unadjusted_gbp": bill_executed,
         "soc_adjustment_gbp": adjustment,
+        "soc_value_p_per_kwh": soc_value_p_per_kwh(imp),
         "kwh_charged": float(executed["charge_kwh"].sum()),
         "kwh_discharged": float(executed["discharge_kwh"].sum()),
         "kwh_exported": float(executed["export_kwh"].sum()),

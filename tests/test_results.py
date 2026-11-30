@@ -71,7 +71,7 @@ def test_list_and_find_runs(outputs: Path) -> None:
 def test_period_and_daily_tables_add_up(outputs: Path) -> None:
     run = load_run(latest_run(outputs, window=1))
     period = period_table(run)
-    assert period.loc["Fleet", "plan_gbp"] == pytest.approx(run.daily["bill_plan_gbp"].sum())
+    assert period.loc["Fleet", "plan_gbp"] == pytest.approx(run.summary["fleet"]["bill_plan_gbp"])
     daily = daily_table(run)
     assert len(daily) == 2
     assert daily["regret_gbp"].sum() == pytest.approx(period.loc["Fleet", "regret_gbp"])
@@ -125,6 +125,14 @@ def test_monthly_table_adds_up_and_splits_by_solar(outputs: Path) -> None:
     table = monthly_table(run)
     assert list(table.index) == [3, 4]  # 31 Mar and 1 Apr
     assert table["regret_gbp"].sum() == pytest.approx(run.daily["regret_gbp"].sum())
+    # The two months are scored separately: the plan's bills differ from the whole run's only by
+    # the value of the charge carried across the month boundary.
+    assert table["saving_gbp"].sum() == pytest.approx(run.summary["fleet"]["saving_gbp"], abs=0.5)
+    assert set(table.columns) >= {
+        "bill_hindsight_gbp",
+        "potential_saving_gbp",
+        "saving_per_home_gbp",
+    }
     assert table["regret_share"].iloc[0] == pytest.approx(
         table["regret_gbp"].iloc[0] / table["potential_saving_gbp"].iloc[0]
     )

@@ -69,7 +69,16 @@ def test_summary_adds_up(run_dir: Path) -> None:
     daily = pd.read_parquet(run_dir / "daily.parquet")
     summary = json.loads((run_dir / "summary.json").read_text())
     fleet = summary["fleet"]
-    assert fleet["bill_plan_gbp"] == pytest.approx(daily["bill_plan_gbp"].sum())
+    assert fleet["regret_gbp"] == pytest.approx(daily["regret_gbp"].sum())
+    # Plan = cash paid minus the value of the charge gained over the run (not summed daily credits).
+    home = daily.sort_values("date").groupby("home_id")
+    stored_gbp = (
+        (home["soc_end_kwh"].last() - home["soc_start_kwh"].first())
+        * home["soc_value_p_per_kwh"].last()
+    ).sum() / 100
+    assert fleet["bill_plan_gbp"] == pytest.approx(
+        daily["bill_plan_unadjusted_gbp"].sum() - stored_gbp
+    )
     assert fleet["regret_gbp"] == pytest.approx(
         fleet["bill_plan_gbp"] - fleet["bill_hindsight_gbp"]
     )

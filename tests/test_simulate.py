@@ -8,7 +8,7 @@ import pytest
 
 from engine.battery import Battery
 from engine.config import SimConfig
-from engine.score import bill_gbp, no_battery_flows, soc_adjustment_gbp
+from engine.score import bill_gbp, no_battery_flows, period_totals, soc_adjustment_gbp
 from engine.simulate import DayInputs, simulate_day
 
 CONFIG = SimConfig()
@@ -130,3 +130,29 @@ def test_surplus_above_reference_can_be_sold() -> None:
     reference = CONFIG.soc_start_share * BATTERY.capacity_kwh
     assert result.soc_end_kwh == pytest.approx(reference, abs=1e-6)
     assert result.summary["bill_hindsight_gbp"] < 0  # the surplus earned money
+
+
+def test_period_totals_by_hand() -> None:
+    """Energy credited at the end of day 1 and used on day 2 is counted once, not twice."""
+    daily = pd.DataFrame(
+        {
+            "date": [date(2025, 4, 2), date(2025, 4, 1)],  # unsorted on purpose
+            "home_id": ["H", "H"],
+            "bill_no_battery_gbp": [10.0, 10.0],
+            "bill_plan_unadjusted_gbp": [5.0, 6.0],
+            "regret_gbp": [0.5, 1.0],
+            "soc_start_kwh": [6.0, 5.0],
+            "soc_end_kwh": [5.5, 6.0],
+            "soc_value_p_per_kwh": [30.0, 20.0],
+        }
+    )
+    t = period_totals(daily)
+    stored_gbp = (5.5 - 5.0) * 30.0 / 100  # charge gained over the period, at the last day's price
+    assert t["bill_plan_gbp"] == pytest.approx(11.0 - stored_gbp)
+    assert t["regret_gbp"] == pytest.approx(1.5)
+    assert t["bill_hindsight_gbp"] == pytest.approx(11.0 - stored_gbp - 1.5)
+    assert t["saving_gbp"] == pytest.approx(20.0 - t["bill_plan_gbp"])
+    assert t["potential_saving_gbp"] == pytest.approx(t["saving_gbp"] + 1.5)
+    assert t["regret_share_of_potential"] == pytest.approx(1.5 / t["potential_saving_gbp"])
+    with pytest.raises(ValueError, match="soc_value"):
+        period_totals(daily.drop(columns="soc_value_p_per_kwh"))
