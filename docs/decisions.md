@@ -72,7 +72,7 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-26: Added `requests` (HTTP for the data clients) and `pandas` (half-hourly series; needed for parquet from step 3). Tests inject a fake HTTP getter instead of adding a mocking library.
 - 2026-11-29: Added `pyarrow`. Why: pandas needs it to read and write parquet.
 - 2026-11-29: Added `pulp` (4.x) and `highspy`. Why: readable MILP formulation (as `engine.md` specifies) with the fast HiGHS solver. PuLP 4 changed its API (`problem.add_variable`, `LpSolveStatus`).
-- 2026-11-30: Added `fastapi` (the v1 web framework, Andrea's choice; typed responses give an OpenAPI schema the Next.js frontend can use) and `uvicorn` (the server that runs it); dev-only `httpx` (FastAPI's test client needs it; it warns that `httpx2` replaces it, a swap not made yet).
+- 2026-11-30: Added `fastapi` (the v1 web framework, Andrea's choice; typed responses give an OpenAPI schema the Next.js frontend can use) and `uvicorn` (the server that runs it); dev-only `httpx2` (FastAPI's test client needs it; plain `httpx` is deprecated there).
 - 2026-11-29: Added dev-only `matplotlib`, `ipykernel`, `nbclient`. Why: charts, running the notebook in an editor, and executing it from `make notebook`. The engine itself gains no dependency.
 
 ## Later
