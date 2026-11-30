@@ -111,5 +111,8 @@ class SimConfig:
     raw_dir: Path = Path("data/raw")
     processed_dir: Path = Path("data/processed")
     outputs_dir: Path = Path("outputs")
+    # Local prices + weather for network-free runs (`python -m engine.bundle`), in processed_dir.
+    inputs_bundle_name: str = "inputs_bundle.parquet"
+    bundle_warmup_weeks: int = 8  # weather history before the start: covers the longest window
     http_timeout_s: float = 30.0
     download_chunk_bytes: int = 1 << 20

@@ -19,9 +19,11 @@ from api.models import (
     MonthTotals,
     RunInfo,
     RunSummary,
+    SandboxLimits,
     SetupDifference,
     Slot,
 )
+from api.sandbox import Limits, SandboxRequest
 from engine.results import (
     GROUPS,
     Run,
@@ -197,4 +199,22 @@ def fleet_comparison(results_dir: Path, baseline: str, **settings: Any) -> Fleet
         seeds=sorted(int(s) for s in complete),
         results=[FleetResult(**r) for r in table.sort_values(["setup", "seed"]).to_dict("records")],
         differences=differences,
+    )
+
+
+def sandbox_limits(limits: Limits, defaults: SandboxRequest) -> SandboxLimits:
+    """The sandbox limits as the form needs them."""
+    return SandboxLimits(
+        first_date=limits.first_date,
+        last_date=limits.last_date,
+        max_days=limits.max_days,
+        max_homes_follow_plan=limits.homes_for("follow_plan"),
+        max_homes_replan=limits.homes_for("replan"),
+        windows_weeks=list(limits.windows_weeks),
+        battery_capacity_kwh_min=limits.battery_capacity_kwh[0],
+        battery_capacity_kwh_max=limits.battery_capacity_kwh[1],
+        battery_power_kw_min=limits.battery_power_kw[0],
+        battery_power_kw_max=limits.battery_power_kw[1],
+        replan_every_slots=limits.replan_every_slots,
+        defaults=defaults.model_dump(mode="json"),
     )

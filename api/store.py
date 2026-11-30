@@ -1,6 +1,7 @@
 """Saved runs on disk: which ones exist, and loading each once."""
 
 import json
+from collections import OrderedDict
 from pathlib import Path
 from threading import Lock
 from typing import Any
@@ -22,11 +23,13 @@ class RunOutdated(ValueError):
 class RunStore:
     """Run folders under `results_dir`. A run id is the folder name; only listed ids are read,
     so a request can never reach paths outside the folder. Loaded runs stay in memory (a
-    full-year run is ~12 MB of half-hourly data, read once)."""
+    full-year run is ~12 MB of half-hourly data, read once); beyond `max_loaded` the least
+    recently used is dropped."""
 
-    def __init__(self, results_dir: Path) -> None:
+    def __init__(self, results_dir: Path, max_loaded: int = 64) -> None:
         self.results_dir = results_dir
-        self._loaded: dict[str, Run] = {}
+        self.max_loaded = max_loaded
+        self._loaded: OrderedDict[str, Run] = OrderedDict()
         self._lock = Lock()
 
     def ids(self) -> list[str]:
@@ -36,7 +39,9 @@ class RunStore:
         return sorted(
             d.name
             for d in self.results_dir.iterdir()
-            if d.is_dir() and all((d / f).is_file() for f in RUN_FILES)
+            if d.is_dir()
+            and not d.name.endswith(".partial")
+            and all((d / f).is_file() for f in RUN_FILES)
         )
 
     def _dir(self, run_id: str) -> Path:
@@ -62,4 +67,7 @@ class RunStore:
                 if missing:
                     raise RunOutdated(f"Run {run_id!r} lacks {missing}: re-run it")
                 self._loaded[run_id] = run
+                while len(self._loaded) > self.max_loaded:
+                    self._loaded.popitem(last=False)
+            self._loaded.move_to_end(run_id)
             return self._loaded[run_id]

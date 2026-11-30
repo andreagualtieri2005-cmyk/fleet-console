@@ -19,14 +19,20 @@ class Settings:
     comparison_end: date = SimConfig.sim_end_date
     comparison_homes: int = SimConfig.fleet_homes
     comparison_baseline: str = "follow_plan, 4 wk"
+    # Live sandbox: where its runs are saved, waiting runs allowed, saved runs kept.
+    sandbox_dir: Path = Path("outputs/sandbox")
+    sandbox_max_queue: int = 10
+    sandbox_max_runs: int = 200
 
     @classmethod
     def from_env(cls) -> "Settings":
-        """`FLEET_RESULTS_DIR` and `FLEET_CORS_ORIGINS` (comma-separated) override defaults."""
+        """`FLEET_RESULTS_DIR`, `FLEET_SANDBOX_DIR` and `FLEET_CORS_ORIGINS` (comma-separated)
+        override the defaults."""
         base = cls()
         origins = os.environ.get("FLEET_CORS_ORIGINS")
         return cls(
             results_dir=Path(os.environ.get("FLEET_RESULTS_DIR", base.results_dir)),
+            sandbox_dir=Path(os.environ.get("FLEET_SANDBOX_DIR", base.sandbox_dir)),
             cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip())
             if origins
             else base.cors_origins,

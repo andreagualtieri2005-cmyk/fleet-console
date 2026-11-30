@@ -21,7 +21,7 @@ Mark steps done here as we go.
 
 ## v1: demo web app
 - [x] 14. API over saved runs: FastAPI service (`api/`) serving run list, summary, months, days, homes, one home-day and the cross-fleet comparison, from a results folder; tests on a tiny run.
-- [ ] 15. Live sandbox endpoint: visitor chooses homes, battery size, solar share and dates within limits; results cached.
+- [x] 15. Live sandbox endpoint: visitor chooses homes, battery size, solar share and dates within limits; results cached.
 - [ ] 16. Next.js frontend (`web/`): headline page (year results and findings) + sandbox with the three zoom levels.
 - [ ] 17. Deploy: frontend on Vercel, API on a Python host with the processed data and showcase runs; README section.
 
@@ -32,6 +32,6 @@ Mark steps done here as we go.
 - [x] Variable-length days: plan 46/50-slot clock-change days like any other day.
 - [x] Re-plan frequency: every 2 h by default (`replan_every_slots = 4`). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
 - [x] v1 shape: live sandbox kept (capped), Next.js frontend, tariff choice later.
-- [ ] Sandbox limits (homes, period length): proposed in step 15.
+- [x] Sandbox limits: up to 31 days in 2025; 10 homes with `follow_plan`, 3 with `replan` (worst case ~15 s on a laptop).
 - [ ] API host (Render / Fly.io / Railway): step 17.
 - [ ] Final project name.

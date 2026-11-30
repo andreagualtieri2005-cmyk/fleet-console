@@ -229,6 +229,21 @@ def write_outputs(
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
 
 
+def simulate_and_write(
+    config: SimConfig, inputs: RunInputs, run_dir: Path
+) -> tuple[SimConfig, dict[str, Any]]:
+    """Fleet, simulation, summary and output folder for one run (shared by the CLI and the API).
+
+    Returns the config as run (error decays filled in) and the summary.
+    """
+    config = with_error_decays(config, inputs)
+    fleet = generate_fleet(inputs.consumption.households, config)
+    result = run_simulation(inputs, fleet, config)
+    summary = summarise(result)
+    write_outputs(result, summary, config, run_dir)
+    return config, summary
+
+
 def parse_args(argv: Sequence[str] | None, base: SimConfig) -> SimConfig:
     """CLI arguments applied on top of `base` (defaults come from config)."""
     parser = argparse.ArgumentParser(description="Run the battery fleet simulation.")
@@ -267,12 +282,8 @@ def main(
     """Run from the command line; returns the output folder. Tests inject data sources."""
     config = parse_args(argv, base_config or SimConfig())
     inputs = load_inputs(config, get_json or make_http_get_json(config), consumption)
-    config = with_error_decays(config, inputs)
-    fleet = generate_fleet(inputs.consumption.households, config)
-    result = run_simulation(inputs, fleet, config)
-    summary = summarise(result)
     run_dir = config.outputs_dir / run_id(config, datetime.now())
-    write_outputs(result, summary, config, run_dir)
+    config, summary = simulate_and_write(config, inputs, run_dir)
     print(format_summary(summary, config))
     print(f"\nResults in {run_dir}/")
     return run_dir
