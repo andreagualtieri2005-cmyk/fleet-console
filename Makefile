@@ -1,4 +1,4 @@
-.PHONY: setup data run windows policies policies-full seeds notebook sandbox-data scenarios export api web-setup web web-types test lint format
+.PHONY: setup data run windows policies policies-full seeds notebook sandbox-data scenarios export api web-setup web web-types deploy test lint format
 
 setup:  ## Create the venv and install dependencies
 	uv sync
@@ -53,6 +53,9 @@ web:    ## Serve the web app at http://localhost:3000 (reads the static export: 
 web-types: ## Regenerate web/src/api/schema.ts from the API (after changing api/models.py)
 	uv run python -m api.openapi > web/openapi.json
 	cd web && npx openapi-typescript openapi.json -o src/api/schema.ts
+
+deploy: ## Build locally and deploy to Vercel production, data included (needs `make export` and a one-time `npx vercel login` + `vercel link` in web/)
+	cd web && npx vercel build --prod && npx vercel deploy --prebuilt --prod
 
 test:   ## Run the test suite
 	uv run pytest

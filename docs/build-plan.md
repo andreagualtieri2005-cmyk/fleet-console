@@ -25,7 +25,7 @@ Mark steps done here as we go.
 - [x] 16. Next.js frontend (`web/`): headline page (year results and findings) + sandbox with the three zoom levels.
 - [x] 17. Scenario grid + static export: 24 full-year scenarios (`make scenarios`), the API's answers as JSON files (`make export`), sample days; tests.
 - [x] 18. Web app on static data: read `/data/*.json` instead of the API, scenario explorer in place of the sandbox (pick battery, solar share, policy; compare; sample-day half-hours).
-- [ ] 19. Deploy on Vercel (`*.vercel.app`, $0); README section.
+- [x] 19. Deploy on Vercel (`*.vercel.app`, $0); README section.
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
@@ -37,5 +37,5 @@ Mark steps done here as we go.
 - [x] Sandbox limits: up to 31 days in 2025; 10 homes with `follow_plan`, 3 with `replan` (worst case ~15 s on a laptop).
 - [x] Hosting: static site on Vercel, no API host ($0); live sandbox moved to Later.
 - [x] Scenario grid: battery (mixed / 5 / 9.5 / 13.5 kWh) x solar (0 / 50 / 100%) x policy, 8-week window; half-hours on 3 sample days (all days for headline and baseline).
-- [ ] How the exported JSON reaches Vercel (commit it / Vercel CLI from a local build / Vercel Blob): step 19.
+- [x] How the exported JSON reaches Vercel: Vercel CLI from a local build (`make deploy`).
 - [x] Final project name: Fleet Console.

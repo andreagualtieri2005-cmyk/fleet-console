@@ -103,13 +103,26 @@ make notebook   # re-run the results notebook on the latest runs
 make sandbox-data  # 2025 prices and weather in one local file, for the sandbox (seconds, once)
 make api        # serve saved runs and the live sandbox at http://localhost:8000 (docs/api.md)
 make web-setup  # install the web app's packages (Node 20+), once
-make web        # the web app at http://localhost:3000 (with `make api` running in another terminal)
+make scenarios  # the scenario grid: 24 full-year runs, 6 at a time (~45 min, resumable)
+make export     # the runs as static JSON for the web app (web/public/data, ~97 MB)
+make web        # the web app at http://localhost:3000, reading the static export
 make test       # full test suite (~490 tests), no network needed
 ```
 
 `make run` accepts options, e.g. `make run ARGS="--start 2025-04-01 --end 2025-04-30"` for one month (~25 s) or
 `--homes 50 --policy replan`.
 Each run writes parquet tables and its full configuration to `outputs/<run_id>/` (not committed).
+
+### Deploy
+
+Live at **https://fleet-console-livid.vercel.app**: a static site on Vercel's free plan, with no server.
+The exported JSON is not in git, so the site is built and uploaded from a laptop rather than from GitHub
+(the Vercel project has no git connection):
+
+```bash
+cd web && npx vercel login && npx vercel link   # once
+make deploy     # build locally and upload to production, data included
+```
 
 ## Limitations
 
