@@ -1,18 +1,19 @@
 "use client";
 
 /** The three zoom levels over one run: the period, one day across the fleet, one home's half-hours.
- *  The chosen day and home live in the URL (?day=…&home=…), so a view can be shared. */
+ *  The chosen day and home live in the URL (?day=…&home=…), so a view can be shared.
+ *  `halfHours`: "all" when every home-day has half-hours, else the (sample) days that do. */
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { runEndpoints, type DayTotals, type HomeDay, type HomeDayTotals, type Homes } from "@/api/client";
+import { runData, type DayTotals, type HomeDay, type HomeDayTotals, type Homes } from "@/api/client";
 import { BillTiles } from "@/components/Bills";
 import { HalfHourLines, SavingRegretBars, ValueBars, type LineSpec } from "@/components/charts";
 import { Card, DataTable, Key, Show } from "@/components/ui";
 import { clock, gbp, longDate, pct, shortDate } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
-export function Explorer({ base }: { base: string }) {
-  const api = runEndpoints(base);
+export function Explorer({ runId, halfHours }: { runId: string; halfHours: "all" | string[] }) {
+  const api = runData(runId);
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -28,9 +29,9 @@ export function Explorer({ base }: { base: string }) {
     router.replace(`${pathname}?${p.toString()}`, { scroll: false });
   };
 
-  const summary = useApi(`${base}/summary`, api.summary);
-  const days = useApi(`${base}/days`, api.days);
-  const homes = useApi(`${base}/homes`, api.homes);
+  const summary = useApi(`${runId}/summary`, api.summary);
+  const days = useApi(`${runId}/days`, api.days);
+  const homes = useApi(`${runId}/homes`, api.homes);
 
   return (
     <div className="space-y-6">
@@ -66,16 +67,59 @@ export function Explorer({ base }: { base: string }) {
               )}
             </Show>
           </Card>
+          {halfHours !== "all" && <SampleDays days={halfHours} onSelect={(day) => go({ day })} />}
           <Show loaded={days}>{(d) => <PeriodDays days={d} onSelect={(day) => go({ day })} />}</Show>
-          <Show loaded={homes}>
-            {(h) => <CostliestDay homes={h} onGo={(home, day) => go({ day, home })} />}
-          </Show>
+          {halfHours === "all" && (
+            <Show loaded={homes}>
+              {(h) => <CostliestDay homes={h} onGo={(home, day) => go({ day, home })} />}
+            </Show>
+          )}
         </>
       )}
 
-      {day && !home && <DayLevel base={base} day={day} days={days} onHome={(home) => go({ home })} />}
-      {day && home && <HalfHourLevel base={base} day={day} home={home} />}
+      {day && !home && (
+        <DayLevel
+          runId={runId}
+          day={day}
+          days={days}
+          onHome={halfHours === "all" || halfHours.includes(day) ? (home) => go({ home }) : undefined}
+          sampleDays={halfHours === "all" ? [] : halfHours}
+          onDay={(day) => go({ day })}
+        />
+      )}
+      {day && home && <HalfHourLevel runId={runId} day={day} home={home} />}
     </div>
+  );
+}
+
+/** What a sample day shows (the export keeps half-hours for these days in every scenario). */
+const SAMPLE_DAY_NOTES: Record<string, string> = {
+  "2025-01-10": "winter price spike",
+  "2025-05-25": "lowest prices, negative in the afternoon",
+  "2025-06-19": "sunniest day of the year",
+};
+
+export function sampleDayName(day: string): string {
+  const note = SAMPLE_DAY_NOTES[day];
+  return note ? `${shortDate(day)}: ${note}` : shortDate(day);
+}
+
+function SampleDays({ days, onSelect }: { days: string[]; onSelect: (day: string) => void }) {
+  return (
+    <Card
+      title="Sample days, half-hour by half-hour"
+      note="This scenario keeps every home's half-hours on three telling days. Pick one, then a home."
+    >
+      <ul className="flex flex-wrap gap-2 text-sm">
+        {days.map((d) => (
+          <li key={d}>
+            <button className="rounded-lg border border-line px-3 py-1.5 text-accent hover:bg-page" onClick={() => onSelect(d)}>
+              {sampleDayName(d)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
@@ -148,18 +192,22 @@ function CostliestDay({ homes, onGo }: { homes: Homes; onGo: (home: string, day:
 }
 
 function DayLevel({
-  base,
+  runId,
   day,
   days,
   onHome,
+  sampleDays,
+  onDay,
 }: {
-  base: string;
+  runId: string;
   day: string;
   days: ReturnType<typeof useApi<DayTotals[]>>;
-  onHome: (home: string) => void;
+  onHome?: (home: string) => void;
+  sampleDays: string[];
+  onDay: (day: string) => void;
 }) {
-  const api = runEndpoints(base);
-  const homes = useApi(`${base}/days/${day}/homes`, () => api.dayHomes(day));
+  const api = runData(runId);
+  const homes = useApi(`${runId}/days/${day}/homes`, () => api.dayHomes(day));
   return (
     <>
       <Card title={longDate(day)} note="All homes that day.">
@@ -170,14 +218,34 @@ function DayLevel({
           }}
         </Show>
       </Card>
-      <Card title="Each home that day" note="Click a home to see its half-hours.">
+      <Card
+        title="Each home that day"
+        note={
+          onHome ? (
+            "Click a home to see its half-hours."
+          ) : (
+            <>
+              Half-hours for this scenario are kept on the sample days only:{" "}
+              {sampleDays.map((d, i) => (
+                <span key={d}>
+                  {i > 0 && ", "}
+                  <button className="text-accent hover:underline" onClick={() => onDay(d)}>
+                    {sampleDayName(d)}
+                  </button>
+                </span>
+              ))}
+              .
+            </>
+          )
+        }
+      >
         <Show loaded={homes}>{(rows) => <HomesTable rows={rows} onHome={onHome} />}</Show>
       </Card>
     </>
   );
 }
 
-function HomesTable({ rows, onHome }: { rows: HomeDayTotals[]; onHome: (home: string) => void }) {
+function HomesTable({ rows, onHome }: { rows: HomeDayTotals[]; onHome?: (home: string) => void }) {
   const sorted = [...rows].sort((a, b) => b.regret_gbp - a.regret_gbp);
   const maxPossible = Math.max(...rows.map((r) => r.saving_gbp + r.regret_gbp), 0.01);
   return (
@@ -200,11 +268,11 @@ function HomesTable({ rows, onHome }: { rows: HomeDayTotals[]; onHome: (home: st
           {sorted.map((r) => (
             <tr
               key={r.home_id}
-              className="cursor-pointer border-t border-line hover:bg-page"
-              onClick={() => onHome(r.home_id)}
+              className={`border-t border-line ${onHome ? "cursor-pointer hover:bg-page" : ""}`}
+              onClick={onHome && (() => onHome(r.home_id))}
             >
               <td className="px-2 py-1.5 text-left">
-                <button className="text-accent hover:underline">{r.home_id}</button>
+                {onHome ? <button className="text-accent hover:underline">{r.home_id}</button> : r.home_id}
               </td>
               <td className="px-2 py-1.5">
                 {r.battery_capacity_kwh} kWh · {r.battery_power_kw} kW
@@ -252,9 +320,9 @@ const ENERGY_LINES: LineSpec[] = [
   { key: "solarActual", name: "Solar, actual", color: "var(--solar)", step: true },
 ];
 
-function HalfHourLevel({ base, day, home }: { base: string; day: string; home: string }) {
-  const api = runEndpoints(base);
-  const loaded = useApi(`${base}/homes/${home}/days/${day}`, () => api.homeDay(home, day));
+function HalfHourLevel({ runId, day, home }: { runId: string; day: string; home: string }) {
+  const api = runData(runId);
+  const loaded = useApi(`${runId}/homes/${home}/days/${day}`, () => api.homeDay(home, day));
   return <Show loaded={loaded}>{(d) => <HalfHours day={d} />}</Show>;
 }
 

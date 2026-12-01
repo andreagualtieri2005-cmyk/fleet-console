@@ -1,4 +1,5 @@
-/** Typed calls to the Fleet Console API. Types come from `schema.ts` (`make web-types`). */
+/** Typed reads of the static export (`make export` → `public/data/`). Shapes come from the API's
+ *  models (`schema.ts`, `make web-types`); tables written as columns are turned back into rows here. */
 
 import type { components } from "./schema";
 
@@ -15,57 +16,92 @@ export type Slot = S["Slot"];
 export type Headline = S["Headline"];
 export type FleetComparison = S["FleetComparison"];
 export type SetupDifference = S["SetupDifference"];
-export type SandboxLimits = S["SandboxLimits"];
-export type SandboxRequest = S["SandboxRequest"];
-export type SandboxStatus = S["SandboxStatus"];
+export type ScenarioRun = S["ScenarioRun"];
+export type StaticIndex = S["StaticIndex"];
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+/** Where the exported JSON is served from (next to the pages). */
+export const DATA_URL = "/data";
 
-/** An API answer that is not 2xx: `reasons` holds the API's messages (one per broken limit). */
+/** A file that could not be read, or a view the export does not hold: `reasons` are shown to the visitor. */
 export class ApiError extends Error {
   constructor(
     public status: number,
     public reasons: string[],
   ) {
-    super(reasons.join("; ") || `API error ${status}`);
+    super(reasons.join("; ") || `Data error ${status}`);
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${API_URL}${path}`, init);
-  } catch {
-    throw new ApiError(0, [`Can't reach the API at ${API_URL}. Is it running (make api)?`]);
+const cache = new Map<string, Promise<unknown>>();
+
+/** One exported file, fetched once per page load (month files serve many views). */
+function file<T>(path: string): Promise<T> {
+  if (!cache.has(path)) {
+    const load = fetch(`${DATA_URL}${path}`).then(
+      async (response) => {
+        if (!response.ok) {
+          throw new ApiError(response.status, [
+            response.status === 404 ? "This view is not in the exported data." : `Could not load ${path}.`,
+          ]);
+        }
+        return response.json();
+      },
+      () => {
+        throw new ApiError(0, ["Could not load the data. Check your connection and reload."]);
+      },
+    );
+    load.catch(() => cache.delete(path)); // a failed read can be retried
+    cache.set(path, load);
   }
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    const detail = body?.detail;
-    const reasons = Array.isArray(detail)
-      ? detail.map((d: unknown) => (typeof d === "string" ? d : (d as { msg: string }).msg))
-      : [String(detail ?? response.statusText)];
-    throw new ApiError(response.status, reasons);
-  }
-  return response.json() as Promise<T>;
+  return cache.get(path) as Promise<T>;
 }
 
-export const get = <T>(path: string) => request<T>(path);
+type Columns = Record<string, unknown[]>;
 
-export const post = <T>(path: string, body: unknown) =>
-  request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+/** {a: [1, 3], b: [2, 4]} → [{a: 1, b: 2}, {a: 3, b: 4}] (the export writes tables as columns). */
+export function rows<T>(columns: Columns): T[] {
+  const fields = Object.keys(columns);
+  const length = fields.length ? columns[fields[0]].length : 0;
+  return Array.from({ length }, (_, i) => Object.fromEntries(fields.map((f) => [f, columns[f][i]])) as T);
+}
 
-/** Result endpoints shared by saved runs (`/runs/{id}`) and sandbox runs (`/sandbox/runs/{id}`). */
-export function runEndpoints(base: string) {
+type ColumnHomeDay = Omit<HomeDay, "slots"> & { slots: Columns };
+const homeDayRows = (d: ColumnHomeDay): HomeDay => ({ ...d, slots: rows<Slot>(d.slots) });
+
+/** The export's index: headline, comparison, scenarios and which views exist. */
+export const index = () => file<StaticIndex>("/index.json");
+
+/** Which days of a run have half-hours: every day, or only the sample days. */
+export function halfHourDays(idx: StaticIndex, runId: string): "all" | string[] {
+  return idx.full_detail.includes(runId) ? "all" : idx.sample_days;
+}
+
+/** Every view of one run, read from its files. */
+export function runData(runId: string) {
+  const base = `/runs/${encodeURIComponent(runId)}`;
   return {
-    summary: () => get<RunSummary>(`${base}/summary`),
-    months: () => get<MonthTotals[]>(`${base}/months`),
-    days: () => get<DayTotals[]>(`${base}/days`),
-    homes: () => get<Homes>(`${base}/homes`),
-    dayHomes: (day: string) => get<HomeDayTotals[]>(`${base}/days/${day}/homes`),
-    homeDay: (home: string, day: string) => get<HomeDay>(`${base}/homes/${home}/days/${day}`),
+    summary: () => file<RunSummary>(`${base}/summary.json`),
+    months: () => file<MonthTotals[]>(`${base}/months.json`),
+    days: () => file<DayTotals[]>(`${base}/days.json`),
+    homes: () => file<Homes>(`${base}/homes.json`),
+    dayHomes: async (day: string): Promise<HomeDayTotals[]> => {
+      const month = await file<Record<string, Columns>>(`${base}/day-homes/${day.slice(0, 7)}.json`);
+      if (!month[day]) throw new ApiError(404, [`No ${day} in this run.`]);
+      return rows<HomeDayTotals>(month[day]);
+    },
+    homeDay: async (home: string, day: string): Promise<HomeDay> => {
+      const days = halfHourDays(await index(), runId);
+      let found: ColumnHomeDay | undefined;
+      if (days === "all") {
+        const month = await file<Record<string, ColumnHomeDay>>(`${base}/home-days/${home}/${day.slice(0, 7)}.json`);
+        found = month[day];
+      } else if (days.includes(day)) {
+        found = (await file<Record<string, ColumnHomeDay>>(`${base}/sample-days/${day}.json`))[home];
+      } else {
+        throw new ApiError(404, ["Half-hours for this scenario are kept on the sample days only."]);
+      }
+      if (!found) throw new ApiError(404, [`No half-hours for home ${home} on ${day}.`]);
+      return homeDayRows(found);
+    },
   };
 }

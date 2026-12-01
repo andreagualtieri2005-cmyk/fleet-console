@@ -177,12 +177,15 @@ export function HalfHourLines({
   unit,
   syncId,
   height = 200,
+  yMax,
 }: {
   rows: Record<string, number | string>[];
   lines: LineSpec[];
   unit: string;
   syncId: string;
   height?: number;
+  /** Fixed top of the y-axis, so side-by-side charts share a scale. */
+  yMax?: number;
 }) {
   const fmt = (v: number) => `${v.toFixed(unit === "p/kWh" ? 1 : 2)} ${unit}`;
   return (
@@ -190,7 +193,15 @@ export function HalfHourLines({
       <LineChart data={rows} syncId={syncId} margin={{ left: 8, right: 8 }}>
         {grid}
         <XAxis dataKey="time" tick={tick} {...axis} interval={5} />
-        <YAxis tick={tick} {...axis} width={64} tickFormatter={(v) => `${v}`} unit={` ${unit === "p/kWh" ? "p" : "kWh"}`} />
+        <YAxis
+          tick={tick}
+          {...axis}
+          width={64}
+          tickFormatter={(v) => `${v}`}
+          unit={` ${unit === "p/kWh" ? "p" : "kWh"}`}
+          domain={yMax === undefined ? undefined : [0, yMax]}
+          allowDataOverflow={false}
+        />
         <Tooltip
           cursor={{ stroke: "var(--axis)" }}
           content={({ active, payload, label }) =>

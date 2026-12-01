@@ -20,8 +20,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="text-ink-2 hover:text-ink">
               Results
             </Link>
-            <Link href="/sandbox" className="text-ink-2 hover:text-ink">
-              Sandbox
+            <Link href="/scenarios" className="text-ink-2 hover:text-ink">
+              Scenarios
             </Link>
           </nav>
         </header>
