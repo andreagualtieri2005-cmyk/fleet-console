@@ -1,7 +1,8 @@
 # API (v1)
 
 FastAPI service in `api/`: read-only endpoints over run folders written by `python -m engine.run`, plus a
-live sandbox that runs the engine on visitors' settings.
+live sandbox that runs the engine on visitors' settings. Used locally; the deployed site reads a static export
+of the same answers instead (see "Static export").
 Start it with `make api`, then open http://localhost:8000/docs to try every endpoint.
 
 ## Settings (environment variables)
@@ -54,22 +55,44 @@ the period totals need) → 409 with a request to re-run it.
 - Loaded runs stay in memory (a full-year run is ~12 MB of half-hourly data). Only listed folders are read, so a run
   id cannot reach paths outside the results folder.
 
+## Static export (for the deployed site)
+The deployed site has no API server: `make export` (`api/export.py`) writes the API's answers as JSON files to
+`web/public/data/` (gitignored), using the same view functions and models. It needs the headline and baseline
+runs in `outputs/` and the scenario grid in `outputs/scenarios/` (`make scenarios`, ~1.5 h on a 10-core laptop, resumable; a failed run is logged and retried on the next run).
+
+| File | Content |
+|---|---|
+| `index.json` | `StaticIndex`: headline + baseline (as `GET /headline`), fleet comparison (as `GET /comparisons/fleets`), every exported run, which runs have every home-day's half-hours, the sample days, and the scenarios (battery, solar share, policy, period totals) |
+| `runs/{id}/summary.json`, `months.json`, `days.json`, `homes.json` | As `GET /runs/{id}/summary`, `/months`, `/days`, `/homes` |
+| `runs/{id}/day-homes/{YYYY-MM}.json` | `{date: every home's bills}` for one month, as columns |
+| `runs/{id}/sample-days/{date}.json` | `{home id: HomeDay}` on each sample day, every run |
+| `runs/{id}/home-days/{home}/{YYYY-MM}.json` | `{date: HomeDay}` for one home and month: headline and baseline only |
+
+- Tables of rows are written as columns (`{field: [values]}`), a day's homes and a HomeDay's `slots`, ~4x smaller
+  than repeating field names; floats keep `export_decimals` (3).
+- Scenario ids name the setting: `battery-{mixed|5kwh|9.5kwh|13.5kwh}_solar-{0|50|100}_{follow_plan|replan}`.
+- Sizes: ~0.8 MB per scenario, ~38 MB per full-detail run (served compressed, ~35 KB per home-month file).
+
 ## Web app (`web/`)
-Next.js app over this API. `make web-setup` once, then `make web` (with `make api` running) and open
-http://localhost:3000. `NEXT_PUBLIC_API_URL` points it at another API (default `http://localhost:8000`).
+Next.js app over the static export: no API needed. `make web-setup` once, `make export` (or
+`uv run python -m api.export --allow-partial` while the grid runs, preview only), then `make web` and open
+http://localhost:3000. Data is read from `/data/…json` (`web/src/api/client.ts`), which turns column tables back
+into the API's row shapes, so components keep the generated types.
 
 | Page | Shows |
 |---|---|
-| `/` | The headline run (`GET /headline`): the year's three bills, the baseline on the same homes, month by month per home, the fleet comparison and the findings |
-| `/explore?run={id}` | The three zoom levels over a saved run |
-| `/sandbox?run={id}` | The sandbox form (from `/sandbox/limits`), the run's status while it waits, then the three zoom levels |
+| `/` | The headline run (`index.json`): the year's three bills, the baseline on the same homes, month by month per home, the fleet comparison and the findings |
+| `/explore?run={id}` | The three zoom levels over an exported run (headline, baseline or scenario) |
+| `/scenarios?a={id}&b={id}&day=…&home=…&metric=…` | Pick scenario A and B (battery, solar, planning), their year compared, a heatmap of all scenarios (saving per home per month, or regret share), and one sample day for one home in A and B side by side |
 
 Zoom levels (`web/src/components/Explorer.tsx`), each kept in the URL (`&day=YYYY-MM-DD&home=H01`):
 1. **Whole period:** three bills, with / without solar, daily saving and regret bars, daily average price, and a link
-   to the home-day with the highest regret. Click a day to zoom in.
-2. **Day:** the fleet's bills that day and every home's bills (`/days/{date}/homes`), costliest first. Click a home.
+   to the home-day with the highest regret (full-detail runs) or the sample days (scenarios). Click a day to zoom in.
+2. **Day:** the fleet's bills that day and every home's bills, costliest first. Click a home (any day for the
+   headline and baseline; sample days for scenarios).
 3. **Half-hour:** that home-day's prices, battery energy (planned, actual, hindsight) and use and solar (forecast vs
    actual), on charts that share the hover.
 
-Types: `web/src/api/schema.ts` is generated from this API's OpenAPI schema; after changing `api/models.py`, run
-`make web-types` and commit both files (`web/openapi.json` too).
+Types: `web/src/api/schema.ts` is generated from the API's OpenAPI schema plus the export's `StaticIndex` and
+`ScenarioRun` (`api/openapi.py`); after changing `api/models.py`, run `make web-types` and commit both files
+(`web/openapi.json` too).

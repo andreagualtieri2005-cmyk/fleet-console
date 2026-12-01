@@ -122,7 +122,9 @@ def optimise(
     model += soc[-1] >= soc_end_min_kwh
 
     started = time.perf_counter()
-    stats = model.solve(pulp.HiGHS(msg=False, timeLimit=config.solver_time_limit_s))
+    stats = model.solve(
+        pulp.HiGHS(msg=False, timeLimit=config.solver_time_limit_s, threads=config.solver_threads)
+    )
     solve_time_s = time.perf_counter() - started
     if stats.status != pulp.LpSolveStatus.Optimal:
         raise ValueError(f"Optimiser status: {stats.status.name}")

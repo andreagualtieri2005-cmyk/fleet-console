@@ -81,6 +81,8 @@ class SimConfig:
 
     # --- Optimiser and execution ---
     solver_time_limit_s: float = 30.0
+    # one thread per solve: parallel runs use processes; threaded solves oversubscribed the CPU
+    solver_threads: int = 1
     execution_policy: str = "follow_plan"  # key in engine.execute.POLICIES
     # replan: re-optimise the rest of the day every this many slots (4 = every 2 h; 1 = 30 min).
     replan_every_slots: int = 4
@@ -89,6 +91,29 @@ class SimConfig:
     # Fade per slot (AR(1) of forecast errors). None = estimate from the warm-up days.
     intraday_load_error_decay: float | None = None
     intraday_solar_error_decay: float | None = None
+
+    # --- Scenario grid (precomputed runs the static web app lets visitors switch between) ---
+    # Every combination of battery x solar share x policy runs on the same fleet seed, homes and
+    # period as the headline, so scenarios differ only in the setting a visitor changed.
+    # Battery: None = mixed fleet (sizes drawn from the ranges above); otherwise one
+    # (capacity kWh, power kW) for every home, from small to large common home batteries.
+    scenario_batteries: tuple[tuple[float, float] | None, ...] = (
+        None, (5.0, 2.5), (9.5, 3.6), (13.5, 5.0),
+    )  # fmt: skip
+    scenario_solar_shares: tuple[float, ...] = (0.0, 0.5, 1.0)
+    scenario_policies: tuple[str, ...] = ("follow_plan", "replan")
+    scenario_window_weeks: int = 8  # the best forecast window in the step 13 comparison
+    # Days whose half-hours are exported for every scenario (local dates, picked from 2025 data):
+    # the winter price spike (highest mean and peak price), the day with the lowest prices
+    # (negative in the afternoon) and the sunniest day of the year.
+    scenario_sample_days: tuple[date, ...] = (
+        date(2025, 1, 10), date(2025, 5, 25), date(2025, 6, 19),
+    )  # fmt: skip
+    scenarios_dir: Path = Path("outputs/scenarios")
+    # Static export for the web app (`python -m api.export`): folder and decimals kept in JSON
+    # (3 decimals: 1 Wh, 0.001p and £0.001, below anything a chart or table shows).
+    export_dir: Path = Path("web/public/data")
+    export_decimals: int = 3
 
     # --- Low Carbon London consumption ---
     lcl_download_url: str = (

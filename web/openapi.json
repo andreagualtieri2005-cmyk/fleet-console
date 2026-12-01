@@ -1772,6 +1772,120 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "ScenarioRun": {
+        "description": "One precomputed scenario: its grid settings and period totals.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "battery_capacity_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Capacity Kwh"
+          },
+          "battery_power_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Power Kw"
+          },
+          "solar_share": {
+            "title": "Solar Share",
+            "type": "number"
+          },
+          "policy": {
+            "title": "Policy",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RunSummary"
+          }
+        },
+        "required": [
+          "id",
+          "battery_capacity_kwh",
+          "battery_power_kw",
+          "solar_share",
+          "policy",
+          "summary"
+        ],
+        "title": "ScenarioRun",
+        "type": "object"
+      },
+      "StaticIndex": {
+        "description": "Entry point of the static export (`index.json`): what runs exist and how to read them.",
+        "properties": {
+          "headline": {
+            "$ref": "#/components/schemas/Headline"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FleetComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunInfo"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "full_detail": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Full Detail",
+            "type": "array"
+          },
+          "sample_days": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Sample Days",
+            "type": "array"
+          },
+          "scenario_window_weeks": {
+            "title": "Scenario Window Weeks",
+            "type": "integer"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioRun"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "headline",
+          "comparison",
+          "runs",
+          "full_detail",
+          "sample_days",
+          "scenario_window_weeks",
+          "scenarios"
+        ],
+        "title": "StaticIndex",
+        "type": "object"
       }
     }
   }

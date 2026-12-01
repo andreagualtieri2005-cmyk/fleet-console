@@ -792,6 +792,41 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * ScenarioRun
+         * @description One precomputed scenario: its grid settings and period totals.
+         */
+        ScenarioRun: {
+            /** Id */
+            id: string;
+            /** Battery Capacity Kwh */
+            battery_capacity_kwh: number | null;
+            /** Battery Power Kw */
+            battery_power_kw: number | null;
+            /** Solar Share */
+            solar_share: number;
+            /** Policy */
+            policy: string;
+            summary: components["schemas"]["RunSummary"];
+        };
+        /**
+         * StaticIndex
+         * @description Entry point of the static export (`index.json`): what runs exist and how to read them.
+         */
+        StaticIndex: {
+            headline: components["schemas"]["Headline"];
+            comparison: components["schemas"]["FleetComparison"] | null;
+            /** Runs */
+            runs: components["schemas"]["RunInfo"][];
+            /** Full Detail */
+            full_detail: string[];
+            /** Sample Days */
+            sample_days: string[];
+            /** Scenario Window Weeks */
+            scenario_window_weeks: number;
+            /** Scenarios */
+            scenarios: components["schemas"]["ScenarioRun"][];
+        };
     };
     responses: never;
     parameters: never;

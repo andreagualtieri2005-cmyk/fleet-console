@@ -189,3 +189,26 @@ class SandboxStatus(BaseModel):
     queue_place: int | None = None  # runs ahead of this one, when queued
     error: str | None = None  # when failed
     run: RunInfo | None = None  # when done: read results under /sandbox/runs/{id}/...
+
+
+class ScenarioRun(BaseModel):
+    """One precomputed scenario: its grid settings and period totals."""
+
+    id: str
+    battery_capacity_kwh: float | None  # None = mixed fleet (sizes vary by home)
+    battery_power_kw: float | None
+    solar_share: float
+    policy: str
+    summary: RunSummary
+
+
+class StaticIndex(BaseModel):
+    """Entry point of the static export (`index.json`): what runs exist and how to read them."""
+
+    headline: Headline
+    comparison: FleetComparison | None
+    runs: list[RunInfo]  # every exported run (headline, baseline and scenarios)
+    full_detail: list[str]  # run ids with half-hours for every home-day
+    sample_days: list[date]  # days with half-hours in every run
+    scenario_window_weeks: int
+    scenarios: list[ScenarioRun]

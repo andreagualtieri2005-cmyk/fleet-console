@@ -13,6 +13,8 @@ dist/
 data/*
 !data/README.md
 outputs/
+# Static export for the web app (`make export`): how it reaches Vercel is decided at deploy
+web/public/data/
 
 # Secrets
 .env*
