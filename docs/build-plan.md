@@ -1,4 +1,4 @@
-# Build plan (v0)
+# Build plan
 
 One step per session. Each step ends with working code, tests where relevant, an update to `decisions.md`, a commit and a push.
 Mark steps done here as we go.
@@ -34,4 +34,4 @@ Mark steps done here as we go.
 - [x] v1 shape: live sandbox kept (capped), Next.js frontend, tariff choice later.
 - [x] Sandbox limits: up to 31 days in 2025; 10 homes with `follow_plan`, 3 with `replan` (worst case ~15 s on a laptop).
 - [ ] API host (Render / Fly.io / Railway): step 17.
-- [ ] Final project name.
+- [x] Final project name: Fleet Console.

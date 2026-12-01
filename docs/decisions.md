@@ -84,6 +84,7 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-11-30: Added `fastapi` (the v1 web framework, Andrea's choice; typed responses give an OpenAPI schema the Next.js frontend can use) and `uvicorn` (the server that runs it); dev-only `httpx2` (FastAPI's test client needs it; plain `httpx` is deprecated there).
 - 2026-11-30: Web app (`web/`): Next.js 16 with TypeScript, Tailwind and ESLint, as set up by `create-next-app` (Andrea's choice of Next.js); `recharts` for charts (React components for the bars and lines we need, with tooltips and linked hover); dev-only `openapi-typescript` (generates `web/src/api/schema.ts` from the API's schema, so the frontend types follow `api/models.py`). No frontend tests yet: the pages only display what the API computes, and that logic is tested in Python.
 - 2026-11-29: Added dev-only `matplotlib`, `ipykernel`, `nbclient`. Why: charts, running the notebook in an editor, and executing it from `make notebook`. The engine itself gains no dependency.
+- 2026-12-01: Project name stays "Fleet Console". Why (Andrea's decision): already used on the site, API title and README.
 
 ## Later
 - Tariff choice in the sandbox (needs a non-Agile tariff in the engine)
