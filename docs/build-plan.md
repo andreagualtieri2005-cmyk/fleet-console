@@ -23,7 +23,9 @@ Mark steps done here as we go.
 - [x] 14. API over saved runs: FastAPI service (`api/`) serving run list, summary, months, days, homes, one home-day and the cross-fleet comparison, from a results folder; tests on a tiny run.
 - [x] 15. Live sandbox endpoint: visitor chooses homes, battery size, solar share and dates within limits; results cached.
 - [x] 16. Next.js frontend (`web/`): headline page (year results and findings) + sandbox with the three zoom levels.
-- [ ] 17. Deploy: frontend on Vercel, API on a Python host with the processed data and showcase runs; README section.
+- [x] 17. Scenario grid + static export: 24 full-year scenarios (`make scenarios`), the API's answers as JSON files (`make export`), sample days; tests.
+- [x] 18. Web app on static data: read `/data/*.json` instead of the API, scenario explorer in place of the sandbox (pick battery, solar share, policy; compare; sample-day half-hours).
+- [ ] 19. Deploy on Vercel (`*.vercel.app`, $0); README section.
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
@@ -33,5 +35,7 @@ Mark steps done here as we go.
 - [x] Re-plan frequency: every 2 h by default (`replan_every_slots = 4`). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
 - [x] v1 shape: live sandbox kept (capped), Next.js frontend, tariff choice later.
 - [x] Sandbox limits: up to 31 days in 2025; 10 homes with `follow_plan`, 3 with `replan` (worst case ~15 s on a laptop).
-- [ ] API host (Render / Fly.io / Railway): step 17.
+- [x] Hosting: static site on Vercel, no API host ($0); live sandbox moved to Later.
+- [x] Scenario grid: battery (mixed / 5 / 9.5 / 13.5 kWh) x solar (0 / 50 / 100%) x policy, 8-week window; half-hours on 3 sample days (all days for headline and baseline).
+- [ ] How the exported JSON reaches Vercel (commit it / Vercel CLI from a local build / Vercel Blob): step 19.
 - [x] Final project name: Fleet Console.

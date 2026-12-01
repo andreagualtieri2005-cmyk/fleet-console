@@ -1,4 +1,4 @@
-/** Display helpers. The API sends UTC dates as YYYY-MM-DD and half-hours in London time. */
+/** Display helpers. The data has dates as YYYY-MM-DD and half-hours in London time. */
 
 const gbp0 = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
 const gbp2 = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
@@ -50,9 +50,37 @@ export function clock(startLocal: string): string {
   return startLocal.slice(11, 16);
 }
 
-/** Plain-language name of a setup ("replan every 2 h, 8 wk"). */
+/** Plain-language name of a setup: "replan every 2 h, 8 wk" → "re-plan every 2 h, 8 weeks of history". */
 export function setupName(label: string): string {
   return label
-    .replace("follow_plan", "follow the day's plan")
-    .replace(/(\d+) wk$/, (_, w) => `${w}-week forecast`);
+    .replace("follow_plan", "plan once a day")
+    .replace("replan every", "re-plan every")
+    .replace(/(\d+) wk$/, (_, w) => `${w} ${w === "1" ? "week" : "weeks"} of history`);
+}
+
+/** The settings a scenario differs in (from the export's ScenarioRun). */
+export type ScenarioSettings = {
+  battery_capacity_kwh: number | null;
+  battery_power_kw: number | null;
+  solar_share: number;
+  policy: string;
+};
+
+export function batteryName(s: Pick<ScenarioSettings, "battery_capacity_kwh" | "battery_power_kw">): string {
+  return s.battery_capacity_kwh === null
+    ? "Mixed batteries (5–13.5 kWh)"
+    : `${s.battery_capacity_kwh} kWh, ${s.battery_power_kw} kW battery`;
+}
+
+export function solarName(share: number): string {
+  return share === 0 ? "No solar" : share === 1 ? "Solar on every home" : `Solar on ${Math.round(share * 100)}% of homes`;
+}
+
+export function policyName(policy: string): string {
+  return policy === "replan" ? "Re-plan every 2 hours" : "Plan once a day";
+}
+
+/** "9.5 kWh, 3.6 kW battery · Solar on every home · Re-plan every 2 hours". */
+export function scenarioName(s: ScenarioSettings): string {
+  return [batteryName(s), solarName(s.solar_share), policyName(s.policy)].join(" · ");
 }
