@@ -8,7 +8,7 @@ Full overview: `docs/overview.md`.
 
 ## Scope
 **Current scope: v1** (v0 engine + CLI + notebook are done): FastAPI service over the engine + Next.js demo
-(headline results and a capped live sandbox). No ML, no tariff choice unless I explicitly ask. If something
+(headline results and a scenario explorer, deployed as a static site; live sandbox in Later). No ML, no tariff choice unless I explicitly ask. If something
 belongs to v2 or later, note it under "Later" in `docs/decisions.md` instead of building it.
 
 ## Read before working on a module

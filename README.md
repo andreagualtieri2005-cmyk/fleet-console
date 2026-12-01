@@ -10,6 +10,31 @@ forecast errors?**
 > This is a simulation. The batteries, the fleet and the households are simulated; there is no real customer data.
 > Prices and weather are real; household consumption patterns come from a public 2013 smart-meter study.
 
+## The demo (v1)
+
+**https://fleet-console-livid.vercel.app**: the year's results, every day and every home's half-hours, and a
+grid of 24 scenarios to compare.
+
+The site's headline is the best setup found in v0 (re-plan every 2 hours, 8-week forecast window), so its numbers
+are a little better than the v0 table below: £4,612 saved for 20 homes in 2025 (£19.23 per home per month),
+capturing 82% of what perfect hindsight would save.
+
+**Scenario grid** (same 20 homes, full year 2025, 8-week window): saving per home per month, each cell is
+"plan once a day → re-plan every 2 hours".
+
+| Battery | No solar | Solar on half the homes | Solar on every home |
+|---|---|---|---|
+| Mixed (5–13.5 kWh) | £18.24 → £18.57 | £18.91 → **£19.23** | £19.73 → £20.01 |
+| 5 kWh | £13.19 → £13.42 | £13.58 → £13.77 | £13.96 → £14.10 |
+| 9.5 kWh | £18.91 → £19.20 | £19.68 → £19.97 | £20.47 → £20.73 |
+| 13.5 kWh | £23.20 → £23.66 | £24.03 → £24.54 | £24.91 → £25.42 |
+
+- Re-planning beats planning once a day in all 12 pairs (0.7 to 1.3 points less of the possible saving missed).
+- A bigger battery saves more and misses a smaller share: about 21% missed with 5 kWh, about 15% with 13.5 kWh.
+- More solar adds saving, but slightly more of it is missed.
+
+The bold cell is the headline setup and reproduces the headline run (£4,612, to within £0.003).
+
 ## Results (v0: full year 2025, 20 homes)
 
 ![Three bills for 2025: no battery £9,908, our plan £5,399, hindsight £4,313](docs/images/three_bills.png)
@@ -100,8 +125,8 @@ make windows    # forecast windows 1, 2, 4, 8 weeks (~30 min)
 make policies   # replan every 2 h (~30 min); make policies-full adds every 30 min and no correction
 make seeds      # the key comparisons on 5 fleets, 6 runs in parallel (~1.5 h)
 make notebook   # re-run the results notebook on the latest runs
-make sandbox-data  # 2025 prices and weather in one local file, for the sandbox (seconds, once)
-make api        # serve saved runs and the live sandbox at http://localhost:8000 (docs/api.md)
+make sandbox-data  # 2025 prices and weather in one local file, for the local sandbox (seconds, once)
+make api        # local only: saved runs and the sandbox at http://localhost:8000 (the site doesn't use it)
 make web-setup  # install the web app's packages (Node 20+), once
 make scenarios  # the scenario grid: 24 full-year runs, 6 at a time (~45 min, resumable)
 make export     # the runs as static JSON for the web app (web/public/data, ~97 MB)
@@ -139,6 +164,8 @@ make deploy     # build locally and upload to production, data included
 ```
 engine/      the simulation: data clients (engine/data/), forecasts, optimiser, execution, scoring, CLI (engine/run.py)
 tests/       pytest suite with saved API fixtures
+api/         FastAPI service over saved runs (local) and the static JSON export for the site
+web/         Next.js demo, deployed as a static site on Vercel
 notebooks/   v0_results.ipynb and its charts
 docs/        overview, data, engine, build plan, decisions log
 data/        datasets (downloaded by `make data`, not committed)
@@ -156,6 +183,7 @@ data/        datasets (downloaded by `make data`, not committed)
 
 ## What's next
 
-- **v1:** an API around the engine and a web sandbox to pick homes, battery sizes, solar share and dates.
-- **v2:** an ML consumption forecaster (kept only if it beats the simple rule on regret), richer intraday forecasts,
-  a live daily mode.
+- **v1 (done):** an API around the engine, a static export, and the [demo site](https://fleet-console-livid.vercel.app).
+- **Later:** a live sandbox on the site (visitors run the engine on their own settings), tariff choice.
+- **v2 (options):** an ML consumption forecaster (kept only if it beats the simple rule on regret), richer intraday
+  forecasts, a live daily mode, battery wear cost.

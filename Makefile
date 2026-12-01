@@ -55,7 +55,7 @@ web-types: ## Regenerate web/src/api/schema.ts from the API (after changing api/
 	cd web && npx openapi-typescript openapi.json -o src/api/schema.ts
 
 deploy: ## Build locally and deploy to Vercel production, data included (needs `make export` and a one-time `npx vercel login` + `vercel link` in web/)
-	cd web && npx vercel build --prod && npx vercel deploy --prebuilt --prod
+	cd web && npx vercel build --prod --yes && npx vercel deploy --prebuilt --prod
 
 test:   ## Run the test suite
 	uv run pytest

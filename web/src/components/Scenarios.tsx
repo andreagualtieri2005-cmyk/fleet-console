@@ -249,16 +249,16 @@ function Compare({ a, b }: { a: ScenarioRun; b: ScenarioRun }) {
               <th className="px-2 py-1 text-left font-normal">Over the year</th>
               <th className="px-2 py-1 font-normal">A</th>
               <th className="px-2 py-1 font-normal">B</th>
-              <th className="px-2 py-1 font-normal">B − A</th>
+              <th className="whitespace-nowrap px-2 py-1 font-normal">B − A</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.name} className="border-t border-line">
                 <td className="px-2 py-1.5 text-left">{r.name}</td>
-                <td className="px-2 py-1.5">{r.a}</td>
-                <td className="px-2 py-1.5">{r.b}</td>
-                <td className={`px-2 py-1.5 ${same || r.better == null ? "" : r.better ? "text-good" : "text-bad"}`}>
+                <td className="whitespace-nowrap px-2 py-1.5">{r.a}</td>
+                <td className="whitespace-nowrap px-2 py-1.5">{r.b}</td>
+                <td className={`whitespace-nowrap px-2 py-1.5 ${same || r.better == null ? "" : r.better ? "text-good" : "text-bad"}`}>
                   {same ? "–" : r.d}
                 </td>
               </tr>
@@ -323,6 +323,7 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
           </button>
         ))}
       </div>
+      <p className="mb-1 text-xs text-ink-2 sm:hidden">Scroll sideways for more solar settings →</p>
       <div className="overflow-x-auto">
         <table className="tabular w-full border-separate text-sm" style={{ borderSpacing: 2 }}>
           <thead className="text-ink-2">

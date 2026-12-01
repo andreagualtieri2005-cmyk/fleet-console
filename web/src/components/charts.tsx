@@ -26,6 +26,8 @@ const axis = { stroke: "var(--axis)" };
 /** Axis money: "£9" on whole pounds, "£0.50" otherwise. */
 const axisGbp = (v: number) => (Number.isInteger(v) ? `£${v}` : gbp(v));
 const grid = <CartesianGrid stroke="var(--grid)" vertical={false} />;
+/** Half-hour charts label every 6 hours: every 3 hours overlapped at phone width. */
+const HALF_HOUR_TICKS = ["00:00", "06:00", "12:00", "18:00"];
 
 function TooltipBox({ title, rows }: { title: ReactNode; rows: { name: string; value: string; color?: string }[] }) {
   return (
@@ -192,7 +194,7 @@ export function HalfHourLines({
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={rows} syncId={syncId} margin={{ left: 8, right: 8 }}>
         {grid}
-        <XAxis dataKey="time" tick={tick} {...axis} interval={5} />
+        <XAxis dataKey="time" tick={tick} {...axis} ticks={HALF_HOUR_TICKS} interval={0} />
         <YAxis
           tick={tick}
           {...axis}
