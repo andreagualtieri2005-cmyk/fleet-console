@@ -183,7 +183,7 @@ data/        datasets (downloaded by `make data`, not committed)
 
 ## What's next
 
-- **v1 (done):** an API around the engine, a static export, and the [demo site](https://fleet-console-livid.vercel.app).
+- **v1 (finishing):** an API around the engine, a static export, and the [demo site](https://fleet-console-livid.vercel.app); design and visualisation polish in progress.
 - **Later:** a live sandbox on the site (visitors run the engine on their own settings), tariff choice.
 - **v2 (options):** an ML consumption forecaster (kept only if it beats the simple rule on regret), richer intraday
   forecasts, a live daily mode, battery wear cost.

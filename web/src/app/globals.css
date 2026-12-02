@@ -1,68 +1,78 @@
 @import "tailwindcss";
 
-/* Colour tokens. Chart series keep one meaning everywhere:
-   plan / saving = blue, hindsight / regret = orange, load = aqua, solar = yellow, price = violet.
-   Light and dark steps come from the validated dataviz palette. */
+/* Swiss style: one grotesk (Hanken Grotesk) and a mono for figures (JetBrains Mono), heavy top rules
+   instead of boxes, and colour only where it means something. Chart series keep one meaning everywhere:
+   our plan / saving = blue, regret = pale blue, perfect hindsight and price = ink, use = grey,
+   solar = amber. Selected controls are ink, so blue always means the battery's plan. */
 :root {
   color-scheme: light;
-  --page: #f9f9f9;
+  --page: #ffffff;
   --surface: #ffffff;
-  --ink: #191919;
-  --ink-2: #666666;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --border: rgba(11, 11, 11, 0.1);
-  --accent: #1b64be;
+  --ink: #0b0c0e;
+  --ink-2: #5a5f68;
+  --rule: #0b0c0e;
+  --grid: #eceef1;
+  --axis: #b9bec6;
+  --border: rgba(11, 12, 14, 0.12);
+  --accent: #1a6fe0;
   --good-text: #006c10;
   --bad-text: #b3261e;
-  --plan: #257de0;
-  --hindsight: #f47230;
-  --load: #00b894;
-  --solar: #f2a600;
-  --price: #6a4ce2;
-  --neutral: #8a8a8a;
+  --plan: #1a6fe0;
+  --regret: #a8cbf5;
+  --hindsight: #0b0c0e;
+  --price: #0b0c0e;
+  --load: #8b929c;
+  --solar: #d99a00;
+  --neutral: #8b929c;
+  --bar: #d9dde2;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0b0b0b;
-    --surface: #191919;
-    --ink: #efefef;
-    --ink-2: #9c9c9c;
-    --grid: #303030;
-    --axis: #474747;
-    --border: rgba(255, 255, 255, 0.1);
-    --accent: #6aabf1;
+    --page: #0b0c0e;
+    --surface: #141619;
+    --ink: #f3f4f6;
+    --ink-2: #a0a6b0;
+    --rule: #f3f4f6;
+    --grid: #24272c;
+    --axis: #4a4f57;
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #6aaeff;
     --good-text: #53c556;
     --bad-text: #eb6263;
-    --plan: #338ced;
-    --hindsight: #e76624;
-    --load: #00a888;
-    --solar: #d28e05;
-    --price: #9887ef;
-    --neutral: #8c8c8c;
+    --plan: #4f9bff;
+    --regret: #2c5486;
+    --hindsight: #f3f4f6;
+    --price: #f3f4f6;
+    --load: #8b929c;
+    --solar: #e8b130;
+    --neutral: #8b929c;
+    --bar: #33373d;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b;
-  --surface: #191919;
-  --ink: #efefef;
-  --ink-2: #9c9c9c;
-  --grid: #303030;
-  --axis: #474747;
-  --border: rgba(255, 255, 255, 0.1);
-  --accent: #6aabf1;
+  --page: #0b0c0e;
+  --surface: #141619;
+  --ink: #f3f4f6;
+  --ink-2: #a0a6b0;
+  --rule: #f3f4f6;
+  --grid: #24272c;
+  --axis: #4a4f57;
+  --border: rgba(255, 255, 255, 0.14);
+  --accent: #6aaeff;
   --good-text: #53c556;
   --bad-text: #eb6263;
-  --plan: #338ced;
-  --hindsight: #e76624;
-  --load: #00a888;
-  --solar: #d28e05;
-  --price: #9887ef;
-  --neutral: #8c8c8c;
+  --plan: #4f9bff;
+  --regret: #2c5486;
+  --hindsight: #f3f4f6;
+  --price: #f3f4f6;
+  --load: #8b929c;
+  --solar: #e8b130;
+  --neutral: #8b929c;
+  --bar: #33373d;
 }
 
 @theme inline {
@@ -71,10 +81,12 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-line: var(--border);
+  --color-rule: var(--rule);
   --color-accent: var(--accent);
   --color-good: var(--good-text);
   --color-bad: var(--bad-text);
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 body {
@@ -83,6 +95,22 @@ body {
   font-family: var(--font-sans);
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Chart axes read as instruments: mono figures. */
+.recharts-cartesian-axis-tick text {
+  font-family: var(--font-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

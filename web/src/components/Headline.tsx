@@ -15,13 +15,13 @@ import {
   type StaticIndex,
 } from "@/api/client";
 import { RangeDots, SavingRegretBars } from "@/components/charts";
-import { DataTable, Key, Show } from "@/components/ui";
+import { Card, DataTable, Key, Show } from "@/components/ui";
 import { gbp, monthName, pct, points, setupName } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
 const DAYS_PER_MONTH = 365.25 / 12;
 /** The part of a bill that is paid either way: a quiet grey, so saving and regret stand out. */
-const BAR_GREY = "color-mix(in oklab, var(--neutral) 50%, var(--surface))";
+const BAR_GREY = "var(--bar)";
 /** The setups the takeaways quote (labels as written by the engine). */
 const BEST_SETUP = "replan every 2 h, 8 wk";
 const SHORT_WINDOW = "follow_plan, 1 wk";
@@ -32,15 +32,12 @@ export function Headline() {
   return <Show loaded={loaded}>{(idx) => <Results idx={idx} />}</Show>;
 }
 
-/** A page section: small label, title, optional lead, then content. No box, just space. */
+/** A page section: heavy rule, label in the left column, title and lead, then content. */
 function Section({ label, title, lead, children }: { label: string; title: string; lead?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-t border-line pt-10">
-      <p className="text-xs font-semibold uppercase tracking-wider text-accent">{label}</p>
-      <h2 className="mt-1 text-2xl font-semibold">{title}</h2>
-      {lead && <p className="mt-2 max-w-3xl text-ink-2">{lead}</p>}
-      <div className="mt-6">{children}</div>
-    </section>
+    <Card label={label} title={title} note={lead}>
+      {children}
+    </Card>
   );
 }
 
@@ -58,7 +55,7 @@ function Results({ idx }: { idx: StaticIndex }) {
         const fleet = s.groups[0];
         const perHomeMonth = fleet.saving_gbp / fleet.homes / (run.days / DAYS_PER_MONTH);
         return (
-          <div className="space-y-12">
+          <div className="space-y-16">
             <Hero fleet={fleet} perHomeMonth={perHomeMonth} start={run.start_date} />
             <HowItWorks />
 
@@ -129,30 +126,27 @@ function Results({ idx }: { idx: StaticIndex }) {
 function Hero({ fleet, perHomeMonth, start }: { fleet: GroupTotals; perHomeMonth: number; start: string }) {
   const captured = fleet.regret_share === null ? null : 1 - fleet.regret_share;
   return (
-    <header className="pt-4">
+    <header>
       <p className="text-sm text-ink-2">
         {fleet.homes} simulated London homes · {start.slice(0, 4)} · real Octopus Agile prices and weather
       </p>
-      <h1 className="mt-2 max-w-3xl text-2xl font-semibold leading-snug sm:text-3xl">
+      <h1 className="mt-3 max-w-[22ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[46px]">
         What a home battery earns on Agile, and what imperfect forecasts cost it.
       </h1>
-      <div className="mt-8 grid max-w-3xl gap-8 sm:grid-cols-2">
+      <div className="mt-10 flex flex-wrap gap-x-16 gap-y-8">
         <div>
-          <p className="tabular text-6xl font-semibold tracking-tight" style={{ color: "var(--plan)" }}>
+          <p className="tabular text-[64px] font-bold leading-none tracking-[-0.045em] sm:text-[96px] lg:text-[108px]" style={{ color: "var(--plan)" }}>
             £{Math.round(perHomeMonth)}
           </p>
-          <p className="mt-2 text-ink-2">saved per home, per month</p>
+          <p className="mt-3 max-w-[24ch] font-medium">saved per home, per month</p>
         </div>
         <div>
-          <p className="tabular text-6xl font-semibold tracking-tight">{pct(captured, 0)}</p>
-          <p className="mt-2 text-ink-2">of what perfect foresight would have saved</p>
+          <p className="tabular text-[64px] font-bold leading-none tracking-[-0.045em] sm:text-[96px] lg:text-[108px]">{pct(captured, 0)}</p>
+          <p className="mt-3 max-w-[24ch] font-medium">of what perfect foresight would have saved</p>
         </div>
       </div>
-      <p className="mt-8">
-        <Link
-          href="/scenarios"
-          className="inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-surface hover:opacity-90"
-        >
+      <p className="mt-10">
+        <Link href="/scenarios" className="font-bold text-accent hover:underline">
           Try other batteries, solar and setups →
         </Link>
       </p>
@@ -169,11 +163,11 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ol className="grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
       {STEPS.map((s, i) => (
-        <li key={s.title} className="rounded-xl bg-surface p-4">
-          <p className="text-sm font-semibold">
-            <span className="tabular mr-2 text-accent">{i + 1}</span>
+        <li key={s.title} className="border-t border-line pt-3">
+          <p className="font-bold">
+            <span className="tabular mr-2 font-mono text-sm font-medium text-ink-2">{i + 1}</span>
             {s.title}
           </p>
           <p className="mt-1 text-sm text-ink-2">{s.text}</p>
@@ -213,11 +207,11 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
       value: bills.bill_hindsight_gbp,
       segments: [
         { width: w(bills.bill_hindsight_gbp), color: BAR_GREY },
-        { width: w(bills.regret_gbp), color: "var(--hindsight)" },
+        { width: w(bills.regret_gbp), color: "var(--regret)" },
       ],
       note: (
         <>
-          <Swatch color="var(--hindsight)" /> regret <strong>{gbp(bills.regret_gbp)}</strong>
+          <Swatch color="var(--regret)" /> regret <strong>{gbp(bills.regret_gbp)}</strong>
           <span className="text-ink-2"> ({pct(bills.regret_share)} of the possible saving)</span>
         </>
       ),
@@ -227,19 +221,15 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
     <div>
       <div className="space-y-5">
         {rows.map((r) => (
-          <div key={r.name} className="grid items-center gap-x-4 gap-y-1 sm:grid-cols-[9rem_1fr]">
+          <div key={r.name} className="grid items-center gap-x-6 gap-y-1 sm:grid-cols-[9rem_1fr] md:grid-cols-[11rem_1fr]">
             <div>
               <div className="text-sm text-ink-2">{r.name}</div>
-              <div className="tabular text-xl font-semibold">{gbp(r.value)}</div>
+              <div className="tabular text-[22px] font-bold tracking-tight">{gbp(r.value)}</div>
             </div>
             <div>
-              <div className="flex h-4 gap-0.5" aria-hidden>
+              <div className="flex h-5" aria-hidden>
                 {r.segments.map((seg, i) => (
-                  <div
-                    key={i}
-                    style={{ width: seg.width, background: seg.color }}
-                    className={`${i === 0 ? "rounded-l" : ""} ${i === r.segments.length - 1 ? "rounded-r" : ""}`}
-                  />
+                  <div key={i} style={{ width: seg.width, background: seg.color }} />
                 ))}
               </div>
               {r.note && <p className="mt-1.5 text-sm">{r.note}</p>}
@@ -263,7 +253,7 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
 }
 
 function Swatch({ color }: { color: string }) {
-  return <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-baseline" style={{ background: color }} />;
+  return <span className="mr-1 inline-block h-2.5 w-2.5 align-baseline" style={{ background: color }} />;
 }
 
 function BaselineLine({ baseline, fleet }: { baseline: RunSummary; fleet: GroupTotals }) {
@@ -290,7 +280,7 @@ function Months({ months, homes }: { months: MonthTotals[]; homes: number }) {
         <Key
           items={[
             { name: "Saved", color: "var(--plan)", block: true },
-            { name: "Regret", color: "var(--hindsight)", block: true },
+            { name: "Regret", color: "var(--regret)", block: true },
           ]}
         />
         {best?.label === "Jan" && (
@@ -356,10 +346,10 @@ function Takeaways({
     });
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((c) => (
-        <li key={c.title} className="rounded-xl bg-surface p-5">
-          <p className="tabular text-3xl font-semibold tracking-tight">{c.figure}</p>
+        <li key={c.title} className="border-t-2 border-rule pt-3">
+          <p className="tabular text-[36px] font-bold leading-tight tracking-[-0.03em]">{c.figure}</p>
           <p className="mt-1 font-semibold">{c.title}</p>
           <p className="mt-2 text-sm text-ink-2">{c.text}</p>
         </li>
@@ -435,10 +425,10 @@ function Next({ runId }: { runId: string }) {
     },
   ];
   return (
-    <nav className="grid gap-4 border-t border-line pt-10 sm:grid-cols-2" aria-label="Next">
+    <nav className="grid gap-x-8 gap-y-6 sm:grid-cols-2" aria-label="Next">
       {links.map((l) => (
-        <Link key={l.href} href={l.href} className="group rounded-xl bg-surface p-5 hover:ring-1 hover:ring-[var(--accent)]">
-          <p className="font-semibold text-accent">{l.title} →</p>
+        <Link key={l.href} href={l.href} className="group border-t-2 border-rule pt-3">
+          <p className="text-lg font-bold text-accent group-hover:underline">{l.title} →</p>
           <p className="mt-1 text-sm text-ink-2">{l.text}</p>
         </Link>
       ))}

@@ -34,8 +34,8 @@ function ExploreRun() {
           if (!title) return <ErrorBox reasons={[`No run ${run} in the exported data.`]} />;
           return (
             <>
-              <h1 className="text-2xl font-semibold">The year, day by day</h1>
-              <p className="mb-6 mt-1 text-ink-2">{title}</p>
+              <h1 className="text-[28px] font-bold leading-tight tracking-[-0.025em] sm:text-[36px]">The year, day by day</h1>
+              <p className="mb-10 mt-2 text-ink-2">{title}</p>
               <Explorer runId={run} halfHours={halfHourDays(idx, run)} />
             </>
           );

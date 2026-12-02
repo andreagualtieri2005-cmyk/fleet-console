@@ -11,7 +11,7 @@ import { runData, type HomeDay, type ScenarioRun, type StaticIndex } from "@/api
 import { BillTiles } from "@/components/Bills";
 import { HalfHourLines, type LineSpec } from "@/components/charts";
 import { sampleDayName } from "@/components/Explorer";
-import { Card, DataTable, ErrorBox, Key, Show } from "@/components/ui";
+import { Card, DataTable, ErrorBox, Key, Show, segment } from "@/components/ui";
 import { batteryName, clock, gbp, pct, policyName, scenarioName, solarName } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
@@ -67,9 +67,11 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-3">
-        <h1 className="text-3xl font-semibold leading-tight">What if the homes had a different battery?</h1>
+    <div className="space-y-14">
+      <header className="space-y-4">
+        <h1 className="max-w-[22ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
+          What if the homes had a different battery?
+        </h1>
         <p className="max-w-3xl text-ink-2">
           Every scenario is the same {a.summary.groups[0].homes} London homes through 2025, on real Agile prices and
           weather, planned from an {idx.scenario_window_weeks}-week forecast. Only the settings you pick change, so any
@@ -77,7 +79,7 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
         </p>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2">
         <Picker title="Scenario A" scenario={a} all={all} onPick={(s) => go({ a: s.id })} />
         <Picker title="Scenario B" scenario={b} all={all} onPick={(s) => go({ b: s.id })} />
       </div>
@@ -86,7 +88,7 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
 
       <Card
         title="All scenarios at a glance"
-        note="Darker means more. Click a cell to make it scenario A."
+        note="Stronger colour means more. Click a cell to make it scenario A."
       >
         <Overview all={all} a={a} b={b} onPick={(s) => go({ a: s.id })} />
       </Card>
@@ -175,9 +177,7 @@ function Choice({
             title={o.target ? o.title : `${o.title}: not in the exported data`}
             disabled={!o.target}
             onClick={() => o.target && onPick(o.target)}
-            className={`rounded-lg border px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-              o.current ? "border-accent bg-accent font-semibold text-surface" : "border-line hover:bg-page"
-            }`}
+            className={segment(o.current)}
           >
             {o.text}
           </button>
@@ -213,7 +213,7 @@ function Compare({ a, b }: { a: ScenarioRun; b: ScenarioRun }) {
   const same = a.id === b.id;
   return (
     <Card title="A and B, over the year" note="All homes together, energy bills only (no standing charge).">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
         {[
           { label: "A", s: a, f: fa },
           { label: "B", s: b, f: fb },
@@ -226,7 +226,7 @@ function Compare({ a, b }: { a: ScenarioRun; b: ScenarioRun }) {
           </div>
         ))}
       </div>
-      <p className="mt-5 text-lg">
+      <p className="mt-8 text-xl font-medium tracking-tight">
         {same ? (
           "A and B are the same scenario: change one of them to compare."
         ) : (
@@ -299,7 +299,7 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
   const values = all.map(value);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
-  const color = metric === "saving" ? "var(--plan)" : "var(--hindsight)";
+  const color = metric === "saving" ? "var(--plan)" : "var(--ink)";
   const format = (s: ScenarioRun) => (metric === "saving" ? gbp(perHomeMonth(s)) : pct(regretShare(s)));
   const columns = solar.flatMap((share) => policies.map((policy) => ({ share, policy })));
 
@@ -317,7 +317,7 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
             role="radio"
             aria-checked={metric === m}
             onClick={() => setMetric(m)}
-            className={`rounded-lg border px-3 py-1.5 ${metric === m ? "border-accent bg-accent font-semibold text-surface" : "border-line hover:bg-page"}`}
+            className={segment(metric === m)}
           >
             {text}
           </button>
@@ -352,7 +352,7 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
                 </th>
                 {columns.map((c) => {
                   const s = all.find((x) => x.battery_capacity_kwh === capacity && x.solar_share === c.share && x.policy === c.policy);
-                  if (!s) return <td key={`${c.share}-${c.policy}`} className="rounded-md border border-dashed border-line" />;
+                  if (!s) return <td key={`${c.share}-${c.policy}`} className="border border-dashed border-line" />;
                   const t = hi > lo ? (value(s) - lo) / (hi - lo) : 1;
                   const mix = Math.round(12 + t * 88);
                   const marks = [s.id === a.id && "A", s.id === b.id && "B"].filter(Boolean).join(" ");
@@ -361,10 +361,10 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
                       <button
                         onClick={() => onPick(s)}
                         title={`${scenarioName(s)}: saved ${gbp(perHomeMonth(s))} per home per month, missed ${pct(regretShare(s))} of what was possible`}
-                        className={`relative w-full min-w-20 rounded-md px-2 py-3 text-center font-semibold ${marks ? "ring-2 ring-[var(--ink)]" : ""}`}
+                        className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${marks ? "outline-2 -outline-offset-2 outline-[var(--ink)]" : ""}`}
                         style={{
-                          background: `color-mix(in oklab, ${color} ${mix}%, var(--surface))`,
-                          color: mix > 60 ? "#ffffff" : "var(--ink)",
+                          background: `color-mix(in oklab, ${color} ${mix}%, var(--page))`,
+                          color: mix > 60 ? "var(--page)" : "var(--ink)",
                         }}
                       >
                         {format(s)}
@@ -451,7 +451,7 @@ function SampleDay({
             role="radio"
             aria-checked={d === day}
             onClick={() => onDay(d)}
-            className={`rounded-lg border px-3 py-1.5 ${d === day ? "border-accent bg-accent font-semibold text-surface" : "border-line hover:bg-page"}`}
+            className={segment(d === day)}
           >
             {sampleDayName(d)}
           </button>
@@ -464,7 +464,7 @@ function SampleDay({
             <select
               value={home}
               onChange={(e) => onHome(e.target.value)}
-              className="rounded-lg border border-line bg-surface px-2 py-1.5"
+              className="rounded-[3px] border border-line bg-page px-2 py-1.5"
             >
               {h.homes.map((x) => (
                 <option key={x.home_id} value={x.home_id}>
@@ -479,14 +479,14 @@ function SampleDay({
       <Show loaded={dayA}>
         {(d) => (
           <>
-            <h3 className="mt-5 text-sm font-semibold">Agile prices that day (p/kWh)</h3>
+            <h3 className="mt-6 text-sm font-bold">Agile prices that day (p/kWh)</h3>
             <Key items={PRICE_LINES} />
             <HalfHourLines rows={halfHourRows(d)} lines={PRICE_LINES} unit="p/kWh" syncId={sync} height={160} />
           </>
         )}
       </Show>
 
-      <h3 className="mt-5 text-sm font-semibold">Energy in the battery (kWh, end of each half-hour)</h3>
+      <h3 className="mt-8 text-sm font-bold">Energy in the battery (kWh, end of each half-hour)</h3>
       <Key items={SOC_LINES} />
       <div className="mt-2 grid gap-6 lg:grid-cols-2">
         {[

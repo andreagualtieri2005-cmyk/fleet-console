@@ -21,7 +21,7 @@ import {
 import type { ReactNode } from "react";
 import { gbp } from "@/lib/format";
 
-const tick = { fill: "var(--ink-2)", fontSize: 12 };
+const tick = { fill: "var(--ink-2)", fontSize: 11 };
 const axis = { stroke: "var(--axis)" };
 /** Axis money: "£9" on whole pounds, "£0.50" otherwise. */
 const axisGbp = (v: number) => (Number.isInteger(v) ? `£${v}` : gbp(v));
@@ -31,12 +31,12 @@ const HALF_HOUR_TICKS = ["00:00", "06:00", "12:00", "18:00"];
 
 function TooltipBox({ title, rows }: { title: ReactNode; rows: { name: string; value: string; color?: string }[] }) {
   return (
-    <div className="rounded-md border border-line bg-surface px-3 py-2 text-sm shadow-sm">
+    <div className="border border-ink bg-page px-3 py-2 text-sm">
       <div className="mb-1 font-semibold">{title}</div>
       {rows.map((r) => (
         <div key={r.name} className="tabular flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-ink-2">
-            {r.color && <span className="inline-block h-2 w-2 rounded-full" style={{ background: r.color }} />}
+            {r.color && <span className="inline-block h-2 w-2" style={{ background: r.color }} />}
             {r.name}
           </span>
           <span>{r.value}</span>
@@ -48,7 +48,7 @@ function TooltipBox({ title, rows }: { title: ReactNode; rows: { name: string; v
 
 export type SplitRow = { key: string; label: string; saving: number; regret: number };
 
-/** Stacked bars: saving (blue) and regret (orange) add up to what perfect hindsight would save.
+/** Stacked bars: saving (blue) and regret (pale blue) add up to what perfect hindsight would save.
  *  Clicking a bar calls `onSelect` with its key; `selected` stays highlighted. */
 export function SavingRegretBars({
   rows,
@@ -82,7 +82,7 @@ export function SavingRegretBars({
                 title={tooltipTitle ? tooltipTitle(row) : row.label}
                 rows={[
                   { name: "Saved", value: gbp(row.saving), color: "var(--plan)" },
-                  { name: "Missed (regret)", value: gbp(row.regret), color: "var(--hindsight)" },
+                  { name: "Missed (regret)", value: gbp(row.regret), color: "var(--regret)" },
                   { name: "Possible", value: gbp(row.saving + row.regret) },
                 ]}
               />
@@ -98,10 +98,7 @@ export function SavingRegretBars({
           dataKey="regret"
           stackId="a"
           isAnimationActive={false}
-          fill="var(--hindsight)"
-          stroke={rows.length > 60 ? undefined : "var(--surface)"}
-          strokeWidth={2}
-          radius={rows.length > 60 ? 0 : [4, 4, 0, 0]}
+          fill="var(--regret)"
           onClick={click}
           cursor={onSelect ? "pointer" : undefined}
         >
@@ -155,9 +152,6 @@ export function ValueBars({
           dataKey="value"
           fill={color}
           isAnimationActive={false}
-          stroke={rows.length > 60 ? undefined : "var(--surface)"}
-          strokeWidth={2}
-          radius={rows.length > 60 ? 0 : [4, 4, 0, 0]}
           onClick={onSelect ? (_: unknown, i: number) => onSelect(rows[i].key) : undefined}
           cursor={onSelect ? "pointer" : undefined}
         >

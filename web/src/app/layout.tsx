@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { NavLinks } from "@/components/NavLinks";
 import "./globals.css";
+
+/** Self-hosted by next/font at build time: no request to Google from visitors' browsers. */
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Fleet Console",
@@ -10,25 +15,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">
-        <header className="border-b border-line bg-surface">
-          <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-            <Link href="/" className="font-semibold">
-              Fleet Console
-            </Link>
-            <Link href="/" className="text-ink-2 hover:text-ink">
-              Results
-            </Link>
-            <Link href="/scenarios" className="text-ink-2 hover:text-ink">
-              Scenarios
-            </Link>
-          </nav>
+    <html lang="en" className={`${hanken.variable} ${jetbrains.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <header className="border-b border-line">
+          <NavLinks />
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-line px-4 py-6 text-center text-sm text-ink-2">
-          A simulation: the homes are made up from 2013 London smart-meter data (Low Carbon London).
-          Prices (Octopus Agile) and weather (Open-Meteo) are real. No real customer data.
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
+        <footer className="mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-ink-2">
+          <p className="border-t-2 border-rule pt-4">
+            A simulation: the homes are made up from 2013 London smart-meter data (Low Carbon London). Prices (Octopus
+            Agile) and weather (Open-Meteo) are real. No real customer data.
+          </p>
         </footer>
       </body>
     </html>

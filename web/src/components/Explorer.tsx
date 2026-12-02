@@ -8,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { runData, type DayTotals, type HomeDay, type HomeDayTotals, type Homes } from "@/api/client";
 import { BillTiles } from "@/components/Bills";
 import { HalfHourLines, SavingRegretBars, ValueBars, type LineSpec } from "@/components/charts";
-import { Card, DataTable, Key, Show } from "@/components/ui";
+import { Card, DataTable, Key, Show, segment } from "@/components/ui";
 import { clock, gbp, longDate, pct, shortDate } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
@@ -34,7 +34,7 @@ export function Explorer({ runId, halfHours }: { runId: string; halfHours: "all"
   const homes = useApi(`${runId}/homes`, api.homes);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <nav aria-label="Zoom level" className="flex flex-wrap items-center gap-2 text-sm">
         <button className={crumb(!day)} onClick={() => go({ day: null, home: null })}>
           Whole period
@@ -113,7 +113,7 @@ function SampleDays({ days, onSelect }: { days: string[]; onSelect: (day: string
       <ul className="flex flex-wrap gap-2 text-sm">
         {days.map((d) => (
           <li key={d}>
-            <button className="rounded-lg border border-line px-3 py-1.5 text-accent hover:bg-page" onClick={() => onSelect(d)}>
+            <button className={segment(false)} onClick={() => onSelect(d)}>
               {sampleDayName(d)}
             </button>
           </li>
@@ -123,14 +123,13 @@ function SampleDays({ days, onSelect }: { days: string[]; onSelect: (day: string
   );
 }
 
-const crumb = (current: boolean) =>
-  `rounded-md px-2 py-1 ${current ? "bg-surface border border-line font-semibold" : "text-accent hover:underline"}`;
+const crumb = (current: boolean) => (current ? "font-bold" : "text-accent hover:underline");
 
 function GroupRows({ groups }: { groups: { label: string; homes: number; saving_gbp: number; regret_share: number | null }[] }) {
   return (
-    <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+    <ul className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
       {groups.map((g) => (
-        <li key={g.label} className="rounded-lg border border-line px-3 py-2">
+        <li key={g.label} className="border-t border-line pt-2">
           <span className="font-semibold">{g.label}</span> ({g.homes} homes): saved {gbp(g.saving_gbp)},
           missed {pct(g.regret_share)} of what was possible
         </li>
@@ -150,12 +149,12 @@ function PeriodDays({ days, onSelect }: { days: DayTotals[]; onSelect: (day: str
       <Key
         items={[
           { name: "Saved", color: "var(--plan)", block: true },
-          { name: "Missed (regret)", color: "var(--hindsight)", block: true },
+          { name: "Missed (regret)", color: "var(--regret)", block: true },
         ]}
       />
       <SavingRegretBars rows={rows} onSelect={onSelect} tooltipTitle={(r) => longDate(r.key)} />
-      <h3 className="mt-4 text-sm font-semibold">Average import price that day</h3>
-      <ValueBars rows={prices} color="var(--price)" name="Average import price" format={(v) => `${v.toFixed(1)}p`} onSelect={onSelect} />
+      <h3 className="mt-6 text-sm font-bold">Average import price that day (p/kWh)</h3>
+      <ValueBars rows={prices} color="var(--neutral)" name="Average import price" format={(v) => `${v.toFixed(1)}p`} onSelect={onSelect} />
       <DataTable
         columns={[
           { key: "date", label: "Day", format: (v: string) => longDate(v) },
@@ -284,15 +283,9 @@ function HomesTable({ rows, onHome }: { rows: HomeDayTotals[]; onHome?: (home: s
               <td className="px-2 py-1.5">{gbp(r.saving_gbp)}</td>
               <td className="px-2 py-1.5">{gbp(r.regret_gbp)}</td>
               <td className="px-2 py-1.5">
-                <div className="flex h-2.5 gap-0.5" aria-hidden>
-                  <div
-                    className="rounded-l-sm"
-                    style={{ width: `${(Math.max(0, r.saving_gbp) / maxPossible) * 100}%`, background: "var(--plan)" }}
-                  />
-                  <div
-                    className="rounded-r-sm"
-                    style={{ width: `${(Math.max(0, r.regret_gbp) / maxPossible) * 100}%`, background: "var(--hindsight)" }}
-                  />
+                <div className="flex h-2.5" aria-hidden>
+                  <div style={{ width: `${(Math.max(0, r.saving_gbp) / maxPossible) * 100}%`, background: "var(--plan)" }} />
+                  <div style={{ width: `${(Math.max(0, r.regret_gbp) / maxPossible) * 100}%`, background: "var(--regret)" }} />
                 </div>
               </td>
             </tr>
@@ -351,13 +344,13 @@ function HalfHours({ day }: { day: HomeDay }) {
         title="Half-hour by half-hour"
         note="Times in London time. Hover one chart to read all three at that half-hour."
       >
-        <h3 className="text-sm font-semibold">Agile prices (p/kWh)</h3>
+        <h3 className="text-sm font-bold">Agile prices (p/kWh)</h3>
         <Key items={PRICE_LINES} />
         <HalfHourLines rows={rows} lines={PRICE_LINES} unit="p/kWh" syncId={sync} height={180} />
-        <h3 className="mt-6 text-sm font-semibold">Energy in the battery (kWh, end of each half-hour)</h3>
+        <h3 className="mt-8 text-sm font-bold">Energy in the battery (kWh, end of each half-hour)</h3>
         <Key items={SOC_LINES} />
         <HalfHourLines rows={rows} lines={SOC_LINES} unit="kWh" syncId={sync} />
-        <h3 className="mt-6 text-sm font-semibold">Home use{hasSolar ? " and solar" : ""} (kWh per half-hour)</h3>
+        <h3 className="mt-8 text-sm font-bold">Home use{hasSolar ? " and solar" : ""} (kWh per half-hour)</h3>
         <Key items={energy} />
         <HalfHourLines rows={rows} lines={energy} unit="kWh" syncId={sync} />
         <DataTable

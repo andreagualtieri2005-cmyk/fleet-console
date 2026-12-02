@@ -86,6 +86,8 @@ One line per decision: what was decided, and why. Newest at the bottom.
 - 2026-12-01: Scenario grid result (24 full-year runs, fleet 42): re-planning every 2 h beats planning once a day in all 12 battery x solar pairs (regret 0.7 to 1.3 pts lower); bigger batteries save more and miss less (5 kWh £13-14, 13.5 kWh £23-25 per home per month). The mixed / 50% / re-plan scenario reproduces the headline run (£4,612 saved, to within £0.003).
 - 2026-12-01: Deploy: `make deploy` builds locally and uploads with the Vercel CLI (`vercel build --prod` + `vercel deploy --prebuilt --prod`); the Vercel project has no git connection, and `web/vercel.json` turns off git deploys as a backstop. Why: the 97 MB export stays out of git and hosting costs $0; a GitHub build would have no data. The cost is a manual deploy, needed only when the code or the data changes.
 
+- 2026-12-02: Visual style "Swiss" (Andrea picked it from a three-way preview, with smaller type and a clear mid blue instead of cobalt): Hanken Grotesk for text and headings, JetBrains Mono for figures, loaded with `next/font` (self-hosted at build, no new dependency, no request to Google from visitors); heavy top rules and space instead of rounded cards; blue = our plan and saving, pale blue = regret, ink = perfect hindsight and price, grey = use and the no-battery bill, amber = solar; selected controls in ink so blue keeps its meaning. Why: the first design looked like a default template; colour now carries meaning only. Regret's pale blue is below 3:1 against white, so its values are always in text and tables too.
+
 ## Tooling
 - 2026-11-26: uv for envs and the lockfile, ruff for lint and format, pytest for tests, hatchling as build backend. Why: fast, standard, and only one config file (`pyproject.toml`).
 - 2026-11-26: No runtime dependencies until a step needs one; each is added with a reason. Why: keeps the engine lean and every dependency justified.
@@ -99,4 +101,5 @@ One line per decision: what was decided, and why. Newest at the bottom.
 ## Later
 - Live sandbox in production (visitors run the engine on their own settings): needs a Python host with real CPU (e.g. Hugging Face Spaces) or the engine in the browser (Pyodide, with `scipy.optimize.milp` instead of PuLP + HiGHS). The code from step 15 stays in `api/`.
 - Tariff choice (needs a non-Agile tariff in the engine)
+- Fresher weather in `replan`: re-plans use updated intraday weather forecasts for solar instead of only the day-ahead forecast plus error persistence. Needs historical intraday forecast runs for 2025 (e.g. later model runs from Open-Meteo's Previous Runs API) and the forecast rule to pick the latest run available at each re-plan time.
 - LightGBM forecaster, richer intraday forecast updates (v0 has simple error persistence in `replan`), live daily mode, ops console with fault injection, battery wear cost (v2)

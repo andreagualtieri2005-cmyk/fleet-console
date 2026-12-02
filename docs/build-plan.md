@@ -26,6 +26,7 @@ Mark steps done here as we go.
 - [x] 17. Scenario grid + static export: 24 full-year scenarios (`make scenarios`), the API's answers as JSON files (`make export`), sample days; tests.
 - [x] 18. Web app on static data: read `/data/*.json` instead of the API, scenario explorer in place of the sandbox (pick battery, solar share, policy; compare; sample-day half-hours).
 - [x] 19. Deploy on Vercel (`*.vercel.app`, $0); README section.
+- [x] 20. Swiss visual style: Hanken Grotesk + JetBrains Mono (self-hosted by `next/font`), heavy rules instead of cards, one colour per meaning (blue plan/saving, pale blue regret, ink hindsight/price, grey use, amber solar); checked at desktop and phone width, light and dark.
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.

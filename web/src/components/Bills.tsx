@@ -20,24 +20,24 @@ export function BillTiles({ bills, compact = false }: { bills: Bills; compact?: 
   ];
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
         {tiles.map((t) => (
-          <div key={t.name} className="rounded-lg border border-line p-3">
+          <div key={t.name} className="border-t border-line pt-2">
             <div className="text-sm text-ink-2">{t.name}</div>
-            <div className={compact ? "text-xl font-semibold" : "text-3xl font-semibold"}>{gbp(t.value)}</div>
+            <div className={`tabular font-bold tracking-tight ${compact ? "text-xl" : "text-3xl"}`}>{gbp(t.value)}</div>
             {!compact && <div className="text-xs text-ink-2">{t.note}</div>}
           </div>
         ))}
       </div>
       <div className="mt-4">
-        <div className="flex h-3 gap-0.5 overflow-hidden rounded" aria-hidden>
-          <div style={{ width: `${savedWidth}%`, background: "var(--plan)" }} className="rounded-l" />
-          <div style={{ flex: 1, background: "var(--hindsight)" }} className="rounded-r" />
+        <div className="flex h-3 overflow-hidden" aria-hidden>
+          <div style={{ width: `${savedWidth}%`, background: "var(--plan)" }} />
+          <div style={{ flex: 1, background: "var(--regret)" }} />
         </div>
         <p className="mt-2 text-sm">
           <span className="font-semibold" style={{ color: "var(--plan)" }}>■</span> Saved{" "}
           <strong>{gbp(bills.saving_gbp)}</strong>
-          <span className="ml-4 font-semibold" style={{ color: "var(--hindsight)" }}>■</span> Missed (regret){" "}
+          <span className="ml-4 font-semibold" style={{ color: "var(--regret)" }}>■</span> Missed (regret){" "}
           <strong>{gbp(bills.regret_gbp)}</strong>
           {share !== null && <span className="text-ink-2">, {pct(share)} of what was possible</span>}
         </p>
