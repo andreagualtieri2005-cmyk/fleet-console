@@ -77,6 +77,12 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
           weather, planned from an {idx.scenario_window_weeks}-week forecast. Only the settings you pick change, so any
           difference between two scenarios comes from those settings alone.
         </p>
+        <p className="max-w-3xl text-sm text-ink-2">
+          The homes buy and sell at 2025&apos;s prices without changing them, which is fair for a small fleet. If every
+          home in the country had solar and a battery, midday and export prices would fall and the gap between cheap and
+          expensive half-hours would narrow, so each home would save less than shown here, and earn much less from
+          exports.
+        </p>
       </header>
 
       <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2">
