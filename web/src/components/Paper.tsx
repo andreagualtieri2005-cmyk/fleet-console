@@ -117,7 +117,7 @@ export function Intro({ idx }: { idx: StaticIndex }) {
 
 export function Limitations() {
   return (
-    <Section title="What the simulation leaves out">
+    <Section title="What the simulation leaves out and what could be improved">
       <Prose>
         <p>
           Like any simulation, this one rests on simplifications, and it is worth knowing which way they push the
