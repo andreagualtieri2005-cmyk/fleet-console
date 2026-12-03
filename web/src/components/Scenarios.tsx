@@ -58,7 +58,7 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
   return (
     <div className="space-y-14">
       <header className="space-y-4">
-        <h2 className="max-w-[24ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
+        <h2 className="text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
           Simulation: watch a battery work
         </h2>
         <p className="max-w-3xl text-ink-2">

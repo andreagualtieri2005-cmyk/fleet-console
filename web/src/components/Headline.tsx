@@ -33,9 +33,10 @@ export function Results({ idx }: { idx: StaticIndex }) {
         return (
           <div className="space-y-14">
             <header className="space-y-4">
-              <h1 className="max-w-[24ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
+              <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em] sm:text-[56px]">Fleet Console</h1>
+              <p className="text-[19px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
                 What {fleet.homes} home batteries saved in 2025
-              </h1>
+              </p>
               <p className="max-w-3xl text-ink-2">
                 {fleet.homes} London homes, each with a battery and half of them with solar panels, run every day of 2025
                 on real Octopus Agile prices and real weather. Each day the battery is planned from forecasts, then

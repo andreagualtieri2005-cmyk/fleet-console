@@ -16,9 +16,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${hanken.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <header className="border-b border-line">
-          <div className="mx-auto w-full max-w-6xl px-4 py-3 text-sm font-bold">Fleet Console</div>
-        </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
         <footer className="mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-ink-2">
           <p className="border-t-2 border-rule pt-4">
