@@ -11,6 +11,7 @@ import { HalfHourLines, type LineSpec } from "@/components/charts";
 import { sampleDayName } from "@/components/Explorer";
 import { DataTable, Key, Show, segment } from "@/components/ui";
 import { clock, gbp } from "@/lib/format";
+import { splitFlows, type Flows } from "@/lib/flows";
 import { useApi } from "@/lib/useApi";
 
 /** Playback speeds: milliseconds per half-hour (a whole day takes 48 steps). */
@@ -141,7 +142,7 @@ export function DayPlayer({
                 const ids = Object.keys(all).sort();
                 const current = all[home] ? home : ids[0];
                 return (
-                  <Day all={all} info={info} ids={ids} home={current} t={t} speedMs={speedMs} onHome={onHome} />
+                  <Day all={all} info={info} ids={ids} home={current} t={t} speedMs={speedMs} running={running} onHome={onHome} />
                 );
               }}
             </Show>
@@ -159,6 +160,7 @@ function Day({
   home,
   t,
   speedMs,
+  running,
   onHome,
 }: {
   all: Record<string, HomeDay>;
@@ -167,6 +169,7 @@ function Day({
   home: string;
   t: number;
   speedMs: number;
+  running: boolean;
   onHome: (home: string) => void;
 }) {
   const d = all[home];
@@ -216,7 +219,7 @@ function Day({
 
       <div className="grid gap-x-10 gap-y-8 border-t border-line pt-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-4 lg:self-start">
-          <HomePanel d={d} i={i} capacity={capacity} solarKwp={info[home]?.solar_kwp ?? 0} speedMs={speedMs} />
+          <HomePanel d={d} i={i} capacity={capacity} solarKwp={info[home]?.solar_kwp ?? 0} speedMs={speedMs} running={running} />
         </div>
         <div className="min-w-0 space-y-6">
           <div>
@@ -285,12 +288,14 @@ function HomePanel({
   capacity,
   solarKwp,
   speedMs,
+  running,
 }: {
   d: HomeDay;
   i: number;
   capacity: number;
   solarKwp: number;
   speedMs: number;
+  running: boolean;
 }) {
   const s = d.slots[i];
   const a = activity(s);
@@ -299,12 +304,20 @@ function HomePanel({
     .slice(0, i + 1)
     .reduce((sum, x) => sum + (x.import_kwh * x.import_price_p_per_kwh - x.export_kwh * x.export_price_p_per_kwh) / 100, 0);
   const kw = (kwh: number) => `${(kwh / SLOT_HOURS).toFixed(1)} kW`;
-  const flows = [
-    { name: "Home uses", value: s.load_actual_kwh },
-    ...(solarKwp > 0 ? [{ name: "Solar makes", value: s.solar_actual_kwh }] : []),
-    { name: "Buys from grid", value: s.import_kwh },
-    { name: "Sells to grid", value: s.export_kwh },
-  ];
+  const f = splitFlows(s);
+  const parts =
+    a === "charging"
+      ? [
+          { kwh: f.solarToBattery, text: "from solar" },
+          { kwh: f.gridToBattery, text: "from the grid" },
+        ]
+      : a === "discharging"
+        ? [
+            { kwh: f.batteryToHome, text: "to the home" },
+            { kwh: f.batteryToGrid, text: "sold to the grid" },
+          ]
+        : [];
+  const scale = Math.max(...d.slots.flatMap((x) => Object.values(splitFlows(x))), FLOW_MIN_SCALE_KWH);
   return (
     <div>
       <p className="text-sm font-bold">
@@ -322,6 +335,14 @@ function HomePanel({
                 </span>
               )}
             </div>
+            {parts.some((p) => p.kwh > 0) && (
+              <div className="tabular text-sm font-medium" style={{ color: "var(--plan)" }}>
+                {parts
+                  .filter((p) => p.kwh > 0)
+                  .map((p) => `${kw(p.kwh)} ${p.text}`)
+                  .join(", ")}
+              </div>
+            )}
             <div className="tabular text-sm text-ink-2">
               {s.soc_kwh.toFixed(1)} of {capacity} kWh ({Math.round(share * 100)}%)
             </div>
@@ -331,22 +352,192 @@ function HomePanel({
             <dd className="text-right">{s.import_price_p_per_kwh.toFixed(1)} p/kWh</dd>
             <dt className="text-ink-2">Export price</dt>
             <dd className="text-right">{s.export_price_p_per_kwh.toFixed(1)} p/kWh</dd>
-            {flows.map((f) => (
-              <div key={f.name} className="contents">
-                <dt className="text-ink-2">{f.name}</dt>
-                <dd className="text-right">{f.value.toFixed(2)} kWh</dd>
-              </div>
-            ))}
           </dl>
-          <div className="border-t border-line pt-2 text-sm">
-            <span className="text-ink-2">Bill so far today</span>{" "}
-            <strong className="tabular">{gbp(billSoFar)}</strong>
-            <div className="text-xs text-ink-2">
-              Whole day {gbp(d.bill_plan_gbp)} with the battery, {gbp(d.bill_no_battery_gbp)} without.
-            </div>
-          </div>
         </div>
       </div>
+      <FlowDiagram
+        flows={f}
+        solarKwh={s.solar_actual_kwh - s.curtailed_kwh}
+        hasSolar={solarKwp > 0}
+        useKwh={s.load_actual_kwh}
+        importKwh={s.import_kwh}
+        exportKwh={s.export_kwh}
+        socKwh={s.soc_kwh}
+        share={share}
+        scale={scale}
+        running={running}
+      />
+      <div className="mt-4 border-t border-line pt-2 text-sm">
+        <span className="text-ink-2">Bill so far today</span>{" "}
+        <strong className="tabular">{gbp(billSoFar)}</strong>
+        <div className="text-xs text-ink-2">
+          Whole day {gbp(d.bill_plan_gbp)} with the battery, {gbp(d.bill_no_battery_gbp)} without.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Point = [number, number];
+
+/** Node boxes of the flow diagram (viewBox 320 x 200): solar and home on top, grid and battery below. */
+const BOX = { w: 92, h: 46 };
+const NODES = {
+  solar: { x: 6, y: 6 },
+  home: { x: 222, y: 6 },
+  grid: { x: 6, y: 148 },
+  battery: { x: 222, y: 148 },
+} as const;
+const SOURCE_COLOR = { solar: "var(--solar)", grid: "var(--ink)", battery: "var(--plan)" } as const;
+/** Flows are drawn at most this thick (px in the viewBox); the scale is the day's largest flow. */
+const FLOW_MAX_WIDTH = 9;
+const FLOW_MIN_WIDTH = 2;
+/** The day's largest flow, but at least this, so a quiet day's trickles stay thin. */
+const FLOW_MIN_SCALE_KWH = 0.25;
+/** Distance of a flow's kWh label from its line. */
+const FLOW_LABEL_OFFSET = 11;
+/** Smallest arrowhead (px in the viewBox). */
+const ARROW_MIN_SIZE = 9;
+
+/** Solar, grid, home and battery as four boxes, with an arrow for each flow this half-hour: thickness
+ *  follows the energy, colour the source (amber solar, ink grid, blue battery). */
+function FlowDiagram({
+  flows,
+  solarKwh,
+  hasSolar,
+  useKwh,
+  importKwh,
+  exportKwh,
+  socKwh,
+  share,
+  scale,
+  running,
+}: {
+  flows: Flows;
+  solarKwh: number;
+  hasSolar: boolean;
+  useKwh: number;
+  importKwh: number;
+  exportKwh: number;
+  socKwh: number;
+  share: number;
+  scale: number;
+  running: boolean;
+}) {
+  const { w, h } = BOX;
+  const mid = (n: keyof typeof NODES): Point => [NODES[n].x + w / 2, NODES[n].y + h / 2];
+  const batteryOut = flows.batteryToGrid > 0;
+  // [key, from, to, start, end, kWh, source]; the grid-battery pair is one line, drawn the way energy moves.
+  const edges: [string, Point, Point, number, keyof typeof SOURCE_COLOR, string][] = [
+    ["solarToHome", [NODES.solar.x + w, mid("solar")[1]], [NODES.home.x, mid("home")[1]], flows.solarToHome, "solar", "Solar to home"],
+    ["solarToGrid", [mid("solar")[0], NODES.solar.y + h], [mid("grid")[0], NODES.grid.y], flows.solarToGrid, "solar", "Solar to grid"],
+    ["solarToBattery", [NODES.solar.x + w, NODES.solar.y + h], [NODES.battery.x, NODES.battery.y], flows.solarToBattery, "solar", "Solar to battery"],
+    ["gridToHome", [NODES.grid.x + w, NODES.grid.y], [NODES.home.x, NODES.home.y + h], flows.gridToHome, "grid", "Grid to home"],
+    batteryOut
+      ? ["batteryToGrid", [NODES.battery.x, mid("battery")[1]], [NODES.grid.x + w, mid("grid")[1]], flows.batteryToGrid, "battery", "Battery to grid"]
+      : ["gridToBattery", [NODES.grid.x + w, mid("grid")[1]], [NODES.battery.x, mid("battery")[1]], flows.gridToBattery, "grid", "Grid to battery"],
+    ["batteryToHome", [mid("battery")[0], NODES.battery.y], [mid("home")[0], NODES.home.y + h], flows.batteryToHome, "battery", "Battery to home"],
+  ];
+  const active = edges.filter((e) => e[3] > 0);
+  const label = active.length
+    ? active.map((e) => `${e[5]} ${e[3].toFixed(2)} kWh`).join(", ")
+    : "No energy moving this half-hour";
+  const nodes: { key: keyof typeof NODES; name: string; value: string; dim?: boolean }[] = [
+    { key: "solar", name: "Solar", value: hasSolar ? `${solarKwh.toFixed(2)} kWh` : "no panels", dim: !hasSolar },
+    { key: "home", name: "Home", value: `uses ${useKwh.toFixed(2)} kWh` },
+    {
+      key: "grid",
+      name: "Grid",
+      value: importKwh > 0 ? `buys ${importKwh.toFixed(2)}` : exportKwh > 0 ? `sells ${exportKwh.toFixed(2)}` : "–",
+    },
+    { key: "battery", name: "Battery", value: `${socKwh.toFixed(1)} kWh, ${Math.round(share * 100)}%` },
+  ];
+  return (
+    <div className="mt-5">
+      <p className="mb-1 text-xs text-ink-2">Energy this half-hour (kWh)</p>
+      <svg viewBox="0 0 320 200" className="w-full max-w-sm" role="img" aria-label={label}>
+        {edges.map(([key, from, to, kwh, source]) => {
+          const on = kwh > 0;
+          const width = FLOW_MIN_WIDTH + (FLOW_MAX_WIDTH - FLOW_MIN_WIDTH) * Math.min(1, kwh / scale);
+          // Each arrowhead is sized to its line, so it stays visible on the thickest flows.
+          const head = Math.max(ARROW_MIN_SIZE, width * 2.2);
+          return (
+            <g key={key}>
+              {on && (
+                <defs>
+                  <marker
+                    id={`arrow-${key}`}
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth={head}
+                    markerHeight={head}
+                    markerUnits="userSpaceOnUse"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L10,5 L0,10 z" fill={SOURCE_COLOR[source]} />
+                  </marker>
+                </defs>
+              )}
+              <line
+                x1={from[0]}
+                y1={from[1]}
+                x2={to[0]}
+                y2={to[1]}
+                stroke={on ? SOURCE_COLOR[source] : "var(--grid)"}
+                strokeWidth={on ? width : 1.5}
+                strokeLinecap="butt"
+                markerEnd={on ? `url(#arrow-${key})` : undefined}
+                className={on && running ? "flow-dash" : undefined}
+              />
+            </g>
+          );
+        })}
+        {active.map(([key, from, to, kwh]) => {
+          // Labels sit 35% along each arrow (the diagonals' labels then miss each other), beside the line.
+          const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+          const len = Math.hypot(dx, dy);
+          const side = FLOW_LABEL_OFFSET * (dx < 0 || (dx === 0 && dy > 0) ? 1 : -1);
+          const shiftX = (-dy / len) * side;
+          const x = from[0] + dx * 0.35 + shiftX;
+          const y = from[1] + dy * 0.35 + (dx / len) * side;
+          // Beside a vertical line, anchor the text's near edge so it never reaches the line.
+          const anchor = dx === 0 ? (shiftX < 0 ? "end" : "start") : "middle";
+          return (
+            <text
+              key={`${key}-label`}
+              x={x}
+              y={y}
+              dy="0.35em"
+              textAnchor={anchor}
+              className="tabular"
+              fontSize="11"
+              fontWeight="600"
+              fill="var(--ink)"
+              stroke="var(--page)"
+              strokeWidth="4"
+              paintOrder="stroke"
+            >
+              {kwh.toFixed(2)}
+            </text>
+          );
+        })}
+        {nodes.map((n) => (
+          <g key={n.key} opacity={n.dim ? 0.45 : 1}>
+            <rect x={NODES[n.key].x} y={NODES[n.key].y} width={w} height={h} rx="12" fill="var(--page)" stroke="var(--ink)" strokeWidth="1.5" />
+            <text x={mid(n.key)[0]} y={NODES[n.key].y + 19} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink)">
+              {n.name}
+            </text>
+            <text x={mid(n.key)[0]} y={NODES[n.key].y + 35} textAnchor="middle" fontSize="10.5" fill="var(--ink-2)" className="tabular">
+              {n.value}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <p className="text-xs text-ink-2">
+        Arrow colour shows where the energy comes from: <span style={{ color: "var(--solar)" }}>■</span> solar,{" "}
+        <span style={{ color: "var(--ink)" }}>■</span> grid, <span style={{ color: "var(--plan)" }}>■</span> battery.
+      </p>
     </div>
   );
 }
