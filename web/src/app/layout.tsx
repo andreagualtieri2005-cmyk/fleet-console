@@ -18,10 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
         <footer className="mx-auto w-full max-w-6xl px-4 pb-8 text-sm text-ink-2">
-          <p className="border-t-2 border-rule pt-4">
-            A simulation: the homes are made up from 2013 London smart-meter data (Low Carbon London). Prices (Octopus
-            Agile) and weather (Open-Meteo) are real. No real customer data.
-          </p>
+          <p className="border-t-2 border-rule pt-4">No real customer data.</p>
         </footer>
       </body>
     </html>
