@@ -28,6 +28,8 @@ Mark steps done here as we go.
 - [x] 19. Deploy on Vercel (`*.vercel.app`, $0); README section.
 - [x] 20. Swiss visual style: Hanken Grotesk + JetBrains Mono (self-hosted by `next/font`), heavy rules instead of cards, one colour per meaning (blue plan/saving, pale blue regret, ink hindsight/price, grey use, amber solar); checked at desktop and phone width, light and dark.
 
+v1 is done (2026-12-03). The live sandbox from step 15 is not planned for the site; its code stays for local use.
+
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
 - [x] Number of homes for v0 runs: 20 by default (`--homes` for more).

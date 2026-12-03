@@ -7,8 +7,9 @@ Core output per home per day: **three bills** (no battery / our plan / perfect h
 Full overview: `docs/overview.md`.
 
 ## Scope
-**Current scope: v1** (v0 engine + CLI + notebook are done): FastAPI service over the engine + Next.js demo
-(headline results and a scenario explorer, deployed as a static site; live sandbox in Later). No ML, no tariff choice unless I explicitly ask. If something
+**v0 and v1 are done** (engine + CLI + notebook; FastAPI service over the engine + Next.js demo with headline results
+and a scenario explorer, deployed as a static site; no live sandbox). v2 is a list of options (`docs/overview.md`):
+build none of them, and no ML or tariff choice, unless I explicitly ask. If something
 belongs to v2 or later, note it under "Later" in `docs/decisions.md` instead of building it.
 
 ## Read before working on a module
