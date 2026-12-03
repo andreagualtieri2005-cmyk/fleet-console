@@ -39,15 +39,15 @@ The bold cell is the headline setup and reproduces the headline run (£4,612, to
 
 ## Results (v0: full year 2025, 20 homes)
 
-![Three bills for 2025: no battery £9,908, our plan £5,399, hindsight £4,313](docs/images/three_bills.png)
+![Three bills for 2025: no battery £9,908, my plan £5,399, hindsight £4,313](docs/images/three_bills.png)
 
-| 2025, 20 homes | No battery | Our plan | Hindsight | Saving | Regret |
+| 2025, 20 homes | No battery | My plan | Hindsight | Saving | Regret |
 |---|---|---|---|---|---|
 | Fleet | £9,908 | £5,399 | £4,313 | £4,509 | £1,086 (19.4%) |
 | With solar (10 homes) | £3,198 | £942 | £321 | £2,255 | £621 (22%) |
 | Without solar (10 homes) | £6,710 | £4,457 | £3,992 | £2,254 | £465 (17%) |
 
-Energy-only bills (no standing charge). *Regret* = our plan − hindsight; the percentage is regret as a share of the
+Energy-only bills (no standing charge). *Regret* = my plan − hindsight; the percentage is regret as a share of the
 possible saving (no battery − hindsight). Over a period, charge left in the battery at the end counts at that
 day's average import price, once.
 
@@ -110,7 +110,7 @@ flowchart LR
    forecast errors; `replan` re-optimises the rest of the day every 2 hours from the battery's actual level, shifting
    the remaining forecast by the latest observed error.
 4. **Hindsight:** the same optimiser with perfect knowledge of the day: the best that was possible.
-5. **Score:** three bills per home per day (no battery, our plan, hindsight), **saving** and **regret**.
+5. **Score:** three bills per home per day (no battery, my plan, hindsight), **saving** and **regret**.
 
 Details: [`docs/overview.md`](docs/overview.md), [`docs/data.md`](docs/data.md), [`docs/engine.md`](docs/engine.md).
 
