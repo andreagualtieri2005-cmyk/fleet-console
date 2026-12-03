@@ -22,7 +22,7 @@ COLORS = {
 }
 BILL_SERIES = [
     ("no_battery_gbp", "No battery", COLORS["no_battery"]),
-    ("plan_gbp", "Our plan", COLORS["plan"]),
+    ("plan_gbp", "My plan", COLORS["plan"]),
     ("hindsight_gbp", "Hindsight", COLORS["hindsight"]),
 ]
 LINE_WIDTH = 1.6
