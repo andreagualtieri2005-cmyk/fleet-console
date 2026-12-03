@@ -1,9 +1,9 @@
 "use client";
 
-/** "Watch a day": one sample day played half-hour by half-hour for every home in a scenario.
- *  One home is shown large (its battery, what it uses, makes, buys and sells); the 20 homes fill and
- *  empty in step beside it; the charts below draw themselves up to the clock. The time is shared, so
- *  switching scenario, day or home keeps the same half-hour on screen. */
+/** "Watch a day": one sample day played half-hour by half-hour for one home of a scenario, picked
+ *  with a toggle: its battery (what it uses, makes, buys and sells) beside the price, battery and
+ *  use charts, which draw themselves up to the clock. The time is shared, so switching scenario,
+ *  day or home keeps the same half-hour on screen. */
 
 import { useEffect, useState } from "react";
 import { runData, type Home, type HomeDay, type ScenarioRun, type Slot, type StaticIndex } from "@/api/client";
@@ -174,8 +174,6 @@ function Day({
   const i = Math.min(t, d.slots.length - 1);
   const slot = d.slots[i];
   const now = clock(slot.start_local);
-  const counts = { charging: 0, discharging: 0, idle: 0 };
-  for (const id of ids) counts[activity(all[id].slots[Math.min(t, all[id].slots.length - 1)])] += 1;
 
   const prices = d.slots.flatMap((s) => [s.import_price_p_per_kwh, s.export_price_p_per_kwh]);
   const shown = (k: number) => k <= i;
@@ -193,101 +191,88 @@ function Day({
   const sync = `player-${home}`;
 
   return (
-    <div className="space-y-10">
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <HomePanel d={d} i={i} capacity={capacity} solarKwp={info[home]?.solar_kwp ?? 0} speedMs={speedMs} />
-        <div>
-          <p className="text-sm font-bold">All {ids.length} homes at {now}</p>
-          <p className="mb-3 text-sm text-ink-2">
-            {counts.charging} charging, {counts.discharging} discharging, {counts.idle} idle. Click a home to follow it.
-          </p>
-          <div className="grid grid-cols-5 gap-2">
-            {ids.map((id) => {
-              const s = all[id].slots[Math.min(t, all[id].slots.length - 1)];
-              const cap = info[id]?.battery_capacity_kwh ?? capacity;
-              const a = activity(s);
-              return (
-                <button
-                  key={id}
-                  onClick={() => onHome(id)}
-                  aria-pressed={id === home}
-                  title={`${id}: ${s.soc_kwh.toFixed(1)} of ${cap} kWh, ${ACTIVITY_TEXT[a].toLowerCase()}${
-                    (info[id]?.solar_kwp ?? 0) > 0 ? `, ${info[id].solar_kwp} kWp solar` : ""
-                  }`}
-                  className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-xs transition-colors ${
-                    id === home ? "border-ink" : "border-transparent hover:border-line"
-                  }`}
-                >
-                  <MiniBattery share={s.soc_kwh / cap} speedMs={speedMs} />
-                  <span className="tabular">
-                    {id}
-                    {(info[id]?.solar_kwp ?? 0) > 0 && <span style={{ color: "var(--solar)" }}> ☀</span>}
-                  </span>
-                  <span className="h-3 leading-3" style={{ color: "var(--plan)" }} aria-hidden>
-                    {ACTIVITY_GLYPH[a]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-ink-2">
-            Each battery shows how full it is. ▲ charging, ▼ discharging, ☀ has solar.
-          </p>
+    <div className="space-y-6">
+      <fieldset>
+        <legend className="mb-1 text-sm text-ink-2">Home to follow (☀ has solar)</legend>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Home to follow">
+          {ids.map((id) => {
+            const kwp = info[id]?.solar_kwp ?? 0;
+            return (
+              <button
+                key={id}
+                role="radio"
+                aria-checked={id === home}
+                title={`${id}: ${info[id]?.battery_capacity_kwh ?? "?"} kWh battery${kwp > 0 ? `, ${kwp} kWp solar` : ", no solar"}`}
+                onClick={() => onHome(id)}
+                className={segment(id === home)}
+              >
+                <span className="tabular">{id}</span>
+                {kwp > 0 && <span style={{ color: id === home ? undefined : "var(--solar)" }}> ☀</span>}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </fieldset>
 
-      <div>
-        <h3 className="text-sm font-bold">Agile prices that day (p/kWh)</h3>
-        <p className="text-xs text-ink-2">Known the day before, so the plan sees the whole day from the start.</p>
-        <Key items={PRICE_LINES} />
-        <HalfHourLines
-          rows={rows}
-          lines={PRICE_LINES}
-          unit="p/kWh"
-          syncId={sync}
-          height={160}
-          yMin={Math.min(0, Math.floor(Math.min(...prices)))}
-          yMax={Math.ceil(Math.max(...prices))}
-          now={now}
-        />
-      </div>
-      <div>
-        <h3 className="text-sm font-bold">Energy in {home}&apos;s battery (kWh, end of each half-hour)</h3>
-        <Key items={SOC_LINES} />
-        <HalfHourLines rows={rows} lines={SOC_LINES} unit="kWh" syncId={sync} yMax={capacity} now={now} />
-      </div>
-      <div>
-        <h3 className="text-sm font-bold">What {home} used{hasSolar ? " and made" : ""} (kWh per half-hour)</h3>
-        <Key items={hasSolar ? USE_LINES : USE_LINES.slice(0, 1)} />
-        <HalfHourLines
-          rows={rows}
-          lines={hasSolar ? USE_LINES : USE_LINES.slice(0, 1)}
-          unit="kWh"
-          syncId={sync}
-          height={160}
-          yMax={Math.ceil(useMax * 2) / 2}
-          now={now}
-        />
-        <DataTable
-          columns={[
-            { key: "time", label: "Half-hour" },
-            { key: "import", label: "Import p/kWh", format: (v: number) => v.toFixed(2) },
-            { key: "export", label: "Export p/kWh", format: (v: number) => v.toFixed(2) },
-            { key: "use", label: "Use kWh", format: (v: number) => v.toFixed(2) },
-            { key: "solar", label: "Solar kWh", format: (v: number) => v.toFixed(2) },
-            { key: "soc", label: "Battery kWh", format: (v: number) => v.toFixed(2) },
-            { key: "what", label: "Battery" },
-          ]}
-          rows={d.slots.map((s) => ({
-            time: clock(s.start_local),
-            import: s.import_price_p_per_kwh,
-            export: s.export_price_p_per_kwh,
-            use: s.load_actual_kwh,
-            solar: s.solar_actual_kwh,
-            soc: s.soc_kwh,
-            what: ACTIVITY_TEXT[activity(s)],
-          }))}
-        />
+      <div className="grid gap-x-10 gap-y-8 border-t border-line pt-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-4 lg:self-start">
+          <HomePanel d={d} i={i} capacity={capacity} solarKwp={info[home]?.solar_kwp ?? 0} speedMs={speedMs} />
+        </div>
+        <div className="min-w-0 space-y-6">
+          <div>
+            <h3 className="text-sm font-bold">Agile prices that day (p/kWh)</h3>
+            <p className="text-xs text-ink-2">Known the day before, so the plan sees the whole day from the start.</p>
+            <Key items={PRICE_LINES} />
+            <HalfHourLines
+              rows={rows}
+              lines={PRICE_LINES}
+              unit="p/kWh"
+              syncId={sync}
+              height={160}
+              yMin={Math.min(0, Math.floor(Math.min(...prices)))}
+              yMax={Math.ceil(Math.max(...prices))}
+              now={now}
+            />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold">Energy in {home}&apos;s battery (kWh, end of each half-hour)</h3>
+            <Key items={SOC_LINES} />
+            <HalfHourLines rows={rows} lines={SOC_LINES} unit="kWh" syncId={sync} height={170} yMax={capacity} now={now} />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold">What {home} used{hasSolar ? " and made" : ""} (kWh per half-hour)</h3>
+            <Key items={hasSolar ? USE_LINES : USE_LINES.slice(0, 1)} />
+            <HalfHourLines
+              rows={rows}
+              lines={hasSolar ? USE_LINES : USE_LINES.slice(0, 1)}
+              unit="kWh"
+              syncId={sync}
+              height={160}
+              yMax={Math.ceil(useMax * 2) / 2}
+              now={now}
+            />
+            <DataTable
+              columns={[
+                { key: "time", label: "Half-hour" },
+                { key: "import", label: "Import p/kWh", format: (v: number) => v.toFixed(2) },
+                { key: "export", label: "Export p/kWh", format: (v: number) => v.toFixed(2) },
+                { key: "use", label: "Use kWh", format: (v: number) => v.toFixed(2) },
+                { key: "solar", label: "Solar kWh", format: (v: number) => v.toFixed(2) },
+                { key: "soc", label: "Battery kWh", format: (v: number) => v.toFixed(2) },
+                { key: "what", label: "Battery" },
+              ]}
+              rows={d.slots.map((s) => ({
+                time: clock(s.start_local),
+                import: s.import_price_p_per_kwh,
+                export: s.export_price_p_per_kwh,
+                use: s.load_actual_kwh,
+                solar: s.solar_actual_kwh,
+                soc: s.soc_kwh,
+                what: ACTIVITY_TEXT[activity(s)],
+              }))}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -386,20 +371,6 @@ function BigBattery({ share, hindsightShare, speedMs }: { share: number; hindsig
         />
       </div>
       <span className="mt-1 text-[10px] text-ink-2">— hindsight</span>
-    </div>
-  );
-}
-
-function MiniBattery({ share, speedMs }: { share: number; speedMs: number }) {
-  return (
-    <div className="flex flex-col items-center" aria-hidden>
-      <div className="h-1 w-3 rounded-t-sm bg-ink" />
-      <div className="relative h-12 w-7 overflow-hidden rounded-md border-2 border-ink">
-        <div
-          className="absolute inset-x-0 bottom-0 motion-reduce:!transition-none"
-          style={{ height: `${Math.max(0, Math.min(1, share)) * 100}%`, background: "var(--plan)", ...fillTransition(speedMs) }}
-        />
-      </div>
     </div>
   );
 }
