@@ -5,15 +5,19 @@ import type { Loaded } from "@/lib/useApi";
 export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className="space-y-8 border-t border-line pt-8">
-      <h2 className="text-[24px] font-bold leading-tight tracking-tight sm:text-[28px]">{title}</h2>
+      <h2 className={`${READING_COLUMN} text-[24px] font-bold leading-tight tracking-tight sm:text-[30px]`}>{title}</h2>
       {children}
     </section>
   );
 }
 
-/** Running text at a comfortable line length. */
+/** The centred reading column shared by the title, headings, running text and controls; charts and the
+ *  day player use the full page width around it. */
+export const READING_COLUMN = "mx-auto w-full max-w-4xl";
+
+/** Running text in the reading column. */
 export function Prose({ children }: { children: ReactNode }) {
-  return <div className="max-w-3xl space-y-4 text-[17px] leading-relaxed">{children}</div>;
+  return <div className={`${READING_COLUMN} space-y-4 text-[18px] leading-relaxed`}>{children}</div>;
 }
 
 /** Class for a button in a segmented choice: a pill, outlined, ink when selected. */

@@ -5,7 +5,7 @@
  *  simulation leaves out, at the end. Figures quoted in the text come from the headline run. */
 
 import { runData, type StaticIndex } from "@/api/client";
-import { Prose, Section, Show } from "@/components/ui";
+import { Prose, READING_COLUMN, Section, Show } from "@/components/ui";
 import { gbp } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
@@ -19,12 +19,12 @@ export function Intro({ idx }: { idx: StaticIndex }) {
         const withSolar = s.groups.find((g) => g.label === "With solar")?.homes;
         return (
           <div className="space-y-16">
-            <header className="space-y-4">
+            <header className={`${READING_COLUMN} space-y-4`}>
               <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em] sm:text-[56px]">Fleet Console</h1>
               <p className="text-[19px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
                 What {fleet.homes} home batteries saved in 2025
               </p>
-              <p className="max-w-3xl pt-2 text-[17px] leading-relaxed text-ink-2">
+              <p className="pt-2 text-[18px] leading-relaxed text-ink-2">
                 A home battery on a half-hourly tariff can buy power when it is cheap and use it when it is dear, but it
                 has to plan a day ahead, before anyone knows what the home will use or how much the sun will shine. We
                 simulated {fleet.homes} London homes through 2025 on real Octopus Agile prices and real weather.
@@ -157,7 +157,7 @@ const LOOP_STEPS = [
 /** The daily loop as five boxes with arrows: a row on wide screens, a column on phones. */
 function DailyLoop() {
   return (
-    <ol className="flex flex-col gap-2 lg:flex-row lg:items-stretch lg:gap-0">
+    <ol className={`${READING_COLUMN} flex flex-col gap-2 lg:flex-row lg:items-stretch lg:gap-0`}>
       {LOOP_STEPS.map((step, i) => (
         <li key={step.name} className="flex flex-col items-stretch lg:flex-1 lg:flex-row">
           <div className="flex-1 rounded-2xl border border-line px-4 py-3">

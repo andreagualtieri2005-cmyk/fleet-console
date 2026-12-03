@@ -8,7 +8,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ScenarioRun, StaticIndex } from "@/api/client";
 import { DayPlayer } from "@/components/DayPlayer";
-import { ErrorBox, Prose, Section, segment } from "@/components/ui";
+import { ErrorBox, Prose, READING_COLUMN, Section, segment } from "@/components/ui";
 import { batteryName, gbp, policyName, scenarioName, solarName } from "@/lib/format";
 
 /** What the whole fleet saved over the year: the number section 1 shows for the main setup. */
@@ -65,7 +65,9 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
           use the same {homes} homes, prices and weather, so any difference comes from your choice alone.
         </p>
       </Prose>
-      <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
+      <div className={READING_COLUMN}>
+        <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
+      </div>
 
       <Prose>
         <p>
