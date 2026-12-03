@@ -8,9 +8,8 @@
 import { useEffect, useState } from "react";
 import { runData, type Home, type HomeDay, type ScenarioRun, type Slot, type StaticIndex } from "@/api/client";
 import { HalfHourLines, type LineSpec } from "@/components/charts";
-import { sampleDayName } from "@/components/Explorer";
-import { DataTable, Key, Show, segment } from "@/components/ui";
-import { clock, gbp } from "@/lib/format";
+import { Key, Show, segment } from "@/components/ui";
+import { clock, gbp, sampleDayName } from "@/lib/format";
 import { splitFlows, type Flows } from "@/lib/flows";
 import { useApi } from "@/lib/useApi";
 
@@ -253,26 +252,6 @@ function Day({
               height={160}
               yMax={Math.ceil(useMax * 2) / 2}
               now={now}
-            />
-            <DataTable
-              columns={[
-                { key: "time", label: "Half-hour" },
-                { key: "import", label: "Import p/kWh", format: (v: number) => v.toFixed(2) },
-                { key: "export", label: "Export p/kWh", format: (v: number) => v.toFixed(2) },
-                { key: "use", label: "Use kWh", format: (v: number) => v.toFixed(2) },
-                { key: "solar", label: "Solar kWh", format: (v: number) => v.toFixed(2) },
-                { key: "soc", label: "Battery kWh", format: (v: number) => v.toFixed(2) },
-                { key: "what", label: "Battery" },
-              ]}
-              rows={d.slots.map((s) => ({
-                time: clock(s.start_local),
-                import: s.import_price_p_per_kwh,
-                export: s.export_price_p_per_kwh,
-                use: s.load_actual_kwh,
-                solar: s.solar_actual_kwh,
-                soc: s.soc_kwh,
-                what: ACTIVITY_TEXT[activity(s)],
-              }))}
             />
           </div>
         </div>

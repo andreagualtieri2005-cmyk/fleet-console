@@ -1,27 +1,18 @@
 "use client";
 
-/** Scenario explorer: pick a battery, a solar share and a planning setup, see its year, watch a
- *  sample day play out for every home, and see all scenarios at once.
+/** Section 2, simulation: pick a battery, a solar share and a planning setup, watch a sample day play
+ *  out for one home, and see every case's full year in one table (the chosen one outlined).
  *  Every scenario is the same 20 homes over 2025; only the chosen settings differ.
  *  State lives in the URL (?s=…&day=…&home=…), so any view can be shared. */
 
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ScenarioRun, StaticIndex } from "@/api/client";
-import { BillTiles } from "@/components/Bills";
 import { DayPlayer } from "@/components/DayPlayer";
-import { Card, DataTable, ErrorBox, segment } from "@/components/ui";
-import { batteryName, gbp, pct, policyName, scenarioName, solarName } from "@/lib/format";
+import { Card, ErrorBox, segment } from "@/components/ui";
+import { batteryName, gbp, policyName, scenarioName, solarName } from "@/lib/format";
 
-const DAYS_PER_MONTH = 365.25 / 12;
-
-/** Saving per home per month, the number people compare batteries by. */
-function perHomeMonth(s: ScenarioRun): number {
-  const fleet = s.summary.groups[0];
-  return fleet.saving_gbp / fleet.homes / (s.summary.run.days / DAYS_PER_MONTH);
-}
-
-const regretShare = (s: ScenarioRun) => s.summary.groups[0].regret_share;
+/** What the whole fleet saved over the year: the number section 1 shows for the main setup. */
+const yearSaving = (s: ScenarioRun) => s.summary.groups[0].saving_gbp;
 
 type Settings = Pick<ScenarioRun, "battery_capacity_kwh" | "battery_power_kw" | "solar_share" | "policy">;
 
@@ -43,7 +34,7 @@ function find(scenarios: ScenarioRun[], want: Partial<Settings>, from: Settings)
   );
 }
 
-export function Scenarios({ idx }: { idx: StaticIndex }) {
+export function Simulation({ idx }: { idx: StaticIndex }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -59,23 +50,21 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
 
   const go = (next: Record<string, string>) => {
     const p = new URLSearchParams(params.toString());
-    p.delete("a");
-    p.delete("b");
+    for (const old of ["a", "b", "metric"]) p.delete(old);
     for (const [k, v] of Object.entries(next)) p.set(k, v);
     router.replace(`${pathname}?${p.toString()}`, { scroll: false });
   };
-  const fleet = scenario.summary.groups[0];
 
   return (
     <div className="space-y-14">
       <header className="space-y-4">
-        <h1 className="max-w-[22ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
-          What if the homes had a different battery?
-        </h1>
+        <h2 className="max-w-[24ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
+          Simulation: watch a battery work
+        </h2>
         <p className="max-w-3xl text-ink-2">
-          Every scenario is the same {fleet.homes} London homes through 2025, on real Agile prices and weather, planned
-          from an {idx.scenario_window_weeks}-week forecast. Only the settings you pick change, so any difference between
-          two scenarios comes from those settings alone.
+          Choose the battery, how many homes have solar and how the battery plans, then play one of three telling days
+          of 2025 half-hour by half-hour. Every case is the same {scenario.summary.groups[0].homes} homes on the same
+          prices and weather, so any difference comes from your choices alone.
         </p>
         <p className="max-w-3xl text-sm text-ink-2">
           The homes buy and sell at 2025&apos;s prices without changing them, which is fair for a small fleet. If every
@@ -85,26 +74,13 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
         </p>
       </header>
 
-      <Card title="Choose a scenario">
+      <Card title="Choose a case">
         <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
-      </Card>
-
-      <Card title="Over the year" note="All homes together, energy bills only (no standing charge).">
-        <p className="mb-6 text-xl font-medium tracking-tight">
-          The battery saves <strong>{gbp(perHomeMonth(scenario))}</strong> per home per month, and misses{" "}
-          <strong>{pct(regretShare(scenario))}</strong> of what perfect hindsight would have saved.
-        </p>
-        <BillTiles bills={fleet} />
-        <p className="mt-4 text-sm">
-          <Link href={`/explore?run=${encodeURIComponent(scenario.id)}`} className="font-semibold text-accent hover:underline">
-            Explore this scenario day by day →
-          </Link>
-        </p>
       </Card>
 
       <Card
         title="Watch a day"
-        note="Play a sample day half-hour by half-hour and watch all 20 batteries charge when power is cheap and discharge when it is dear. Change the scenario while it plays to see the same moment with different settings. Times in London time."
+        note="Play a day half-hour by half-hour: the battery charges when power is cheap or the sun shines, and discharges when power is dear. Change the case while it plays to see the same moment with different settings. Times in London time."
       >
         <DayPlayer
           idx={idx}
@@ -116,7 +92,10 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
         />
       </Card>
 
-      <Card title="All scenarios at a glance" note="Stronger colour means more. The outlined cell is the scenario you chose above.">
+      <Card
+        title="Every case over the whole of 2025"
+        note="What the 20 homes saved together in the full year, for each battery, solar and planning choice. Stronger colour means more. The outlined cell is the case you chose above."
+      >
         <Overview all={all} current={scenario} />
       </Card>
     </div>
@@ -208,49 +187,17 @@ function Choice({
   );
 }
 
-type Metric = "saving" | "regret";
-
-/** Heatmap of the grid: rows = battery, columns = solar share x planning. One hue per metric,
- *  mixed toward the surface for small values (works in light and dark mode). */
+/** Heatmap of the grid: rows = battery, columns = solar share x planning, coloured by the year's
+ *  saving (blue mixed toward the page for small values, so it works in light and dark mode). */
 function Overview({ all, current }: { all: ScenarioRun[]; current: ScenarioRun }) {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const metric: Metric = params.get("metric") === "regret" ? "regret" : "saving";
-  const setMetric = (m: Metric) => {
-    const p = new URLSearchParams(params.toString());
-    p.set("metric", m);
-    router.replace(`${pathname}?${p.toString()}`, { scroll: false });
-  };
   const { batteries, solar, policies } = axes(all);
-  const value = (s: ScenarioRun) => (metric === "saving" ? perHomeMonth(s) : (regretShare(s) ?? 0));
-  const values = all.map(value);
+  const values = all.map(yearSaving);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
-  const color = metric === "saving" ? "var(--plan)" : "var(--ink)";
-  const format = (s: ScenarioRun) => (metric === "saving" ? gbp(perHomeMonth(s)) : pct(regretShare(s)));
   const columns = solar.flatMap((share) => policies.map((policy) => ({ share, policy })));
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-1.5 text-sm" role="radiogroup" aria-label="Show">
-        {(
-          [
-            ["saving", "Saved per home per month"],
-            ["regret", "Missed, share of possible"],
-          ] as const
-        ).map(([m, text]) => (
-          <button
-            key={m}
-            role="radio"
-            aria-checked={metric === m}
-            onClick={() => setMetric(m)}
-            className={segment(metric === m)}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
       <p className="mb-1 text-xs text-ink-2 sm:hidden">Scroll sideways for more solar settings →</p>
       <div className="overflow-x-auto">
         <table className="tabular w-full border-separate text-sm" style={{ borderSpacing: 2 }}>
@@ -281,25 +228,25 @@ function Overview({ all, current }: { all: ScenarioRun[]; current: ScenarioRun }
                 {columns.map((c) => {
                   const s = all.find((x) => x.battery_capacity_kwh === capacity && x.solar_share === c.share && x.policy === c.policy);
                   if (!s) return <td key={`${c.share}-${c.policy}`} className="border border-dashed border-line" />;
-                  const t = hi > lo ? (value(s) - lo) / (hi - lo) : 1;
+                  const t = hi > lo ? (yearSaving(s) - lo) / (hi - lo) : 1;
                   const mix = Math.round(12 + t * 88);
                   const chosen = s.id === current.id;
                   return (
                     <td key={s.id} className="p-0">
                       <div
                         aria-current={chosen ? "true" : undefined}
-                        title={`${scenarioName(s)}: saved ${gbp(perHomeMonth(s))} per home per month, missed ${pct(regretShare(s))} of what was possible`}
+                        title={`${scenarioName(s)}: the 20 homes saved ${gbp(yearSaving(s))} in 2025`}
                         className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${chosen ? "outline-[3px] -outline-offset-[3px] outline-[var(--ink)]" : ""}`}
                         style={{
-                          background: `color-mix(in oklab, ${color} ${mix}%, var(--page))`,
+                          background: `color-mix(in oklab, var(--plan) ${mix}%, var(--page))`,
                           color: mix > 60 ? "var(--page)" : "var(--ink)",
                         }}
                       >
-                        {format(s)}
+                        {gbp(yearSaving(s))}
                         {chosen && (
                           <span className="absolute right-1.5 top-0.5 text-[10px] font-bold uppercase tracking-wide">You</span>
                         )}
-                        {chosen && <span className="sr-only"> (your scenario)</span>}
+                        {chosen && <span className="sr-only"> (your case)</span>}
                       </div>
                     </td>
                   );
@@ -309,20 +256,6 @@ function Overview({ all, current }: { all: ScenarioRun[]; current: ScenarioRun }
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-ink-2">
-        {metric === "saving"
-          ? "What the battery saved, averaged over the homes and the 12 months."
-          : "Regret: the share of the possible saving lost to forecast errors. Lower is better."}{" "}
-        The outlined cell (“You”) is your scenario.
-      </p>
-      <DataTable
-        columns={[
-          { key: "name", label: "Scenario" },
-          { key: "saving", label: "Saved per home per month", format: gbp },
-          { key: "regret", label: "Missed, share", format: (v: number | null) => pct(v) },
-        ]}
-        rows={all.map((s) => ({ name: scenarioName(s), saving: perHomeMonth(s), regret: regretShare(s) }))}
-      />
     </>
   );
 }

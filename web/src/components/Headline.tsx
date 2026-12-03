@@ -1,121 +1,69 @@
 "use client";
 
-/** Results page: the full-year headline run in a few numbers, the year's three bills, the months,
- *  what we learned (with the cross-fleet test folded underneath), and where to go next. */
+/** Section 1, results: the main setup's year for the 20 homes. The three bills, how they build up
+ *  through the year, and what one home saved each month. Always the headline run (the scenario
+ *  choices in section 2 do not change it). */
 
-import Link from "next/link";
-import type { ReactNode } from "react";
-import {
-  index,
-  runData,
-  type FleetComparison,
-  type GroupTotals,
-  type MonthTotals,
-  type RunSummary,
-  type StaticIndex,
-} from "@/api/client";
-import { RangeDots, SavingRegretBars } from "@/components/charts";
-import { Card, DataTable, Key, Show } from "@/components/ui";
-import { gbp, monthName, pct, points, setupName } from "@/lib/format";
+import { runData, type DayTotals, type GroupTotals, type MonthTotals, type StaticIndex } from "@/api/client";
+import { RunningBills, SavingRegretBars } from "@/components/charts";
+import { Card, Key, Show } from "@/components/ui";
+import { gbp, monthName } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
-const DAYS_PER_MONTH = 365.25 / 12;
 /** The part of a bill that is paid either way: a quiet grey, so saving and regret stand out. */
 const BAR_GREY = "var(--bar)";
-/** The setups the takeaways quote (labels as written by the engine). */
-const BEST_SETUP = "replan every 2 h, 8 wk";
-const SHORT_WINDOW = "follow_plan, 1 wk";
-const LONG_WINDOW = "follow_plan, 8 wk";
 
-export function Headline() {
-  const loaded = useApi("index", index);
-  return <Show loaded={loaded}>{(idx) => <Results idx={idx} />}</Show>;
-}
+export const RUNNING_LINES = [
+  { key: "noBattery", name: "No battery", color: "var(--load)" },
+  { key: "plan", name: "With our battery", color: "var(--plan)" },
+  { key: "hindsight", name: "Perfect hindsight", color: "var(--hindsight)", dashed: true },
+];
 
-/** A page section: heavy rule, label in the left column, title and lead, then content. */
-function Section({ label, title, lead, children }: { label: string; title: string; lead?: ReactNode; children: ReactNode }) {
-  return (
-    <Card label={label} title={title} note={lead}>
-      {children}
-    </Card>
-  );
-}
-
-function Results({ idx }: { idx: StaticIndex }) {
+export function Results({ idx }: { idx: StaticIndex }) {
   const run = idx.headline.run;
   const api = runData(run.id);
   const summary = useApi(`${run.id}/summary`, api.summary);
+  const days = useApi(`${run.id}/days`, api.days);
   const months = useApi(`${run.id}/months`, api.months);
-  const baselineId = idx.headline.baseline?.id ?? null;
-  const baseline = useApi(baselineId, () => runData(baselineId!).summary());
 
   return (
     <Show loaded={summary}>
       {(s) => {
         const fleet = s.groups[0];
-        const perHomeMonth = fleet.saving_gbp / fleet.homes / (run.days / DAYS_PER_MONTH);
         return (
-          <div className="space-y-16">
-            <Hero fleet={fleet} perHomeMonth={perHomeMonth} start={run.start_date} />
-            <HowItWorks />
+          <div className="space-y-14">
+            <header className="space-y-4">
+              <h1 className="max-w-[24ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
+                What {fleet.homes} home batteries saved in 2025
+              </h1>
+              <p className="max-w-3xl text-ink-2">
+                {fleet.homes} London homes, each with a battery and half of them with solar panels, run every day of 2025
+                on real Octopus Agile prices and real weather. Each day the battery is planned from forecasts, then
+                meets what really happened. <strong className="text-ink">Perfect hindsight</strong> is the best the
+                battery could have done had it known the day in advance: the gap to it is what forecast errors cost.
+              </p>
+            </header>
 
-            <Section
-              label="The year"
-              title="Three bills for the same homes"
-              lead={
-                <>
-                  {fleet.homes} homes together, energy only (no standing charge), {setupName(run.label)}.{" "}
-                  <strong className="text-ink">Regret</strong> is the gap between our plan and perfect hindsight: what
-                  forecast errors cost.
-                </>
-              }
-            >
+            <Card label="The year" title="What the 20 homes paid" note="All homes together, energy only (no standing charge).">
               <ThreeBills bills={fleet} />
-              <details className="mt-6 text-sm">
-                <summary className="cursor-pointer text-ink-2 hover:text-ink">Details: solar and the simplest setup</summary>
-                <ul className="mt-3 space-y-2">
-                  {s.groups.slice(1).map((g) => (
-                    <li key={g.group}>
-                      <span className="font-semibold">{g.label}</span> ({g.homes} homes): saved {gbp(g.saving_gbp)}, regret{" "}
-                      {pct(g.regret_share)} of the possible saving.
-                    </li>
-                  ))}
-                  <Show loaded={baseline}>
-                    {(b) => <BaselineLine baseline={b} fleet={fleet} />}
-                  </Show>
-                </ul>
-              </details>
-            </Section>
+            </Card>
 
-            <Section
-              label="Seasons"
-              title="Month by month, per home"
-              lead="What one home saved each month, and what it missed against perfect hindsight. A battery on Agile is paid by price swings, not by the season alone."
+            <Card
+              label="Through the year"
+              title="The bills adding up, day by day"
+              note="What the 20 homes had paid so far on each day of 2025. The gap between the grey and blue lines is what the battery saved; the gap down to the dashed line is what perfect hindsight would have saved on top."
+            >
+              <Key items={RUNNING_LINES} />
+              <Show loaded={days}>{(d) => <RunningBills rows={running(d)} lines={RUNNING_LINES} />}</Show>
+            </Card>
+
+            <Card
+              label="Month by month"
+              title="What one home saved each month"
+              note="Averaged over the 20 homes. The pale part on top is what perfect hindsight would have saved as well."
             >
               <Show loaded={months}>{(m) => <Months months={m} homes={fleet.homes} />}</Show>
-            </Section>
-
-            <Section
-              label="Findings"
-              title="What we learned"
-              lead="Tested on 5 made-up fleets of 20 homes each, full year 2025, so a finding does not hang on one set of households."
-            >
-              <Show loaded={months}>
-                {(m) => <Takeaways months={m} fleet={fleet} homes={fleet.homes} comparison={idx.comparison} />}
-              </Show>
-              {idx.comparison && (
-                <details className="mt-6">
-                  <summary className="cursor-pointer text-sm text-ink-2 hover:text-ink">
-                    The test across fleets: every setup, best to worst fleet
-                  </summary>
-                  <div className="mt-4">
-                    <Comparison fleets={idx.comparison} />
-                  </div>
-                </details>
-              )}
-            </Section>
-
-            <Next runId={run.id} />
+            </Card>
           </div>
         );
       }}
@@ -123,84 +71,31 @@ function Results({ idx }: { idx: StaticIndex }) {
   );
 }
 
-function Hero({ fleet, perHomeMonth, start }: { fleet: GroupTotals; perHomeMonth: number; start: string }) {
-  const captured = fleet.regret_share === null ? null : 1 - fleet.regret_share;
-  return (
-    <header>
-      <p className="text-sm text-ink-2">
-        {fleet.homes} simulated London homes · {start.slice(0, 4)} · real Octopus Agile prices and weather
-      </p>
-      <h1 className="mt-3 max-w-[22ch] text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px] lg:text-[46px]">
-        What a home battery earns on Agile, and what imperfect forecasts cost it.
-      </h1>
-      <div className="mt-10 flex flex-wrap gap-x-16 gap-y-8">
-        <div>
-          <p className="tabular text-[64px] font-bold leading-none tracking-[-0.045em] sm:text-[96px] lg:text-[108px]" style={{ color: "var(--plan)" }}>
-            £{Math.round(perHomeMonth)}
-          </p>
-          <p className="mt-3 max-w-[24ch] font-medium">saved per home, per month</p>
-        </div>
-        <div>
-          <p className="tabular text-[64px] font-bold leading-none tracking-[-0.045em] sm:text-[96px] lg:text-[108px]">{pct(captured, 0)}</p>
-          <p className="mt-3 max-w-[24ch] font-medium">of what perfect foresight would have saved</p>
-        </div>
-      </div>
-      <p className="mt-10">
-        <Link href="/scenarios" className="font-bold text-accent hover:underline">
-          Try other batteries, solar and setups →
-        </Link>
-      </p>
-    </header>
-  );
+/** Running totals of the three bills, one row per day. */
+function running(days: DayTotals[]) {
+  let noBattery = 0;
+  let plan = 0;
+  let hindsight = 0;
+  return days.map((d) => {
+    noBattery += d.bill_no_battery_gbp;
+    plan += d.bill_plan_gbp;
+    hindsight += d.bill_hindsight_gbp;
+    return { date: d.date, noBattery, plan, hindsight };
+  });
 }
 
-const STEPS = [
-  { title: "Forecast", text: "Each home's use and solar for tomorrow, from past weeks and a weather forecast." },
-  { title: "Plan", text: "An optimiser schedules the battery's 48 half-hours against tomorrow's Agile prices." },
-  { title: "Meet the real day", text: "The plan runs against real use and sun, re-planning every 2 hours." },
-  { title: "Score", text: "Three bills: no battery, our plan, and the best plan with perfect hindsight." },
-];
-
-function HowItWorks() {
-  return (
-    <ol className="grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-      {STEPS.map((s, i) => (
-        <li key={s.title} className="border-t border-line pt-3">
-          <p className="font-bold">
-            <span className="tabular mr-2 font-mono text-sm font-medium text-ink-2">{i + 1}</span>
-            {s.title}
-          </p>
-          <p className="mt-1 text-sm text-ink-2">{s.text}</p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** Three bars on one scale: the plan's gap to "no battery" is the saving, hindsight's gap to the
- *  plan is the regret. Labels sit beside the bars, values in text inks. */
 function ThreeBills({ bills }: { bills: GroupTotals }) {
   const max = Math.max(bills.bill_no_battery_gbp, bills.bill_plan_gbp, bills.bill_hindsight_gbp, 1);
   const w = (v: number) => `${(Math.max(0, v) / max) * 100}%`;
   const rows = [
+    { name: "No battery", value: bills.bill_no_battery_gbp, segments: [{ width: w(bills.bill_no_battery_gbp), color: BAR_GREY }] },
     {
-      name: "No battery",
-      value: bills.bill_no_battery_gbp,
-      segments: [{ width: w(bills.bill_no_battery_gbp), color: BAR_GREY }],
-      note: null,
-    },
-    {
-      name: "Our plan",
+      name: "With our battery",
       value: bills.bill_plan_gbp,
       segments: [
         { width: w(bills.bill_plan_gbp), color: BAR_GREY },
         { width: w(bills.saving_gbp), color: "var(--plan)" },
       ],
-      note: (
-        <>
-          <Swatch color="var(--plan)" /> saved <strong>{gbp(bills.saving_gbp)}</strong>
-        </>
-      ),
     },
     {
       name: "Perfect hindsight",
@@ -208,61 +103,38 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
       segments: [
         { width: w(bills.bill_hindsight_gbp), color: BAR_GREY },
         { width: w(bills.regret_gbp), color: "var(--regret)" },
+        { width: w(bills.saving_gbp), color: "var(--plan)" },
       ],
-      note: (
-        <>
-          <Swatch color="var(--regret)" /> regret <strong>{gbp(bills.regret_gbp)}</strong>
-          <span className="text-ink-2"> ({pct(bills.regret_share)} of the possible saving)</span>
-        </>
-      ),
     },
   ];
   return (
     <div>
       <div className="space-y-5">
         {rows.map((r) => (
-          <div key={r.name} className="grid items-center gap-x-6 gap-y-1 sm:grid-cols-[9rem_1fr] md:grid-cols-[11rem_1fr]">
+          <div key={r.name} className="grid items-center gap-x-6 gap-y-1 sm:grid-cols-[11rem_1fr] md:grid-cols-[13rem_1fr]">
             <div>
               <div className="text-sm text-ink-2">{r.name}</div>
-              <div className="tabular text-[22px] font-bold tracking-tight">{gbp(r.value)}</div>
+              <div className="tabular text-[26px] font-bold tracking-tight">{gbp(r.value)}</div>
             </div>
-            <div>
-              <div className="flex h-5" aria-hidden>
-                {r.segments.map((seg, i) => (
-                  <div key={i} style={{ width: seg.width, background: seg.color }} />
-                ))}
-              </div>
-              {r.note && <p className="mt-1.5 text-sm">{r.note}</p>}
+            <div className="flex h-6" aria-hidden>
+              {r.segments.map((seg, i) => (
+                <div key={i} style={{ width: seg.width, background: seg.color }} />
+              ))}
             </div>
           </div>
         ))}
       </div>
-      <DataTable
-        columns={[
-          { key: "name", label: "Bill" },
-          { key: "value", label: "Amount", format: gbp },
-        ]}
-        rows={[
-          ...rows.map((r) => ({ name: r.name, value: r.value })),
-          { name: "Saved (no battery − our plan)", value: bills.saving_gbp },
-          { name: "Regret (our plan − hindsight)", value: bills.regret_gbp },
-        ]}
-      />
+      <div className="mt-6 flex flex-col gap-1 text-lg sm:flex-row sm:gap-8">
+        <p>
+          <span className="mr-1.5 inline-block h-3 w-3" style={{ background: "var(--plan)" }} />
+          The battery saved <strong className="tabular">{gbp(bills.saving_gbp)}</strong>
+        </p>
+        <p>
+          <span className="mr-1.5 inline-block h-3 w-3" style={{ background: "var(--regret)" }} />
+          Perfect hindsight would have saved <strong className="tabular">{gbp(bills.saving_gbp + bills.regret_gbp)}</strong>
+        </p>
+      </div>
     </div>
-  );
-}
-
-function Swatch({ color }: { color: string }) {
-  return <span className="mr-1 inline-block h-2.5 w-2.5 align-baseline" style={{ background: color }} />;
-}
-
-function BaselineLine({ baseline, fleet }: { baseline: RunSummary; fleet: GroupTotals }) {
-  const b = baseline.groups[0];
-  return (
-    <li>
-      The simplest setup ({setupName(baseline.run.label)}) on the same homes saved {gbp(b.saving_gbp)} with regret{" "}
-      {pct(b.regret_share)}: this setup saves {gbp(fleet.saving_gbp - b.saving_gbp)} more.
-    </li>
   );
 }
 
@@ -273,165 +145,15 @@ function Months({ months, homes }: { months: MonthTotals[]; homes: number }) {
     saving: x.saving_gbp / homes,
     regret: x.regret_gbp / homes,
   }));
-  const best = rows.reduce((a, r) => (r.saving > a.saving ? r : a), rows[0]);
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <Key
-          items={[
-            { name: "Saved", color: "var(--plan)", block: true },
-            { name: "Regret", color: "var(--regret)", block: true },
-          ]}
-        />
-        {best?.label === "Jan" && (
-          <p className="text-sm text-ink-2">
-            <strong className="text-ink">Jan:</strong> a cold, still spell pushed evening prices to the ~100p cap.
-          </p>
-        )}
-      </div>
-      <SavingRegretBars rows={rows} height={240} />
-      <DataTable
-        columns={[
-          { key: "label", label: "Month" },
-          { key: "saving", label: "Saved per home", format: gbp },
-          { key: "regret", label: "Regret per home", format: gbp },
+      <Key
+        items={[
+          { name: "Saved", color: "var(--plan)", block: true },
+          { name: "Could also have saved (perfect hindsight)", color: "var(--regret)", block: true },
         ]}
-        rows={rows}
       />
+      <SavingRegretBars rows={rows} height={260} />
     </>
-  );
-}
-
-function Takeaways({
-  months,
-  fleet,
-  homes,
-  comparison,
-}: {
-  months: MonthTotals[];
-  fleet: GroupTotals;
-  homes: number;
-  comparison: FleetComparison | null;
-}) {
-  const best = months.reduce((a, m) => (m.saving_gbp > a.saving_gbp ? m : a), months[0]);
-  const diff = (setup: string) => comparison?.differences.find((d) => d.setup === setup);
-  const shortW = diff(SHORT_WINDOW);
-  const longW = diff(LONG_WINDOW);
-  const bestSetup = diff(BEST_SETUP);
-  const baseline = comparison ? setupName(comparison.baseline) : "";
-  const cards: { figure: string; title: string; text: string }[] = [
-    {
-      figure: `£${Math.round(best.saving_gbp / homes)}`,
-      title: `per home in ${monthName(best.month)}, the best month`,
-      text: "The battery pays all year; it earns most when the gap between cheap night and expensive evening prices is widest.",
-    },
-    {
-      figure: pct(fleet.regret_share, 0),
-      title: "of the possible saving lost to forecast errors",
-      text: "The costliest days are evening surprises: more use, or use at a different time, than forecast, right at the price peak.",
-    },
-  ];
-  if (shortW && longW) {
-    cards.push({
-      figure: points(shortW.regret_share_mean),
-      title: "regret with 1 week of history instead of 4",
-      text: `8 weeks is slightly better still (${points(longW.regret_share_mean)}, better in ${longW.fleets_lower_regret} of ${longW.fleets} fleets). Use at least 4 weeks.`,
-    });
-  }
-  if (bestSetup) {
-    cards.push({
-      figure: points(bestSetup.regret_share_mean),
-      title: "regret: re-plan every 2 h on 8 weeks of history",
-      text: `The best setup we tried, better than ${baseline} in ${bestSetup.fleets_lower_regret} of ${bestSetup.fleets} fleets (${bestSetup.saving_mean_gbp >= 0 ? "+" : "−"}£${Math.round(Math.abs(bestSetup.saving_mean_gbp))} per fleet per year).`,
-    });
-  }
-  return (
-    <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-      {cards.map((c) => (
-        <li key={c.title} className="border-t-2 border-rule pt-3">
-          <p className="tabular text-[36px] font-bold leading-tight tracking-[-0.03em]">{c.figure}</p>
-          <p className="mt-1 font-semibold">{c.title}</p>
-          <p className="mt-2 text-sm text-ink-2">{c.text}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Comparison({ fleets }: { fleets: FleetComparison }) {
-  const bySetup = new Map<string, number[]>();
-  for (const r of fleets.results) bySetup.set(r.setup, [...(bySetup.get(r.setup) ?? []), r.regret_share]);
-  const rows = [...bySetup.entries()]
-    .map(([setup, shares]) => ({
-      name: setupName(setup),
-      mean: shares.reduce((a, b) => a + b, 0) / shares.length,
-      low: Math.min(...shares),
-      high: Math.max(...shares),
-      baseline: setup === fleets.baseline,
-    }))
-    .sort((a, b) => b.mean - a.mean);
-  const diffs = [...fleets.differences].sort((a, b) => a.regret_share_mean - b.regret_share_mean);
-  return (
-    <>
-      <p className="mb-2 text-sm text-ink-2">
-        Regret as a share of the possible saving. Dot: average over {fleets.seeds.length} fleets; line: best to worst
-        fleet. Lower is better. Grey: the baseline, {setupName(fleets.baseline)}.
-      </p>
-      <RangeDots rows={rows} format={(v) => pct(v)} />
-      <div className="mt-4 overflow-x-auto">
-        <table className="tabular w-full text-right text-sm">
-          <thead className="text-ink-2">
-            <tr>
-              <th className="px-2 py-1 text-left font-normal">Compared with the baseline</th>
-              <th className="px-2 py-1 font-normal">Regret</th>
-              <th className="px-2 py-1 font-normal">Saving per fleet</th>
-              <th className="px-2 py-1 font-normal">Fleets better</th>
-            </tr>
-          </thead>
-          <tbody>
-            {diffs.map((d) => (
-              <tr key={d.setup} className="border-t border-line">
-                <td className="px-2 py-1.5 text-left">{setupName(d.setup)}</td>
-                <td className={`px-2 py-1.5 ${d.regret_share_mean < 0 ? "text-good" : "text-bad"}`}>
-                  {points(d.regret_share_mean)}
-                </td>
-                <td className="px-2 py-1.5">
-                  {d.saving_mean_gbp >= 0 ? "+" : "−"}
-                  {gbp(Math.abs(d.saving_mean_gbp))}
-                </td>
-                <td className="px-2 py-1.5">
-                  {d.fleets_lower_regret} of {d.fleets}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
-}
-
-function Next({ runId }: { runId: string }) {
-  const links = [
-    {
-      href: `/explore?run=${encodeURIComponent(runId)}`,
-      title: "Explore the year",
-      text: "Any day, any home, down to its 48 half-hours: prices, battery, use and solar.",
-    },
-    {
-      href: "/scenarios",
-      title: "Compare scenarios",
-      text: "Same homes with other battery sizes, more or less solar, and either planning setup.",
-    },
-  ];
-  return (
-    <nav className="grid gap-x-8 gap-y-6 sm:grid-cols-2" aria-label="Next">
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} className="group border-t-2 border-rule pt-3">
-          <p className="text-lg font-bold text-accent group-hover:underline">{l.title} →</p>
-          <p className="mt-1 text-sm text-ink-2">{l.text}</p>
-        </Link>
-      ))}
-    </nav>
   );
 }

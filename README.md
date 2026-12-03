@@ -12,8 +12,9 @@ forecast errors?**
 
 ## The demo (v1)
 
-**https://fleet-console-livid.vercel.app**: the year's results, every day and every home's half-hours, and a
-grid of 24 scenarios to compare.
+**https://fleet-console-livid.vercel.app**: one page. First the year's results for 20 homes (the three bills,
+how they add up through 2025, and month by month); then a simulation where you pick a battery, solar and planning
+case and watch a sample day play out for one home, with a table of every case's full-year saving.
 
 The site's headline is the best setup found in v0 (re-plan every 2 hours, 8-week forecast window), so its numbers
 are a little better than the v0 table below: £4,612 saved for 20 homes in 2025 (£19.23 per home per month),

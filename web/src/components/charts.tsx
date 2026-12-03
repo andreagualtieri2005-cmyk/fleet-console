@@ -7,13 +7,10 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  ErrorBar,
   Line,
   LineChart,
   ReferenceLine,
   ResponsiveContainer,
-  Scatter,
-  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
@@ -82,8 +79,8 @@ export function SavingRegretBars({
                 title={tooltipTitle ? tooltipTitle(row) : row.label}
                 rows={[
                   { name: "Saved", value: gbp(row.saving), color: "var(--plan)" },
-                  { name: "Missed (regret)", value: gbp(row.regret), color: "var(--regret)" },
-                  { name: "Possible", value: gbp(row.saving + row.regret) },
+                  { name: "Could also have saved", value: gbp(row.regret), color: "var(--regret)" },
+                  { name: "Perfect hindsight saved", value: gbp(row.saving + row.regret) },
                 ]}
               />
             );
@@ -111,55 +108,75 @@ export function SavingRegretBars({
   );
 }
 
-export type ValueRow = { key: string; label: string; value: number };
+export type RunningRow = { date: string } & Record<string, number | string>;
 
-/** One series as bars (e.g. the day's average import price). */
-export function ValueBars({
+/** First day of each month, for the running-bills x-axis ("2025-01-01" → ticks labelled "Jan"). */
+const monthTicks = (rows: RunningRow[]) => rows.map((r) => r.date).filter((d) => d.endsWith("-01"));
+/** A running total this little below £0 is drawn on a £0 axis. */
+const RUNNING_AXIS_SLACK_GBP = 100;
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Running totals over the year's days, one line per bill. */
+export function RunningBills({
   rows,
-  color,
-  format,
-  name,
-  height = 140,
-  onSelect,
-  selected,
+  lines,
+  height = 300,
 }: {
-  rows: ValueRow[];
-  color: string;
-  format: (v: number) => string;
-  name: string;
+  rows: RunningRow[];
+  lines: LineSpec[];
   height?: number;
-  onSelect?: (key: string) => void;
-  selected?: string | null;
 }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={rows} barCategoryGap={rows.length > 60 ? 0 : "20%"} margin={{ left: 8, right: 8 }}>
+      <LineChart data={rows} margin={{ left: 8, right: 8 }}>
         {grid}
-        <XAxis dataKey="label" tick={tick} {...axis} minTickGap={24} />
-        <YAxis tick={tick} {...axis} tickFormatter={format} width={64} />
-        <Tooltip
-          cursor={{ fill: "var(--grid)", opacity: 0.6 }}
-          content={({ active, payload }) =>
-            active && payload?.length ? (
-              <TooltipBox
-                title={(payload[0].payload as ValueRow).label}
-                rows={[{ name, value: format((payload[0].payload as ValueRow).value), color }]}
-              />
-            ) : null
-          }
+        <XAxis
+          dataKey="date"
+          tick={tick}
+          {...axis}
+          ticks={monthTicks(rows)}
+          interval={0}
+          tickFormatter={(d: string) => MONTHS_SHORT[Number(d.slice(5, 7)) - 1]}
         />
-        <Bar
-          dataKey="value"
-          fill={color}
-          isAnimationActive={false}
-          onClick={onSelect ? (_: unknown, i: number) => onSelect(rows[i].key) : undefined}
-          cursor={onSelect ? "pointer" : undefined}
-        >
-          {rows.map((r) => (
-            <Cell key={r.key} fillOpacity={selected && r.key !== selected ? 0.35 : 1} />
-          ))}
-        </Bar>
-      </BarChart>
+        <YAxis
+          tick={tick}
+          {...axis}
+          // Start at £0 unless a bill really goes below it (day 1 can sit a few pence under, from solar export).
+          domain={[(min: number) => (min > -RUNNING_AXIS_SLACK_GBP ? 0 : min), "auto"]}
+          allowDataOverflow
+          tickFormatter={(v: number) => `£${Math.round(v).toLocaleString("en-GB")}`}
+          width={64}
+        />
+        <Tooltip
+          cursor={{ stroke: "var(--axis)" }}
+          content={({ active, payload }) => {
+            if (!active || !payload?.length) return null;
+            const r = payload[0].payload as RunningRow;
+            const v = (k: string) => Number(r[k]);
+            return (
+              <TooltipBox
+                title={`By ${new Date(`${r.date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}`}
+                rows={[
+                  ...lines.map((l) => ({ name: l.name, value: gbp(v(l.key)), color: l.color })),
+                  { name: "Saved so far", value: gbp(v("noBattery") - v("plan")) },
+                ]}
+              />
+            );
+          }}
+        />
+        {lines.map((l) => (
+          <Line
+            key={l.key}
+            dataKey={l.key}
+            name={l.name}
+            stroke={l.color}
+            strokeWidth={2}
+            strokeDasharray={l.dashed ? "5 4" : undefined}
+            dot={false}
+            isAnimationActive={false}
+          />
+        ))}
+      </LineChart>
     </ResponsiveContainer>
   );
 }
@@ -236,64 +253,6 @@ export function HalfHourLines({
           />
         ))}
       </LineChart>
-    </ResponsiveContainer>
-  );
-}
-
-export type RangeRow = { name: string; mean: number; low: number; high: number; baseline?: boolean };
-
-/** One dot per setup (mean across fleets) with a line from the lowest to the highest fleet. */
-export function RangeDots({ rows, format }: { rows: RangeRow[]; format: (v: number) => string }) {
-  const data = rows.map((r, i) => ({ ...r, y: i, err: [r.mean - r.low, r.high - r.mean] }));
-  const lo = Math.min(...rows.map((r) => r.low));
-  const hi = Math.max(...rows.map((r) => r.high));
-  const step = 0.01; // ticks on whole percentage points
-  const domain = [Math.floor(lo / step) * step, Math.ceil(hi / step) * step];
-  return (
-    <ResponsiveContainer width="100%" height={rows.length * 48 + 40}>
-      <ScatterChart margin={{ left: 8, right: 24 }}>
-        <CartesianGrid stroke="var(--grid)" horizontal={false} />
-        <XAxis
-          type="number"
-          dataKey="mean"
-          domain={domain}
-          tickCount={Math.round((domain[1] - domain[0]) / step) + 1}
-          tick={tick}
-          {...axis}
-          tickFormatter={format}
-        />
-        <YAxis
-          type="category"
-          dataKey="name"
-          tick={tick}
-          {...axis}
-          width={190}
-          allowDuplicatedCategory={false}
-        />
-        <Tooltip
-          cursor={false}
-          content={({ active, payload }) => {
-            if (!active || !payload?.length) return null;
-            const r = payload[0].payload as RangeRow;
-            return (
-              <TooltipBox
-                title={r.name}
-                rows={[
-                  { name: "Average", value: format(r.mean), color: "var(--plan)" },
-                  { name: "Best fleet", value: format(r.low) },
-                  { name: "Worst fleet", value: format(r.high) },
-                ]}
-              />
-            );
-          }}
-        />
-        <Scatter data={data} fill="var(--plan)" isAnimationActive={false}>
-          <ErrorBar dataKey="err" direction="x" width={6} stroke="var(--plan)" strokeWidth={2} isAnimationActive={false} />
-          {data.map((d) => (
-            <Cell key={d.name} fill={d.baseline ? "var(--neutral)" : "var(--plan)"} />
-          ))}
-        </Scatter>
-      </ScatterChart>
     </ResponsiveContainer>
   );
 }
