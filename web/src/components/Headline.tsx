@@ -17,7 +17,7 @@ const BAR_GREY = "var(--bar)";
 
 export const RUNNING_LINES = [
   { key: "noBattery", name: "No battery", color: "var(--load)" },
-  { key: "plan", name: "With our battery", color: "var(--plan)" },
+  { key: "plan", name: "With my battery", color: "var(--plan)" },
   { key: "hindsight", name: "Perfect hindsight", color: "var(--hindsight)", dashed: true },
 ];
 
@@ -113,7 +113,7 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
   const rows = [
     { name: "No battery", value: bills.bill_no_battery_gbp, segments: [{ width: w(bills.bill_no_battery_gbp), color: BAR_GREY }] },
     {
-      name: "With our battery",
+      name: "With my battery",
       value: bills.bill_plan_gbp,
       segments: [
         { width: w(bills.bill_plan_gbp), color: BAR_GREY },

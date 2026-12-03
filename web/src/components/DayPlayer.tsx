@@ -29,7 +29,7 @@ const PRICE_LINES: LineSpec[] = [
   { key: "export", name: "Export price", color: "var(--price)", dashed: true, step: true },
 ];
 const SOC_LINES: LineSpec[] = [
-  { key: "actual", name: "Our plan", color: "var(--plan)" },
+  { key: "actual", name: "My plan", color: "var(--plan)" },
   { key: "hindsight", name: "Perfect hindsight", color: "var(--hindsight)" },
 ];
 const USE_LINES: LineSpec[] = [

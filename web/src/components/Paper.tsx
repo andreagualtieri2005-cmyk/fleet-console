@@ -21,12 +21,9 @@ export function Intro({ idx }: { idx: StaticIndex }) {
           <div className="space-y-16">
             <header className={`${READING_COLUMN} space-y-4`}>
               <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em] sm:text-[56px]">Fleet Console</h1>
-              <p className="text-[19px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
-                What {fleet.homes} home batteries saved in 2025
-              </p>
               <p className="pt-2 text-[18px] leading-relaxed text-ink-2">
                 A home battery on a half-hourly tariff can buy power when it is cheap and use it when it is dear, but it
-                has to plan a day ahead, before anyone knows what the home will use or how much the sun will shine. We
+                has to plan a day ahead, before anyone knows what the home will use or how much the sun will shine. I
                 simulated {fleet.homes} London homes through 2025 on real Octopus Agile prices and real weather.
                 Planning each day from simple forecasts, the batteries cut the homes&apos; energy bills from{" "}
                 {gbp(fleet.bill_no_battery_gbp)} to {gbp(fleet.bill_plan_gbp)}, a saving of {gbp(fleet.saving_gbp)}.
@@ -106,7 +103,7 @@ export function Intro({ idx }: { idx: StaticIndex }) {
                   battery&apos;s actual charge, so it can react when the home uses more than expected or a cloud passes
                   over. Finally the same optimiser runs once more, this time knowing the real day in advance. That is
                   perfect hindsight, the best any battery could have done. Each home-day therefore ends with three
-                  bills: without a battery, with our battery, and with perfect hindsight. The gap between the first two
+                  bills: without a battery, with my battery, and with perfect hindsight. The gap between the first two
                   is what the battery saved; the gap between the last two is what forecasting errors cost.
                 </p>
               </Prose>
