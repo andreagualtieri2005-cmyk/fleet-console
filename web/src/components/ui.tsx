@@ -17,7 +17,7 @@ export function Card({
   return (
     <section className="border-t-2 border-rule pt-4">
       {(label || title || note) && (
-        <div className={label ? "grid gap-x-6 md:grid-cols-[11rem_minmax(0,1fr)]" : ""}>
+        <div className={label ? `grid gap-x-6 ${LABEL_COLUMN}` : ""}>
           {label && <p className="text-sm font-bold">{label}</p>}
           <div>
             {title && <h2 className="text-[22px] font-bold leading-tight tracking-tight sm:text-[26px]">{title}</h2>}
@@ -28,6 +28,43 @@ export function Card({
       <div className={label || title || note ? "mt-6" : ""}>{children}</div>
     </section>
   );
+}
+
+/** Left column width shared by chapters and cards, so numbers, labels and text line up. */
+const LABEL_COLUMN = "md:grid-cols-[11rem_minmax(0,1fr)]";
+
+/** A numbered chapter of the page (like a paper's section): a heavier rule, the number in the left
+ *  column, title and lead on the right, then its content (cards or prose). */
+export function Chapter({
+  id,
+  number,
+  title,
+  lead,
+  children,
+}: {
+  id?: string;
+  number: string;
+  title: string;
+  lead?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section id={id} className="space-y-8 border-t-4 border-rule pt-6">
+      <div className={`grid gap-x-6 gap-y-2 ${LABEL_COLUMN}`}>
+        <p className="tabular text-[26px] font-bold leading-tight sm:text-[32px]">{number}</p>
+        <div>
+          <h2 className="text-[26px] font-bold leading-tight tracking-tight sm:text-[32px]">{title}</h2>
+          {lead && <div className="mt-3 max-w-3xl space-y-3 text-ink-2">{lead}</div>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Running text inside a chapter, in the right-hand column. */
+export function Prose({ children }: { children: ReactNode }) {
+  return <div className="max-w-3xl space-y-4 md:ml-[12.5rem]">{children}</div>;
 }
 
 /** Class for a button in a segmented choice: a pill, outlined, ink when selected. */

@@ -3,21 +3,23 @@
 import { Suspense } from "react";
 import { index } from "@/api/client";
 import { Results } from "@/components/Headline";
+import { Intro, Limitations } from "@/components/Paper";
 import { Simulation } from "@/components/Scenarios";
 import { Show } from "@/components/ui";
 import { useApi } from "@/lib/useApi";
 
-/** The whole site on one page: section 1 the main setup's results, section 2 the simulation. */
+/** The whole site on one page, read like a short paper: abstract, 1 problem, 2 data, 3 approach,
+ *  4 results (the main setup), 5 simulation (choose a case, watch a day), 6 limitations. */
 function OnePage() {
   const loaded = useApi("index", index);
   return (
     <Show loaded={loaded}>
       {(idx) => (
-        <div className="space-y-24">
+        <div className="space-y-20">
+          <Intro idx={idx} />
           <Results idx={idx} />
-          <section id="simulation" className="border-t-4 border-rule pt-10">
-            <Simulation idx={idx} />
-          </section>
+          <Simulation idx={idx} />
+          <Limitations />
         </div>
       )}
     </Show>

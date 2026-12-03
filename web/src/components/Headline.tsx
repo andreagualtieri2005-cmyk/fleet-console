@@ -1,12 +1,12 @@
 "use client";
 
-/** Section 1, results: the main setup's year for the 20 homes. The three bills, how they build up
- *  through the year, and what one home saved each month. Always the headline run (the scenario
- *  choices in section 2 do not change it). */
+/** Chapter 4, results: the main setup's year for the 20 homes. The three bills, how they build up
+ *  through the year, and what one home saved each month. Always the headline run (the case choices
+ *  in chapter 5 do not change it). */
 
 import { runData, type DayTotals, type GroupTotals, type MonthTotals, type StaticIndex } from "@/api/client";
 import { RunningBills, SavingRegretBars } from "@/components/charts";
-import { Card, Key, Show } from "@/components/ui";
+import { Card, Chapter, Key, Prose, Show } from "@/components/ui";
 import { gbp, monthName } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 
@@ -31,41 +31,42 @@ export function Results({ idx }: { idx: StaticIndex }) {
       {(s) => {
         const fleet = s.groups[0];
         return (
-          <div className="space-y-14">
-            <header className="space-y-4">
-              <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em] sm:text-[56px]">Fleet Console</h1>
-              <p className="text-[19px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
-                What {fleet.homes} home batteries saved in 2025
-              </p>
-              <p className="max-w-3xl text-ink-2">
-                {fleet.homes} London homes, each with a battery and half of them with solar panels, run every day of 2025
-                on real Octopus Agile prices and real weather. Each day the battery is planned from forecasts, then
-                meets what really happened. <strong className="text-ink">Perfect hindsight</strong> is the best the
-                battery could have done had it known the day in advance: the gap to it is what forecast errors cost.
-              </p>
-            </header>
-
-            <Card label="The year" title="What the 20 homes paid" note="All homes together, energy only (no standing charge).">
+          <Chapter
+            number="4"
+            title="Results"
+            lead={`The main setup: the ${fleet.homes} homes above, each battery re-planning every 2 hours, over all ${run.days} days of 2025.`}
+          >
+            <Card
+              label="4.1"
+              title="What the 20 homes paid"
+              note="All homes together over the year, energy only (no standing charge). The blue part of each bar is what the battery saved; the pale part is what perfect hindsight would have saved on top."
+            >
               <ThreeBills bills={fleet} />
             </Card>
 
             <Card
-              label="Through the year"
+              label="4.2"
               title="The bills adding up, day by day"
-              note="What the 20 homes had paid so far on each day of 2025. The gap between the grey and blue lines is what the battery saved; the gap down to the dashed line is what perfect hindsight would have saved on top."
+              note="The same three bills, adding up day by day. The gap between the grey and blue lines is what the battery has saved so far; the gap down to the dashed line is what perfect hindsight would have saved on top. In summer the blue line barely climbs: solar exports pay for most of what the homes buy."
             >
               <Key items={RUNNING_LINES} />
               <Show loaded={days}>{(d) => <RunningBills rows={running(d)} lines={RUNNING_LINES} />}</Show>
             </Card>
 
             <Card
-              label="Month by month"
+              label="4.3"
               title="What one home saved each month"
-              note="Averaged over the 20 homes. The pale part on top is what perfect hindsight would have saved as well."
+              note="Averaged over the 20 homes. Savings follow the price swings more than the seasons: they peak when the gap between cheap and expensive half-hours is widest, as in January's cold, still spell, when evening prices hit the 100p cap."
             >
               <Show loaded={months}>{(m) => <Months months={m} homes={fleet.homes} />}</Show>
             </Card>
-          </div>
+            <Prose>
+              <p>
+                A year of totals hides what the battery actually does from one half-hour to the next. The simulation
+                below lets you watch it, and change the setup.
+              </p>
+            </Prose>
+          </Chapter>
         );
       }}
     </Show>

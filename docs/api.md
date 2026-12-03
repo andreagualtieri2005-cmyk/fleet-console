@@ -82,10 +82,14 @@ into the API's row shapes, so components keep the generated types.
 
 One page (`/`, `web/src/app/page.tsx`); old `/scenarios` and `/explore` links redirect to it (`web/next.config.ts`).
 
-| Section | Shows |
+The page reads like a short paper, in numbered chapters (`Chapter` in `ui.tsx`):
+
+| Chapter | Shows |
 |---|---|
-| 1. Results (`Headline.tsx`) | Always the headline run: the three bills for the 20 homes over 2025 (no battery, with our battery, perfect hindsight), what the battery saved and what perfect hindsight would have saved, the bills' running totals day by day, and what one home saved each month (with the extra perfect hindsight would have saved) |
-| 2. Simulation (`Scenarios.tsx`, `DayPlayer.tsx`), `?s={id}&day=…&home=…` | Pick a case (battery, solar, planning); "Watch a day" plays a sample day half-hour by half-hour for one home (picked with a toggle): its battery and a solar / grid / home / battery flow diagram beside the price, battery and use charts, drawn up to the clock; a heatmap of every case's full-year saving for the 20 homes, the chosen one outlined (cases change only through the buttons) |
+| Title and abstract, 1 The problem, 2 The data, 3 The approach (`Paper.tsx`) | The question, the four data sources, the daily loop (forecast, plan, run, hindsight, score) as five boxes, the forecasts, the optimiser and the three bills. The abstract's figures come from the headline run |
+| 4 Results (`Headline.tsx`) | Always the headline run: 4.1 the three bills for the 20 homes over 2025, 4.2 their running totals day by day, 4.3 what one home saved each month (with the extra perfect hindsight would have saved) |
+| 5 Simulation (`Scenarios.tsx`, `DayPlayer.tsx`), `?s={id}&day=…&home=…` | 5.1 pick a case (battery, solar, planning); 5.2 "Watch a day": a sample day half-hour by half-hour for one home (picked with a toggle), its battery and a solar / grid / home / battery flow diagram beside the price, battery and use charts, drawn up to the clock; 5.3 a heatmap of every case's full-year saving for the 20 homes, the chosen one outlined (cases change only through the buttons) |
+| 6 Limitations (`Paper.tsx`) | Price-taker homes, the simplified battery, one weather location, 2013 households, simple forecasts |
 
 No "Show as table" folds: every chart's key numbers are in text next to it.
 

@@ -1,6 +1,6 @@
 "use client";
 
-/** Section 2, simulation: pick a battery, a solar share and a planning setup, watch a sample day play
+/** Chapter 5, simulation: pick a battery, a solar share and a planning setup, watch a sample day play
  *  out for one home, and see every case's full year in one table (the chosen one outlined).
  *  Every scenario is the same 20 homes over 2025; only the chosen settings differ.
  *  State lives in the URL (?s=…&day=…&home=…), so any view can be shared. */
@@ -8,7 +8,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ScenarioRun, StaticIndex } from "@/api/client";
 import { DayPlayer } from "@/components/DayPlayer";
-import { Card, ErrorBox, segment } from "@/components/ui";
+import { Card, Chapter, ErrorBox, segment } from "@/components/ui";
 import { batteryName, gbp, policyName, scenarioName, solarName } from "@/lib/format";
 
 /** What the whole fleet saved over the year: the number section 1 shows for the main setup. */
@@ -56,31 +56,27 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
   };
 
   return (
-    <div className="space-y-14">
-      <header className="space-y-4">
-        <h2 className="text-[28px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[40px]">
-          Simulation: watch a battery work
-        </h2>
-        <p className="max-w-3xl text-ink-2">
-          Choose the battery, how many homes have solar and how the battery plans, then play one of three telling days
-          of 2025 half-hour by half-hour. Every case is the same {scenario.summary.groups[0].homes} homes on the same
-          prices and weather, so any difference comes from your choices alone.
+    <Chapter
+      id="simulation"
+      number="5"
+      title="Simulation: watch a battery work"
+      lead={
+        <p>
+          Pick a case: the battery&apos;s size, how many homes have solar, and whether the battery plans once a day or
+          re-plans every 2 hours. All 24 cases use the same {scenario.summary.groups[0].homes} homes, prices and weather,
+          so any difference comes from your choices alone. Then play one of three telling days of 2025, half-hour by
+          half-hour.
         </p>
-        <p className="max-w-3xl text-sm text-ink-2">
-          The homes buy and sell at 2025&apos;s prices without changing them, which is fair for a small fleet. If every
-          home in the country had solar and a battery, midday and export prices would fall and the gap between cheap and
-          expensive half-hours would narrow, so each home would save less than shown here, and earn much less from
-          exports.
-        </p>
-      </header>
-
-      <Card title="Choose a case">
+      }
+    >
+      <Card label="5.1" title="Choose a case">
         <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
       </Card>
 
       <Card
+        label="5.2"
         title="Watch a day"
-        note="Play a day half-hour by half-hour: the battery charges when power is cheap or the sun shines, and discharges when power is dear. Change the case while it plays to see the same moment with different settings. Times in London time."
+        note="The battery charges when power is cheap or the sun shines, and discharges when power is dear. The diagram shows where each half-hour's energy comes from and goes to (solar serves the home first, then the battery, then the grid). Change the case while it plays to see the same moment with different settings. Times in London time."
       >
         <DayPlayer
           idx={idx}
@@ -93,12 +89,13 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
       </Card>
 
       <Card
+        label="5.3"
         title="Every case over the whole of 2025"
         note="What the 20 homes saved together in the full year, for each battery, solar and planning choice. Stronger colour means more. The outlined cell is the case you chose above."
       >
         <Overview all={all} current={scenario} />
       </Card>
-    </div>
+    </Chapter>
   );
 }
 

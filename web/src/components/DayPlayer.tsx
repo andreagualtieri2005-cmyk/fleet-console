@@ -239,7 +239,7 @@ function Day({
           <div>
             <h3 className="text-sm font-bold">Energy in {home}&apos;s battery (kWh, end of each half-hour)</h3>
             <Key items={SOC_LINES} />
-            <HalfHourLines rows={rows} lines={SOC_LINES} unit="kWh" syncId={sync} height={170} yMax={capacity} now={now} />
+            <HalfHourLines rows={rows} lines={SOC_LINES} unit="kWh" syncId={sync} height={170} yMax={Math.ceil(capacity)} now={now} />
           </div>
           <div>
             <h3 className="text-sm font-bold">What {home} used{hasSolar ? " and made" : ""} (kWh per half-hour)</h3>
