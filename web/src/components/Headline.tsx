@@ -1,13 +1,15 @@
 "use client";
 
-/** Chapter 4, results: the main setup's year for the 20 homes. The three bills, how they build up
+/** "What happened in 2025", the results: the main setup's year for the 20 homes. The three bills, how they build up
  *  through the year, and what one home saved each month. Always the headline run (the case choices
- *  in chapter 5 do not change it). */
+ *  in the simulation do not change it). */
 
 import { runData, type DayTotals, type GroupTotals, type MonthTotals, type StaticIndex } from "@/api/client";
 import { RunningBills, SavingRegretBars } from "@/components/charts";
-import { Card, Chapter, Key, Prose, Show } from "@/components/ui";
+import { Key, Prose, Section, Show } from "@/components/ui";
 import { gbp, monthName } from "@/lib/format";
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 import { useApi } from "@/lib/useApi";
 
 /** The part of a bill that is paid either way: a quiet grey, so saving and regret stand out. */
@@ -31,42 +33,61 @@ export function Results({ idx }: { idx: StaticIndex }) {
       {(s) => {
         const fleet = s.groups[0];
         return (
-          <Chapter
-            number="4"
-            title="Results"
-            lead={`The main setup: the ${fleet.homes} homes above, each battery re-planning every 2 hours, over all ${run.days} days of 2025.`}
-          >
-            <Card
-              label="4.1"
-              title="What the 20 homes paid"
-              note="All homes together over the year, energy only (no standing charge). The blue part of each bar is what the battery saved; the pale part is what perfect hindsight would have saved on top."
-            >
-              <ThreeBills bills={fleet} />
-            </Card>
-
-            <Card
-              label="4.2"
-              title="The bills adding up, day by day"
-              note="The same three bills, adding up day by day. The gap between the grey and blue lines is what the battery has saved so far; the gap down to the dashed line is what perfect hindsight would have saved on top. In summer the blue line barely climbs: solar exports pay for most of what the homes buy."
-            >
-              <Key items={RUNNING_LINES} />
-              <Show loaded={days}>{(d) => <RunningBills rows={running(d)} lines={RUNNING_LINES} />}</Show>
-            </Card>
-
-            <Card
-              label="4.3"
-              title="What one home saved each month"
-              note="Averaged over the 20 homes. Savings follow the price swings more than the seasons: they peak when the gap between cheap and expensive half-hours is widest, as in January's cold, still spell, when evening prices hit the 100p cap."
-            >
-              <Show loaded={months}>{(m) => <Months months={m} homes={fleet.homes} />}</Show>
-            </Card>
+          <Section title="What happened in 2025">
             <Prose>
               <p>
-                A year of totals hides what the battery actually does from one half-hour to the next. The simulation
-                below lets you watch it, and change the setup.
+                Over the whole year, with every battery re-planning every two hours, the {fleet.homes} homes would have
+                paid {gbp(fleet.bill_no_battery_gbp)} for their electricity without batteries. With them they paid{" "}
+                {gbp(fleet.bill_plan_gbp)}, a saving of {gbp(fleet.saving_gbp)}. Had every battery known each day in
+                advance, the bill would have been {gbp(fleet.bill_hindsight_gbp)}: forecasting errors cost{" "}
+                {gbp(fleet.regret_gbp)} of the {gbp(fleet.saving_gbp + fleet.regret_gbp)} that was possible. These are
+                energy costs only, without the standing charge.
               </p>
             </Prose>
-          </Chapter>
+            <ThreeBills bills={fleet} />
+
+            <Prose>
+              <p>
+                The saving builds up steadily rather than arriving on a few lucky days. Adding up the three bills day by
+                day shows it: the gap between the grey and blue lines is what the batteries have saved so far, and the
+                gap down to the dashed line is what perfect hindsight would have saved on top. In summer the blue line
+                hardly climbs at all, because solar exports pay for most of what the homes buy.
+              </p>
+            </Prose>
+            <div>
+              <Key items={RUNNING_LINES} />
+              <Show loaded={days}>{(d) => <RunningBills rows={running(d)} lines={RUNNING_LINES} />}</Show>
+            </div>
+
+            <Show loaded={months}>
+              {(m) => {
+                const best = m.reduce((a, x) => (x.saving_gbp > a.saving_gbp ? x : a), m[0]);
+                return (
+                  <>
+                    <Prose>
+                      <p>
+                        Month by month, the savings follow the swings in price more than the seasons. The best month was{" "}
+                        {MONTH_NAMES[best.month - 1]}, when one home saved {gbp(best.saving_gbp / fleet.homes)} on
+                        average
+                        {best.month === 1
+                          ? ": a cold, still spell pushed evening prices up to the 100p cap, so every kilowatt-hour moved from the night to the evening was worth more"
+                          : ""}
+                        . The pale part of each bar is what perfect hindsight would have saved as well.
+                      </p>
+                    </Prose>
+                    <Months months={m} homes={fleet.homes} />
+                  </>
+                );
+              }}
+            </Show>
+
+            <Prose>
+              <p>
+                Totals like these hide what a battery actually does from one half-hour to the next. That is what the
+                simulation below shows.
+              </p>
+            </Prose>
+          </Section>
         );
       }}
     </Show>
@@ -116,7 +137,7 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
           <div key={r.name} className="grid items-center gap-x-6 gap-y-1 sm:grid-cols-[11rem_1fr] md:grid-cols-[13rem_1fr]">
             <div>
               <div className="text-sm text-ink-2">{r.name}</div>
-              <div className="tabular text-[26px] font-bold tracking-tight">{gbp(r.value)}</div>
+              <div className="tabular text-[26px] font-semibold tracking-tight">{gbp(r.value)}</div>
             </div>
             <div className="flex h-6" aria-hidden>
               {r.segments.map((seg, i) => (
@@ -125,16 +146,6 @@ function ThreeBills({ bills }: { bills: GroupTotals }) {
             </div>
           </div>
         ))}
-      </div>
-      <div className="mt-6 flex flex-col gap-1 text-lg sm:flex-row sm:gap-8">
-        <p>
-          <span className="mr-1.5 inline-block h-3 w-3" style={{ background: "var(--plan)" }} />
-          The battery saved <strong className="tabular">{gbp(bills.saving_gbp)}</strong>
-        </p>
-        <p>
-          <span className="mr-1.5 inline-block h-3 w-3" style={{ background: "var(--regret)" }} />
-          Perfect hindsight would have saved <strong className="tabular">{gbp(bills.saving_gbp + bills.regret_gbp)}</strong>
-        </p>
       </div>
     </div>
   );

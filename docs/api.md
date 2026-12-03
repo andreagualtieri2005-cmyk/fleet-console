@@ -82,14 +82,15 @@ into the API's row shapes, so components keep the generated types.
 
 One page (`/`, `web/src/app/page.tsx`); old `/scenarios` and `/explore` links redirect to it (`web/next.config.ts`).
 
-The page reads like a short paper, in numbered chapters (`Chapter` in `ui.tsx`):
+The page reads as a short article: plain section headings (`Section` in `ui.tsx`) and running text (`Prose`)
+that introduces each chart in a sentence, with no numbered chapters, sub-titles or bold lead-ins.
 
-| Chapter | Shows |
+| Section | Shows |
 |---|---|
-| Title and abstract, 1 The problem, 2 The data, 3 The approach (`Paper.tsx`) | The question, the four data sources, the daily loop (forecast, plan, run, hindsight, score) as five boxes, the forecasts, the optimiser and the three bills. The abstract's figures come from the headline run |
-| 4 Results (`Headline.tsx`) | Always the headline run: 4.1 the three bills for the 20 homes over 2025, 4.2 their running totals day by day, 4.3 what one home saved each month (with the extra perfect hindsight would have saved) |
-| 5 Simulation (`Scenarios.tsx`, `DayPlayer.tsx`), `?s={id}&day=…&home=…` | 5.1 pick a case (battery, solar, planning); 5.2 "Watch a day": a sample day half-hour by half-hour for one home (picked with a toggle), its battery and a solar / grid / home / battery flow diagram beside the price, battery and use charts, drawn up to the clock; 5.3 a heatmap of every case's full-year saving for the 20 homes, the chosen one outlined (cases change only through the buttons) |
-| 6 Limitations (`Paper.tsx`) | Price-taker homes, the simplified battery, one weather location, 2013 households, simple forecasts |
+| Title and summary, The problem, The data, The approach (`Paper.tsx`) | The question, the data sources, the daily loop (forecast, plan, run, hindsight, score) as five small boxes, and the forecasts, optimiser and three bills in prose. Figures in the text come from the headline run |
+| What happened in 2025 (`Headline.tsx`) | Always the headline run: the three bills for the 20 homes, their running totals day by day, and what one home saved each month (the best month named in the text) |
+| Watch a battery work (`Scenarios.tsx`, `DayPlayer.tsx`), `?s={id}&day=…&home=…` | The case buttons (battery, solar, planning); a sample day half-hour by half-hour for one home (picked with a toggle), its battery and a solar / grid / home / battery flow diagram beside the price, battery and use charts, drawn up to the clock; a heatmap of every case's full-year saving for the 20 homes, the chosen one outlined (cases change only through the buttons) |
+| What the simulation leaves out (`Paper.tsx`) | Price-taker homes, the simplified battery, one weather location, 2013 households, simple forecasts |
 
 No "Show as table" folds: every chart's key numbers are in text next to it.
 

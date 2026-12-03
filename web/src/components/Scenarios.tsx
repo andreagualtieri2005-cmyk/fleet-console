@@ -1,6 +1,6 @@
 "use client";
 
-/** Chapter 5, simulation: pick a battery, a solar share and a planning setup, watch a sample day play
+/** "Watch a battery work", the simulation: pick a battery, a solar share and a planning setup, watch a sample day play
  *  out for one home, and see every case's full year in one table (the chosen one outlined).
  *  Every scenario is the same 20 homes over 2025; only the chosen settings differ.
  *  State lives in the URL (?s=…&day=…&home=…), so any view can be shared. */
@@ -8,7 +8,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ScenarioRun, StaticIndex } from "@/api/client";
 import { DayPlayer } from "@/components/DayPlayer";
-import { Card, Chapter, ErrorBox, segment } from "@/components/ui";
+import { ErrorBox, Prose, Section, segment } from "@/components/ui";
 import { batteryName, gbp, policyName, scenarioName, solarName } from "@/lib/format";
 
 /** What the whole fleet saved over the year: the number section 1 shows for the main setup. */
@@ -55,47 +55,46 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
     router.replace(`${pathname}?${p.toString()}`, { scroll: false });
   };
 
+  const homes = scenario.summary.groups[0].homes;
   return (
-    <Chapter
-      id="simulation"
-      number="5"
-      title="Simulation: watch a battery work"
-      lead={
+    <Section id="simulation" title="Watch a battery work">
+      <Prose>
         <p>
-          Pick a case: the battery&apos;s size, how many homes have solar, and whether the battery plans once a day or
-          re-plans every 2 hours. All 24 cases use the same {scenario.summary.groups[0].homes} homes, prices and weather,
-          so any difference comes from your choices alone. Then play one of three telling days of 2025, half-hour by
-          half-hour.
+          Here you can change the setup and watch what happens. Choose the size of the batteries, how many of the homes
+          have solar panels, and whether each battery plans once a day or re-plans every two hours. All 24 combinations
+          use the same {homes} homes, prices and weather, so any difference comes from your choice alone.
         </p>
-      }
-    >
-      <Card label="5.1" title="Choose a case">
-        <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
-      </Card>
+      </Prose>
+      <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
 
-      <Card
-        label="5.2"
-        title="Watch a day"
-        note="The battery charges when power is cheap or the sun shines, and discharges when power is dear. The diagram shows where each half-hour's energy comes from and goes to (solar serves the home first, then the battery, then the grid). Change the case while it plays to see the same moment with different settings. Times in London time."
-      >
-        <DayPlayer
-          idx={idx}
-          scenario={scenario}
-          day={day}
-          home={home}
-          onDay={(d) => go({ day: d })}
-          onHome={(h) => go({ home: h })}
-        />
-      </Card>
+      <Prose>
+        <p>
+          Then pick one of three telling days of 2025 and press play: a winter day when evening prices spiked, a spring
+          day when afternoon prices fell below zero, and the sunniest day of the year. The battery on the left fills and
+          empties half-hour by half-hour, the diagram beneath it shows where its energy comes from and goes to (solar
+          serves the home first, then the battery, then the grid), and the charts on the right draw the day as it
+          unfolds. You can follow any of the {homes} homes, and change the setup while the day plays to see the same
+          moment with different choices. Times are London time.
+        </p>
+      </Prose>
+      <DayPlayer
+        idx={idx}
+        scenario={scenario}
+        day={day}
+        home={home}
+        onDay={(d) => go({ day: d })}
+        onHome={(h) => go({ home: h })}
+      />
 
-      <Card
-        label="5.3"
-        title="Every case over the whole of 2025"
-        note="What the 20 homes saved together in the full year, for each battery, solar and planning choice. Stronger colour means more. The outlined cell is the case you chose above."
-      >
-        <Overview all={all} current={scenario} />
-      </Card>
-    </Chapter>
+      <Prose>
+        <p>
+          Finally, the table shows what the {homes} homes saved together over the whole of 2025 in every combination,
+          with your choice outlined; the stronger the colour, the bigger the saving. Bigger batteries save more, solar
+          adds a little, and re-planning every two hours beats planning once a day in every case.
+        </p>
+      </Prose>
+      <Overview all={all} current={scenario} />
+    </Section>
   );
 }
 
