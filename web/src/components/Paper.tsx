@@ -135,8 +135,21 @@ export function Limitations() {
           when and how much many homes use, and bank holidays do not line up between the two years.
         </p>
         <p>
-          Finally, the forecasts are deliberately simple. A better forecaster would close part of the gap to perfect
-          hindsight, which makes it the natural next step.
+          The forecasts are deliberately simple, and they are where I would go next. I would start by measuring how
+          much of the gap to hindsight comes from the household forecast and how much from the sunshine forecast, by
+          handing the planner one of them perfectly. The household forecast lags the seasons, expecting too much use in
+          spring, so I would scale it by the latest trend and then try a model trained on all the homes together, using
+          temperature, daylight and holidays. Since expecting too much turned out to be the cheaper mistake, I would
+          judge each forecaster by the money it loses rather than by its accuracy, and try aiming slightly high on
+          purpose. For sunshine, I would correct the weather model&apos;s habitual errors and give each re-plan the
+          latest forecast rather than yesterday&apos;s.
+        </p>
+        <p>
+          The planner itself could hedge. Instead of trusting a single forecast, it would look for the plan that does
+          best across many plausible days, value the energy left in the battery at night by tomorrow&apos;s prices, and
+          re-plan every half-hour rather than every two hours. A more honest battery, one that slows down when nearly
+          full, leaks charge and wears out, would lower the savings but make them more believable. A model of how
+          prices respond when many homes have batteries would show whether those savings survive at scale.
         </p>
       </Prose>
     </Section>
