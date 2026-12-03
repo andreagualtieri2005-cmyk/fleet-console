@@ -8,8 +8,11 @@ Reads the headline and baseline runs from `outputs/` and the scenario grid from
     index.json                                  StaticIndex: headline, comparison, scenarios
     runs/<id>/summary.json, months.json,        as GET /runs/<id>/summary, /months, /days,
              days.json, homes.json              /homes
-    runs/<id>/day-homes/<YYYY-MM>.json          {date: every home's bills, as columns}
     runs/<id>/sample-days/<date>.json           {home id: HomeDay} on each sample day
+
+and, only with `export_explorer_files` (no page reads them since the site became one page):
+
+    runs/<id>/day-homes/<YYYY-MM>.json          {date: every home's bills, as columns}
     runs/<id>/home-days/<home>/<YYYY-MM>.json   {date: HomeDay}, headline and baseline only
 
 Shapes are the API models, except that tables of rows (a day's homes, a HomeDay's slots) are
@@ -105,10 +108,12 @@ def export_run(
     out: Path,
     sample_days: Iterable[date],
     full_detail: bool,
+    day_homes: bool,
     timezone: str,
     decimals: int,
 ) -> None:
-    """Every file of one run under `out/runs/<id>/`."""
+    """Every file of one run under `out/runs/<id>/`; `day_homes` and `full_detail` add the
+    explorer's files (every home's bills per day; every half-hour of every day)."""
     folder = out / "runs" / info.id
     write_json(folder / "summary.json", views.run_summary(info, run.summary), decimals)
     write_json(folder / "months.json", views.months(run, None), decimals)
@@ -121,7 +126,7 @@ def export_run(
     for day in days:
         by_month.setdefault(_month(day), []).append(day)
 
-    for month, month_days in by_month.items():
+    for month, month_days in by_month.items() if day_homes else []:
         write_json(
             folder / "day-homes" / f"{month}.json",
             {d.isoformat(): columns(_json(views.day_homes(run, d))) for d in month_days},
@@ -192,14 +197,16 @@ def export(
     shutil.rmtree(out, ignore_errors=True)
     decimals, timezone = config.export_decimals, config.timezone
     sample_days = list(config.scenario_sample_days)
+    explorer = config.export_explorer_files
     runs, full = [], []
     for info in [headline.run, headline.baseline]:
         if info is None:
             continue
         run = load_run(settings.results_dir / info.id)
-        export_run(run, info, out, sample_days, True, timezone, decimals)
+        export_run(run, info, out, sample_days, explorer, explorer, timezone, decimals)
         runs.append(info)
-        full.append(info.id)
+        if explorer:
+            full.append(info.id)
 
     grid = []
     for scenario in scenarios(config):
@@ -207,7 +214,7 @@ def export(
             continue
         run = load_run(config.scenarios_dir / scenario.id)
         info = views.run_info(scenario.id, run.config, run.summary)
-        export_run(run, info, out, sample_days, False, timezone, decimals)
+        export_run(run, info, out, sample_days, False, explorer, timezone, decimals)
         runs.append(info)
         grid.append(_scenario_run(scenario, info, run.summary))
 

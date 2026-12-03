@@ -114,6 +114,10 @@ class SimConfig:
     # (3 decimals: 1 Wh, 0.001p and £0.001, below anything a chart or table shows).
     export_dir: Path = Path("web/public/data")
     export_decimals: int = 3
+    # Also write the files only a day-by-day explorer reads: every home's bills on every day
+    # (`day-homes/`) and every half-hour of the headline and baseline runs (`home-days/`), ~85 MB.
+    # Off since the site became one page (2026-12-03); the runs in outputs/ keep all of it.
+    export_explorer_files: bool = False
 
     # --- Low Carbon London consumption ---
     lcl_download_url: str = (

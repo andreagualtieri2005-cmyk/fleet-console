@@ -11,7 +11,6 @@ export type MonthTotals = S["MonthTotals"];
 export type DayTotals = S["DayTotals"];
 export type Homes = S["Homes"];
 export type Home = S["Home"];
-export type HomeDayTotals = S["HomeDayTotals"];
 export type HomeDay = S["HomeDay"];
 export type Slot = S["Slot"];
 export type Headline = S["Headline"];
@@ -72,11 +71,6 @@ const homeDayRows = (d: ColumnHomeDay): HomeDay => ({ ...d, slots: rows<Slot>(d.
 /** The export's index: headline, comparison, scenarios and which views exist. */
 export const index = () => file<StaticIndex>("/index.json");
 
-/** Which days of a run have half-hours: every day, or only the sample days. */
-export function halfHourDays(idx: StaticIndex, runId: string): "all" | string[] {
-  return idx.full_detail.includes(runId) ? "all" : idx.sample_days;
-}
-
 /** Every view of one run, read from its files. */
 export function runData(runId: string) {
   const base = `/runs/${encodeURIComponent(runId)}`;
@@ -85,29 +79,10 @@ export function runData(runId: string) {
     months: () => file<MonthTotals[]>(`${base}/months.json`),
     days: () => file<DayTotals[]>(`${base}/days.json`),
     homes: () => file<Homes>(`${base}/homes.json`),
-    dayHomes: async (day: string): Promise<HomeDayTotals[]> => {
-      const month = await file<Record<string, Columns>>(`${base}/day-homes/${day.slice(0, 7)}.json`);
-      if (!month[day]) throw new ApiError(404, [`No ${day} in this run.`]);
-      return rows<HomeDayTotals>(month[day]);
-    },
     /** Every home's half-hours on one sample day (scenario runs only), keyed by home id. */
     sampleDay: async (day: string): Promise<Record<string, HomeDay>> => {
       const homes = await file<Record<string, ColumnHomeDay>>(`${base}/sample-days/${day}.json`);
       return Object.fromEntries(Object.entries(homes).map(([home, d]) => [home, homeDayRows(d)]));
-    },
-    homeDay: async (home: string, day: string): Promise<HomeDay> => {
-      const days = halfHourDays(await index(), runId);
-      let found: ColumnHomeDay | undefined;
-      if (days === "all") {
-        const month = await file<Record<string, ColumnHomeDay>>(`${base}/home-days/${home}/${day.slice(0, 7)}.json`);
-        found = month[day];
-      } else if (days.includes(day)) {
-        found = (await file<Record<string, ColumnHomeDay>>(`${base}/sample-days/${day}.json`))[home];
-      } else {
-        throw new ApiError(404, ["Half-hours for this scenario are kept on the sample days only."]);
-      }
-      if (!found) throw new ApiError(404, [`No half-hours for home ${home} on ${day}.`]);
-      return homeDayRows(found);
     },
   };
 }

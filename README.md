@@ -130,7 +130,7 @@ make sandbox-data  # 2025 prices and weather in one local file, for the local sa
 make api        # local only: saved runs and the sandbox at http://localhost:8000 (the site doesn't use it)
 make web-setup  # install the web app's packages (Node 20+), once
 make scenarios  # the scenario grid: 24 full-year runs, 6 at a time (~45 min, resumable)
-make export     # the runs as static JSON for the web app (web/public/data, ~97 MB)
+make export     # the runs as static JSON for the web app (web/public/data, ~10 MB)
 make web        # the web app at http://localhost:3000, reading the static export
 make test       # full test suite (~490 tests), no network needed
 ```

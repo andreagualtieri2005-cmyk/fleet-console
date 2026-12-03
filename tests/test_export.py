@@ -89,14 +89,16 @@ def test_index_lists_headline_baseline_and_scenarios(setup, api: TestClient) -> 
     index = StaticIndex.model_validate(read(out / "index.json"))
     headline = api.get("/headline").json()
     assert index.headline.run.id == headline["run"]["id"]
-    assert index.full_detail == [headline["run"]["id"], headline["baseline"]["id"]]
+    assert index.full_detail == []  # explorer files are off by default
     assert [s.id for s in index.scenarios] == [
         "battery-mixed_solar-100_follow_plan",
         "battery-5kwh_solar-100_follow_plan",
     ]
     assert index.scenarios[1].battery_capacity_kwh == 5.0
     assert index.scenarios[0].battery_capacity_kwh is None
-    assert {r.id for r in index.runs} == set(index.full_detail) | {s.id for s in index.scenarios}
+    assert {r.id for r in index.runs} == {headline["run"]["id"], headline["baseline"]["id"]} | {
+        s.id for s in index.scenarios
+    }
     assert index.sample_days == [END]
     assert index.comparison is not None
     assert read(out / "index.json")["comparison"] == rounded(
@@ -112,6 +114,19 @@ def test_run_files_match_the_api(setup, api: TestClient) -> None:
         assert read(folder / f"{name}.json") == rounded(
             api.get(f"/runs/{run_id}/{name}").json(), DECIMALS
         )
+    assert read(folder / "sample-days" / f"{END}.json")["H1"]["date"] == END.isoformat()
+    assert not (folder / "day-homes").exists()
+    assert not (folder / "home-days").exists()
+
+
+def test_explorer_files_on_request(setup, api: TestClient, tmp_path: Path) -> None:
+    settings, config, _ = setup
+    out = tmp_path / "data"
+    index = export(settings, replace(config, export_explorer_files=True), out)
+    headline = api.get("/headline").json()
+    assert index.full_detail == [headline["run"]["id"], headline["baseline"]["id"]]
+    run_id = headline["run"]["id"]
+    folder = out / "runs" / run_id
     for day in [START, END]:  # March and April: one file per month
         month = read(folder / "day-homes" / f"{day:%Y-%m}.json")
         assert list(month) == [day.isoformat()]

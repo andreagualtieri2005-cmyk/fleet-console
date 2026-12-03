@@ -64,14 +64,15 @@ runs in `outputs/` and the scenario grid in `outputs/scenarios/` (`make scenario
 |---|---|
 | `index.json` | `StaticIndex`: headline + baseline (as `GET /headline`), fleet comparison (as `GET /comparisons/fleets`), every exported run, which runs have every home-day's half-hours, the sample days, and the scenarios (battery, solar share, policy, period totals) |
 | `runs/{id}/summary.json`, `months.json`, `days.json`, `homes.json` | As `GET /runs/{id}/summary`, `/months`, `/days`, `/homes` |
-| `runs/{id}/day-homes/{YYYY-MM}.json` | `{date: every home's bills}` for one month, as columns |
+| `runs/{id}/day-homes/{YYYY-MM}.json` | `{date: every home's bills}` for one month, as columns. Only with `export_explorer_files` |
 | `runs/{id}/sample-days/{date}.json` | `{home id: HomeDay}` on each sample day, every run |
-| `runs/{id}/home-days/{home}/{YYYY-MM}.json` | `{date: HomeDay}` for one home and month: headline and baseline only |
+| `runs/{id}/home-days/{home}/{YYYY-MM}.json` | `{date: HomeDay}` for one home and month: headline and baseline only. Only with `export_explorer_files` |
 
 - Tables of rows are written as columns (`{field: [values]}`), a day's homes and a HomeDay's `slots`, ~4x smaller
   than repeating field names; floats keep `export_decimals` (3).
 - Scenario ids name the setting: `battery-{mixed|5kwh|9.5kwh|13.5kwh}_solar-{0|50|100}_{follow_plan|replan}`.
-- Sizes: ~0.8 MB per scenario, ~38 MB per full-detail run (served compressed, ~35 KB per home-month file).
+- Sizes: ~0.4 MB per run, ~10 MB in all. `export_explorer_files` (`engine/config.py`, off since the site became
+  one page) adds the explorer's files: ~37 MB per full-detail run, ~85 MB in all.
 
 ## Web app (`web/`)
 Next.js app over the static export: no API needed. `make web-setup` once, `make export` (or
