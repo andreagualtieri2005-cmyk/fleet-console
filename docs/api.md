@@ -83,7 +83,7 @@ into the API's row shapes, so components keep the generated types.
 |---|---|
 | `/` | The headline run (`index.json`): the year's three bills, the baseline on the same homes, month by month per home, the fleet comparison and the findings |
 | `/explore?run={id}` | The three zoom levels over an exported run (headline, baseline or scenario) |
-| `/scenarios?s={id}&day=…&home=…&metric=…` | Pick one scenario (battery, solar, planning) and see its year; "Watch a day" plays a sample day half-hour by half-hour for one home (picked with a toggle): its battery beside the charts, drawn up to the clock; a heatmap of all scenarios (saving per home per month, or regret share), click a cell to switch |
+| `/scenarios?s={id}&day=…&home=…&metric=…` | Pick one scenario (battery, solar, planning) and see its year; "Watch a day" plays a sample day half-hour by half-hour for one home (picked with a toggle): its battery beside the charts, drawn up to the clock; a heatmap of all scenarios (saving per home per month, or regret share) with the chosen one outlined; scenarios change only through the buttons at the top |
 
 Zoom levels (`web/src/components/Explorer.tsx`), each kept in the URL (`&day=YYYY-MM-DD&home=H01`):
 1. **Whole period:** three bills, with / without solar, daily saving and regret bars, daily average price, and a link

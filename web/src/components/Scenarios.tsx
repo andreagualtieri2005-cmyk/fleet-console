@@ -116,8 +116,8 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
         />
       </Card>
 
-      <Card title="All scenarios at a glance" note="Stronger colour means more. Click a cell to choose that scenario.">
-        <Overview all={all} current={scenario} onPick={(s) => go({ s: s.id })} />
+      <Card title="All scenarios at a glance" note="Stronger colour means more. The outlined cell is the scenario you chose above.">
+        <Overview all={all} current={scenario} />
       </Card>
     </div>
   );
@@ -212,7 +212,7 @@ type Metric = "saving" | "regret";
 
 /** Heatmap of the grid: rows = battery, columns = solar share x planning. One hue per metric,
  *  mixed toward the surface for small values (works in light and dark mode). */
-function Overview({ all, current, onPick }: { all: ScenarioRun[]; current: ScenarioRun; onPick: (s: ScenarioRun) => void }) {
+function Overview({ all, current }: { all: ScenarioRun[]; current: ScenarioRun }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -286,18 +286,21 @@ function Overview({ all, current, onPick }: { all: ScenarioRun[]; current: Scena
                   const chosen = s.id === current.id;
                   return (
                     <td key={s.id} className="p-0">
-                      <button
-                        onClick={() => onPick(s)}
+                      <div
+                        aria-current={chosen ? "true" : undefined}
                         title={`${scenarioName(s)}: saved ${gbp(perHomeMonth(s))} per home per month, missed ${pct(regretShare(s))} of what was possible`}
-                        className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${chosen ? "outline-2 -outline-offset-2 outline-[var(--ink)]" : ""}`}
+                        className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${chosen ? "outline-[3px] -outline-offset-[3px] outline-[var(--ink)]" : ""}`}
                         style={{
                           background: `color-mix(in oklab, ${color} ${mix}%, var(--page))`,
                           color: mix > 60 ? "var(--page)" : "var(--ink)",
                         }}
                       >
                         {format(s)}
-                        {chosen && <span className="sr-only"> (chosen)</span>}
-                      </button>
+                        {chosen && (
+                          <span className="absolute right-1.5 top-0.5 text-[10px] font-bold uppercase tracking-wide">You</span>
+                        )}
+                        {chosen && <span className="sr-only"> (your scenario)</span>}
+                      </div>
                     </td>
                   );
                 })}
@@ -310,7 +313,7 @@ function Overview({ all, current, onPick }: { all: ScenarioRun[]; current: Scena
         {metric === "saving"
           ? "What the battery saved, averaged over the homes and the 12 months."
           : "Regret: the share of the possible saving lost to forecast errors. Lower is better."}{" "}
-        The outlined cell is the chosen scenario.
+        The outlined cell (“You”) is your scenario.
       </p>
       <DataTable
         columns={[
