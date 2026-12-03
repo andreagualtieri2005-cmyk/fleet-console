@@ -30,9 +30,9 @@ export function Card({
   );
 }
 
-/** Class for a button in a segmented choice: outlined, ink when selected. */
+/** Class for a button in a segmented choice: a pill, outlined, ink when selected. */
 export function segment(current: boolean): string {
-  return `rounded-[3px] border px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+  return `rounded-full border px-3.5 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
     current ? "border-ink bg-ink font-semibold text-page" : "border-line hover:border-ink"
   }`;
 }

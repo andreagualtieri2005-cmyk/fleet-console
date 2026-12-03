@@ -10,6 +10,7 @@ export type RunSummary = S["RunSummary"];
 export type MonthTotals = S["MonthTotals"];
 export type DayTotals = S["DayTotals"];
 export type Homes = S["Homes"];
+export type Home = S["Home"];
 export type HomeDayTotals = S["HomeDayTotals"];
 export type HomeDay = S["HomeDay"];
 export type Slot = S["Slot"];
@@ -88,6 +89,11 @@ export function runData(runId: string) {
       const month = await file<Record<string, Columns>>(`${base}/day-homes/${day.slice(0, 7)}.json`);
       if (!month[day]) throw new ApiError(404, [`No ${day} in this run.`]);
       return rows<HomeDayTotals>(month[day]);
+    },
+    /** Every home's half-hours on one sample day (scenario runs only), keyed by home id. */
+    sampleDay: async (day: string): Promise<Record<string, HomeDay>> => {
+      const homes = await file<Record<string, ColumnHomeDay>>(`${base}/sample-days/${day}.json`);
+      return Object.fromEntries(Object.entries(homes).map(([home, d]) => [home, homeDayRows(d)]));
     },
     homeDay: async (home: string, day: string): Promise<HomeDay> => {
       const days = halfHourDays(await index(), runId);

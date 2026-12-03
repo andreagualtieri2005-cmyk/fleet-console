@@ -24,7 +24,7 @@ function ExploreRun() {
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href={fromScenarios ? `/scenarios?a=${encodeURIComponent(run)}` : "/"} className="text-accent hover:underline">
+        <Link href={fromScenarios ? `/scenarios?s=${encodeURIComponent(run)}` : "/"} className="text-accent hover:underline">
           ← {fromScenarios ? "Scenarios" : "Results"}
         </Link>
       </p>

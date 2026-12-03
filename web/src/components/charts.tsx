@@ -166,24 +166,31 @@ export function ValueBars({
 
 export type LineSpec = { key: string; name: string; color: string; dashed?: boolean; step?: boolean };
 
-/** Lines over the day's half-hours; charts with the same `syncId` share the hover. */
+/** Lines over the day's half-hours; charts with the same `syncId` share the hover.
+ *  A null value is not drawn yet (the day player draws the lines up to its clock, marked by `now`). */
 export function HalfHourLines({
   rows,
   lines,
   unit,
   syncId,
   height = 200,
+  yMin,
   yMax,
+  now,
 }: {
-  rows: Record<string, number | string>[];
+  rows: Record<string, number | string | null>[];
   lines: LineSpec[];
   unit: string;
   syncId: string;
   height?: number;
   /** Fixed top of the y-axis, so side-by-side charts share a scale. */
   yMax?: number;
+  /** Fixed bottom of the y-axis (default 0 when `yMax` is set), e.g. for negative prices. */
+  yMin?: number;
+  /** The half-hour ("HH:MM") to mark with a vertical line. */
+  now?: string;
 }) {
-  const fmt = (v: number) => `${v.toFixed(unit === "p/kWh" ? 1 : 2)} ${unit}`;
+  const fmt = (v: number | null) => (v === null ? "–" : `${v.toFixed(unit === "p/kWh" ? 1 : 2)} ${unit}`);
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={rows} syncId={syncId} margin={{ left: 8, right: 8 }}>
@@ -195,7 +202,7 @@ export function HalfHourLines({
           width={64}
           tickFormatter={(v) => `${v}`}
           unit={` ${unit === "p/kWh" ? "p" : "kWh"}`}
-          domain={yMax === undefined ? undefined : [0, yMax]}
+          domain={yMax === undefined && yMin === undefined ? undefined : [yMin ?? 0, yMax ?? "auto"]}
           allowDataOverflow={false}
         />
         <Tooltip
@@ -206,13 +213,15 @@ export function HalfHourLines({
                 title={label}
                 rows={lines.map((l) => ({
                   name: l.name,
-                  value: fmt(Number((payload[0].payload as Record<string, number>)[l.key])),
+                  value: fmt((payload[0].payload as Record<string, number | null>)[l.key] ?? null),
                   color: l.color,
                 }))}
               />
             ) : null
           }
         />
+        {now && <ReferenceLine x={now} stroke="var(--ink)" strokeWidth={1} />}
+        {yMin !== undefined && yMin < 0 && <ReferenceLine y={0} stroke="var(--axis)" />}
         {lines.map((l) => (
           <Line
             key={l.key}

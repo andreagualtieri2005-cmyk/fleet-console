@@ -1,19 +1,17 @@
 "use client";
 
-/** Scenario explorer: pick a battery, a solar share and a planning setup, compare two scenarios,
- *  see all of them at once, and watch the same sample day play out in both.
+/** Scenario explorer: pick a battery, a solar share and a planning setup, see its year, watch a
+ *  sample day play out for every home, and see all scenarios at once.
  *  Every scenario is the same 20 homes over 2025; only the chosen settings differ.
- *  State lives in the URL (?a=…&b=…&day=…&home=…), so any view can be shared. */
+ *  State lives in the URL (?s=…&day=…&home=…), so any view can be shared. */
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { runData, type HomeDay, type ScenarioRun, type StaticIndex } from "@/api/client";
+import type { ScenarioRun, StaticIndex } from "@/api/client";
 import { BillTiles } from "@/components/Bills";
-import { HalfHourLines, type LineSpec } from "@/components/charts";
-import { sampleDayName } from "@/components/Explorer";
-import { Card, DataTable, ErrorBox, Key, Show, segment } from "@/components/ui";
-import { batteryName, clock, gbp, pct, policyName, scenarioName, solarName } from "@/lib/format";
-import { useApi } from "@/lib/useApi";
+import { DayPlayer } from "@/components/DayPlayer";
+import { Card, DataTable, ErrorBox, segment } from "@/components/ui";
+import { batteryName, gbp, pct, policyName, scenarioName, solarName } from "@/lib/format";
 
 const DAYS_PER_MONTH = 365.25 / 12;
 
@@ -54,17 +52,19 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
 
   const byId = (id: string | null) => all.find((s) => s.id === id);
   const headlineLike = find(all, {}, { battery_capacity_kwh: null, battery_power_kw: null, solar_share: 0.5, policy: "replan" });
-  const a = byId(params.get("a")) ?? headlineLike ?? all[0];
-  const otherPolicy = find(all, { policy: a.policy === "replan" ? "follow_plan" : "replan" }, a);
-  const b = byId(params.get("b")) ?? otherPolicy ?? all.find((s) => s.id !== a.id) ?? a;
+  // `a` is the old A/B link format, still accepted so shared links keep working.
+  const scenario = byId(params.get("s")) ?? byId(params.get("a")) ?? headlineLike ?? all[0];
   const day = params.get("day") && idx.sample_days.includes(params.get("day")!) ? params.get("day")! : idx.sample_days[0];
   const home = params.get("home") ?? "H01";
 
   const go = (next: Record<string, string>) => {
     const p = new URLSearchParams(params.toString());
+    p.delete("a");
+    p.delete("b");
     for (const [k, v] of Object.entries(next)) p.set(k, v);
     router.replace(`${pathname}?${p.toString()}`, { scroll: false });
   };
+  const fleet = scenario.summary.groups[0];
 
   return (
     <div className="space-y-14">
@@ -73,9 +73,9 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
           What if the homes had a different battery?
         </h1>
         <p className="max-w-3xl text-ink-2">
-          Every scenario is the same {a.summary.groups[0].homes} London homes through 2025, on real Agile prices and
-          weather, planned from an {idx.scenario_window_weeks}-week forecast. Only the settings you pick change, so any
-          difference between two scenarios comes from those settings alone.
+          Every scenario is the same {fleet.homes} London homes through 2025, on real Agile prices and weather, planned
+          from an {idx.scenario_window_weeks}-week forecast. Only the settings you pick change, so any difference between
+          two scenarios comes from those settings alone.
         </p>
         <p className="max-w-3xl text-sm text-ink-2">
           The homes buy and sell at 2025&apos;s prices without changing them, which is fair for a small fleet. If every
@@ -85,33 +85,50 @@ export function Scenarios({ idx }: { idx: StaticIndex }) {
         </p>
       </header>
 
-      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2">
-        <Picker title="Scenario A" scenario={a} all={all} onPick={(s) => go({ a: s.id })} />
-        <Picker title="Scenario B" scenario={b} all={all} onPick={(s) => go({ b: s.id })} />
-      </div>
-
-      <Compare a={a} b={b} />
-
-      <Card
-        title="All scenarios at a glance"
-        note="Stronger colour means more. Click a cell to make it scenario A."
-      >
-        <Overview all={all} a={a} b={b} onPick={(s) => go({ a: s.id })} />
+      <Card title="Choose a scenario">
+        <Picker scenario={scenario} all={all} onPick={(s) => go({ s: s.id })} />
       </Card>
 
-      <SampleDay idx={idx} a={a} b={b} day={day} home={home} onDay={(d) => go({ day: d })} onHome={(h) => go({ home: h })} />
+      <Card title="Over the year" note="All homes together, energy bills only (no standing charge).">
+        <p className="mb-6 text-xl font-medium tracking-tight">
+          The battery saves <strong>{gbp(perHomeMonth(scenario))}</strong> per home per month, and misses{" "}
+          <strong>{pct(regretShare(scenario))}</strong> of what perfect hindsight would have saved.
+        </p>
+        <BillTiles bills={fleet} />
+        <p className="mt-4 text-sm">
+          <Link href={`/explore?run=${encodeURIComponent(scenario.id)}`} className="font-semibold text-accent hover:underline">
+            Explore this scenario day by day →
+          </Link>
+        </p>
+      </Card>
+
+      <Card
+        title="Watch a day"
+        note="Play a sample day half-hour by half-hour and watch all 20 batteries charge when power is cheap and discharge when it is dear. Change the scenario while it plays to see the same moment with different settings. Times in London time."
+      >
+        <DayPlayer
+          idx={idx}
+          scenario={scenario}
+          day={day}
+          home={home}
+          onDay={(d) => go({ day: d })}
+          onHome={(h) => go({ home: h })}
+        />
+      </Card>
+
+      <Card title="All scenarios at a glance" note="Stronger colour means more. Click a cell to choose that scenario.">
+        <Overview all={all} current={scenario} onPick={(s) => go({ s: s.id })} />
+      </Card>
     </div>
   );
 }
 
 /** Three button groups; a choice that would leave the grid is disabled. */
 function Picker({
-  title,
   scenario,
   all,
   onPick,
 }: {
-  title: string;
   scenario: ScenarioRun;
   all: ScenarioRun[];
   onPick: (s: ScenarioRun) => void;
@@ -119,46 +136,44 @@ function Picker({
   const { batteries, solar, policies } = axes(all);
   const option = (want: Partial<Settings>) => find(all, want, scenario);
   return (
-    <Card title={title}>
-      <div className="space-y-3">
-        <Choice
-          label="Battery"
-          options={batteries.map((capacity) => {
-            const s = all.find((x) => x.battery_capacity_kwh === capacity)!;
-            return {
-              key: String(capacity),
-              text: capacity === null ? "Mixed" : `${capacity} kWh`,
-              title: batteryName(s),
-              target: option({ battery_capacity_kwh: capacity, battery_power_kw: s.battery_power_kw }),
-              current: scenario.battery_capacity_kwh === capacity,
-            };
-          })}
-          onPick={onPick}
-        />
-        <Choice
-          label="Solar"
-          options={solar.map((share) => ({
-            key: String(share),
-            text: share === 0 ? "None" : share === 1 ? "Every home" : `${Math.round(share * 100)}% of homes`,
-            title: solarName(share),
-            target: option({ solar_share: share }),
-            current: scenario.solar_share === share,
-          }))}
-          onPick={onPick}
-        />
-        <Choice
-          label="Planning"
-          options={policies.map((policy) => ({
-            key: policy,
-            text: policyName(policy),
-            title: policy === "replan" ? "Re-plan the rest of the day every 2 hours, with the latest forecast error" : "Plan once the day before and stick to it",
-            target: option({ policy }),
-            current: scenario.policy === policy,
-          }))}
-          onPick={onPick}
-        />
-      </div>
-    </Card>
+    <div className="space-y-3">
+      <Choice
+        label="Battery"
+        options={batteries.map((capacity) => {
+          const s = all.find((x) => x.battery_capacity_kwh === capacity)!;
+          return {
+            key: String(capacity),
+            text: capacity === null ? "Mixed" : `${capacity} kWh`,
+            title: batteryName(s),
+            target: option({ battery_capacity_kwh: capacity, battery_power_kw: s.battery_power_kw }),
+            current: scenario.battery_capacity_kwh === capacity,
+          };
+        })}
+        onPick={onPick}
+      />
+      <Choice
+        label="Solar"
+        options={solar.map((share) => ({
+          key: String(share),
+          text: share === 0 ? "None" : share === 1 ? "Every home" : `${Math.round(share * 100)}% of homes`,
+          title: solarName(share),
+          target: option({ solar_share: share }),
+          current: scenario.solar_share === share,
+        }))}
+        onPick={onPick}
+      />
+      <Choice
+        label="Planning"
+        options={policies.map((policy) => ({
+          key: policy,
+          text: policyName(policy),
+          title: policy === "replan" ? "Re-plan the rest of the day every 2 hours, with the latest forecast error" : "Plan once the day before and stick to it",
+          target: option({ policy }),
+          current: scenario.policy === policy,
+        }))}
+        onPick={onPick}
+      />
+    </div>
   );
 }
 
@@ -193,104 +208,11 @@ function Choice({
   );
 }
 
-function signedGbp(value: number): string {
-  return `${value > 0 ? "+" : value < 0 ? "−" : ""}${gbp(Math.abs(value))}`;
-}
-
-function Compare({ a, b }: { a: ScenarioRun; b: ScenarioRun }) {
-  const fa = a.summary.groups[0];
-  const fb = b.summary.groups[0];
-  const diff = perHomeMonth(b) - perHomeMonth(a);
-  const rows: { name: string; a: string; b: string; d: string; better?: boolean | null }[] = [
-    { name: "No battery", a: gbp(fa.bill_no_battery_gbp), b: gbp(fb.bill_no_battery_gbp), d: signedGbp(fb.bill_no_battery_gbp - fa.bill_no_battery_gbp) },
-    { name: "With our plan", a: gbp(fa.bill_plan_gbp), b: gbp(fb.bill_plan_gbp), d: signedGbp(fb.bill_plan_gbp - fa.bill_plan_gbp), better: fb.bill_plan_gbp === fa.bill_plan_gbp ? null : fb.bill_plan_gbp < fa.bill_plan_gbp },
-    { name: "Perfect hindsight", a: gbp(fa.bill_hindsight_gbp), b: gbp(fb.bill_hindsight_gbp), d: signedGbp(fb.bill_hindsight_gbp - fa.bill_hindsight_gbp) },
-    { name: "Saved by the battery", a: gbp(fa.saving_gbp), b: gbp(fb.saving_gbp), d: signedGbp(fb.saving_gbp - fa.saving_gbp), better: fb.saving_gbp === fa.saving_gbp ? null : fb.saving_gbp > fa.saving_gbp },
-    { name: "Saved per home per month", a: gbp(perHomeMonth(a)), b: gbp(perHomeMonth(b)), d: signedGbp(diff), better: diff === 0 ? null : diff > 0 },
-    { name: "Missed (regret)", a: gbp(fa.regret_gbp), b: gbp(fb.regret_gbp), d: signedGbp(fb.regret_gbp - fa.regret_gbp), better: fb.regret_gbp === fa.regret_gbp ? null : fb.regret_gbp < fa.regret_gbp },
-    {
-      name: "Missed, share of possible",
-      a: pct(fa.regret_share),
-      b: pct(fb.regret_share),
-      d: fa.regret_share === null || fb.regret_share === null ? "–" : `${fb.regret_share > fa.regret_share ? "+" : fb.regret_share < fa.regret_share ? "−" : ""}${Math.abs((fb.regret_share - fa.regret_share) * 100).toFixed(1)} pts`,
-      better: fa.regret_share === null || fb.regret_share === null || fb.regret_share === fa.regret_share ? null : fb.regret_share < fa.regret_share,
-    },
-  ];
-  const same = a.id === b.id;
-  return (
-    <Card title="A and B, over the year" note="All homes together, energy bills only (no standing charge).">
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-        {[
-          { label: "A", s: a, f: fa },
-          { label: "B", s: b, f: fb },
-        ].map(({ label, s, f }) => (
-          <div key={label} className="space-y-2">
-            <p className="text-sm">
-              <span className="font-semibold">{label}:</span> {scenarioName(s)}
-            </p>
-            <BillTiles bills={f} compact />
-          </div>
-        ))}
-      </div>
-      <p className="mt-8 text-xl font-medium tracking-tight">
-        {same ? (
-          "A and B are the same scenario: change one of them to compare."
-        ) : (
-          <>
-            {diff === 0 ? (
-              "A and B save the same"
-            ) : (
-              <>
-                {diff > 0 ? "B" : "A"} saves <strong>{gbp(Math.abs(diff))}</strong> more
-              </>
-            )}{" "}
-            per home per month (A {gbp(perHomeMonth(a))}, B {gbp(perHomeMonth(b))}).
-          </>
-        )}
-      </p>
-      <div className="mt-3 overflow-x-auto">
-        <table className="tabular w-full text-right text-sm">
-          <thead className="text-ink-2">
-            <tr>
-              <th className="px-2 py-1 text-left font-normal">Over the year</th>
-              <th className="px-2 py-1 font-normal">A</th>
-              <th className="px-2 py-1 font-normal">B</th>
-              <th className="whitespace-nowrap px-2 py-1 font-normal">B − A</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.name} className="border-t border-line">
-                <td className="px-2 py-1.5 text-left">{r.name}</td>
-                <td className="whitespace-nowrap px-2 py-1.5">{r.a}</td>
-                <td className="whitespace-nowrap px-2 py-1.5">{r.b}</td>
-                <td className={`whitespace-nowrap px-2 py-1.5 ${same || r.better == null ? "" : r.better ? "text-good" : "text-bad"}`}>
-                  {same ? "–" : r.d}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-2 text-xs text-ink-2">
-          Green: B is better for the homes. Solar changes the no-battery bill too, since it lowers what the homes buy.
-        </p>
-      </div>
-      <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        {[a, ...(same ? [] : [b])].map((s, i) => (
-          <Link key={s.id} href={`/explore?run=${encodeURIComponent(s.id)}`} className="font-semibold text-accent hover:underline">
-            Explore {i === 0 ? "A" : "B"} day by day →
-          </Link>
-        ))}
-      </p>
-    </Card>
-  );
-}
-
 type Metric = "saving" | "regret";
 
 /** Heatmap of the grid: rows = battery, columns = solar share x planning. One hue per metric,
  *  mixed toward the surface for small values (works in light and dark mode). */
-function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b: ScenarioRun; onPick: (s: ScenarioRun) => void }) {
+function Overview({ all, current, onPick }: { all: ScenarioRun[]; current: ScenarioRun; onPick: (s: ScenarioRun) => void }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -361,22 +283,20 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
                   if (!s) return <td key={`${c.share}-${c.policy}`} className="border border-dashed border-line" />;
                   const t = hi > lo ? (value(s) - lo) / (hi - lo) : 1;
                   const mix = Math.round(12 + t * 88);
-                  const marks = [s.id === a.id && "A", s.id === b.id && "B"].filter(Boolean).join(" ");
+                  const chosen = s.id === current.id;
                   return (
                     <td key={s.id} className="p-0">
                       <button
                         onClick={() => onPick(s)}
                         title={`${scenarioName(s)}: saved ${gbp(perHomeMonth(s))} per home per month, missed ${pct(regretShare(s))} of what was possible`}
-                        className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${marks ? "outline-2 -outline-offset-2 outline-[var(--ink)]" : ""}`}
+                        className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${chosen ? "outline-2 -outline-offset-2 outline-[var(--ink)]" : ""}`}
                         style={{
                           background: `color-mix(in oklab, ${color} ${mix}%, var(--page))`,
                           color: mix > 60 ? "var(--page)" : "var(--ink)",
                         }}
                       >
                         {format(s)}
-                        {marks && (
-                          <span className="absolute right-1 top-0.5 text-[10px] font-bold">{marks}</span>
-                        )}
+                        {chosen && <span className="sr-only"> (chosen)</span>}
                       </button>
                     </td>
                   );
@@ -390,7 +310,7 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
         {metric === "saving"
           ? "What the battery saved, averaged over the homes and the 12 months."
           : "Regret: the share of the possible saving lost to forecast errors. Lower is better."}{" "}
-        Outlined cells are A and B.
+        The outlined cell is the chosen scenario.
       </p>
       <DataTable
         columns={[
@@ -401,124 +321,5 @@ function Overview({ all, a, b, onPick }: { all: ScenarioRun[]; a: ScenarioRun; b
         rows={all.map((s) => ({ name: scenarioName(s), saving: perHomeMonth(s), regret: regretShare(s) }))}
       />
     </>
-  );
-}
-
-const PRICE_LINES: LineSpec[] = [
-  { key: "import", name: "Import price", color: "var(--price)", step: true },
-  { key: "export", name: "Export price", color: "var(--price)", dashed: true, step: true },
-];
-const SOC_LINES: LineSpec[] = [
-  { key: "actual", name: "Our plan", color: "var(--plan)" },
-  { key: "hindsight", name: "Perfect hindsight", color: "var(--hindsight)" },
-];
-
-function halfHourRows(day: HomeDay) {
-  return day.slots.map((s) => ({
-    time: clock(s.start_local),
-    import: s.import_price_p_per_kwh,
-    export: s.export_price_p_per_kwh,
-    actual: s.soc_kwh,
-    hindsight: s.hindsight_soc_kwh,
-  }));
-}
-
-/** One sample day, one home, in A and B side by side: same prices, same use, different battery. */
-function SampleDay({
-  idx,
-  a,
-  b,
-  day,
-  home,
-  onDay,
-  onHome,
-}: {
-  idx: StaticIndex;
-  a: ScenarioRun;
-  b: ScenarioRun;
-  day: string;
-  home: string;
-  onDay: (day: string) => void;
-  onHome: (home: string) => void;
-}) {
-  const dayA = useApi(`${a.id}/homes/${home}/days/${day}`, () => runData(a.id).homeDay(home, day));
-  const dayB = useApi(`${b.id}/homes/${home}/days/${day}`, () => runData(b.id).homeDay(home, day));
-  const homes = useApi(`${a.id}/homes`, () => runData(a.id).homes());
-  const sync = `sample-${day}-${home}`;
-  return (
-    <Card
-      title="The same day in A and B"
-      note="Pick a sample day and a home: same prices, same household, the battery's choices side by side. Times in London time; hover a chart to read all of them at that half-hour."
-    >
-      <div className="flex flex-wrap items-center gap-1.5 text-sm" role="radiogroup" aria-label="Sample day">
-        {idx.sample_days.map((d) => (
-          <button
-            key={d}
-            role="radio"
-            aria-checked={d === day}
-            onClick={() => onDay(d)}
-            className={segment(d === day)}
-          >
-            {sampleDayName(d)}
-          </button>
-        ))}
-      </div>
-      <label className="mt-3 flex items-center gap-2 text-sm">
-        <span className="text-ink-2">Home</span>
-        <Show loaded={homes}>
-          {(h) => (
-            <select
-              value={home}
-              onChange={(e) => onHome(e.target.value)}
-              className="rounded-[3px] border border-line bg-page px-2 py-1.5"
-            >
-              {h.homes.map((x) => (
-                <option key={x.home_id} value={x.home_id}>
-                  {x.home_id}
-                </option>
-              ))}
-            </select>
-          )}
-        </Show>
-      </label>
-
-      <Show loaded={dayA}>
-        {(d) => (
-          <>
-            <h3 className="mt-6 text-sm font-bold">Agile prices that day (p/kWh)</h3>
-            <Key items={PRICE_LINES} />
-            <HalfHourLines rows={halfHourRows(d)} lines={PRICE_LINES} unit="p/kWh" syncId={sync} height={160} />
-          </>
-        )}
-      </Show>
-
-      <h3 className="mt-8 text-sm font-bold">Energy in the battery (kWh, end of each half-hour)</h3>
-      <Key items={SOC_LINES} />
-      <div className="mt-2 grid gap-6 lg:grid-cols-2">
-        {[
-          { label: "A", s: a, loaded: dayA },
-          { label: "B", s: b, loaded: dayB },
-        ].map(({ label, s, loaded }) => (
-          <div key={label}>
-            <p className="text-sm">
-              <span className="font-semibold">{label}:</span> {scenarioName(s)}
-            </p>
-            <Show loaded={loaded}>
-              {(d) => {
-                const other = label === "A" ? dayB : dayA;
-                const cap = (x: HomeDay) => Math.max(...x.slots.map((t) => Math.max(t.soc_kwh, t.hindsight_soc_kwh)));
-                const yMax = Math.ceil(Math.max(cap(d), other.state === "ok" ? cap(other.data) : 0));
-                return (
-                  <>
-                    <HalfHourLines rows={halfHourRows(d)} lines={SOC_LINES} unit="kWh" syncId={sync} yMax={yMax} />
-                    <BillTiles bills={d} compact />
-                  </>
-                );
-              }}
-            </Show>
-          </div>
-        ))}
-      </div>
-    </Card>
   );
 }
