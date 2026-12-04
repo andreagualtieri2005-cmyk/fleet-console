@@ -235,7 +235,8 @@ def totals_by(daily: pd.DataFrame, by: str = "month") -> pd.DataFrame:
     elif by != "month":
         raise ValueError(f"by must be 'month' or 'season', got {by!r}")
     table["potential_saving_gbp"] = table["saving_gbp"] + table["regret_gbp"]
-    table["regret_share"] = table["regret_gbp"] / table["potential_saving_gbp"]
+    potential = table["potential_saving_gbp"].where(table["potential_saving_gbp"] != 0)
+    table["regret_share"] = table["regret_gbp"] / potential  # NaN when nothing was possible
     return _sort_periods(table[TOTALS + ["potential_saving_gbp", "regret_share"]], by)
 
 

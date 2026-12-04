@@ -9,6 +9,7 @@ from test_run import Router, synthetic_consumption
 
 from api.main import create_app
 from api.settings import Settings
+from api.store import RunNotFound, RunStore
 from engine.config import SimConfig
 from engine.results import latest_run, load_run, monthly_table
 from engine.run import main
@@ -208,3 +209,11 @@ def test_outdated_run_gives_409(outputs: Path, run_id: str, tmp_path: Path) -> N
     response = client.get(f"/runs/{run_id}/months")
     assert response.status_code == 409
     assert "re-run" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("bad", ["..", ".", "../outputs", "/etc", "a/b", ".hidden", "x.partial"])
+def test_store_reads_only_run_folders_inside_results(outputs: Path, bad: str) -> None:
+    store = RunStore(outputs)
+    with pytest.raises(RunNotFound):
+        store.meta(bad)
+    assert store.meta(store.ids()[0])[0]["fleet_homes"] == 3

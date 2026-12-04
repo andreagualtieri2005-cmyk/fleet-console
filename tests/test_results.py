@@ -1,8 +1,10 @@
 """Results helpers on small synthetic run folders written by the real CLI."""
 
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from test_run import Router, synthetic_consumption
@@ -24,6 +26,7 @@ from engine.results import (
     run_label,
     seed_differences,
     seed_table,
+    totals_by,
     window_comparison,
     worst_home_day,
 )
@@ -187,3 +190,23 @@ def test_seed_differences_are_paired() -> None:
     assert (diff["fleets"], diff["fleets_lower"]) == (3, 2)
     with pytest.raises(ValueError):
         seed_differences(table, baseline="missing")
+
+
+def test_regret_share_is_undefined_without_potential_saving() -> None:
+    # saving -0.5 and regret +0.5: no potential saving, so no share (not infinity).
+    daily = pd.DataFrame(
+        {
+            "date": [date(2025, 4, 1)],
+            "home_id": ["H1"],
+            "bill_no_battery_gbp": [1.0],
+            "bill_plan_unadjusted_gbp": [1.5],
+            "regret_gbp": [0.5],
+            "soc_start_kwh": [5.0],
+            "soc_end_kwh": [5.0],
+            "soc_value_p_per_kwh": [10.0],
+        }
+    )
+    for by in ["month", "season"]:
+        row = totals_by(daily, by).iloc[0]
+        assert row["potential_saving_gbp"] == 0.0
+        assert np.isnan(row["regret_share"])
