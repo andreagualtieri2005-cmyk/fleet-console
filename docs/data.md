@@ -98,9 +98,10 @@ Known limitation: bank holidays won't align. Document it.
 - Planning uses **forecast** irradiance; execution and hindsight use **actual** irradiance.
 - Simplification: horizontal irradiance, no panel tilt or orientation. Document it.
 
-## 6. Local inputs bundle (for the sandbox)
-- `python -m engine.bundle` (`make sandbox-data`) writes `data/processed/inputs_bundle.parquet`: one row per UTC slot
+## 6. Local inputs bundle (for the scenario grid)
+- `python -m engine.bundle` (`make bundle`) writes `data/processed/inputs_bundle.parquet`: one row per UTC slot
   with import/export prices for the period (2025 by default) and actual + day-ahead irradiance from
   `bundle_warmup_weeks` (8) before it, enough to estimate the intraday solar error decay for any forecast window.
 - Built from the same clients (cached responses reused), so a run on the bundle equals a run on the clients
-  (tested). The API's sandbox reads only the bundle and the processed LCL subset: no network during a run.
+  (tested). The scenario grid (`make scenarios`) reads only the bundle and the processed LCL subset, so its
+  parallel runs make no network calls.

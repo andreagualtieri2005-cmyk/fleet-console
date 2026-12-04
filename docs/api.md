@@ -1,15 +1,13 @@
 # API (v1)
 
-FastAPI service in `api/`: read-only endpoints over run folders written by `python -m engine.run`, plus a
-live sandbox that runs the engine on visitors' settings. Used locally; the deployed site reads a static export
-of the same answers instead (see "Static export").
+FastAPI service in `api/`: read-only endpoints over run folders written by `python -m engine.run`. Used
+locally; the deployed site reads a static export of the same answers instead (see "Static export").
 Start it with `make api`, then open http://localhost:8000/docs to try every endpoint.
 
 ## Settings (environment variables)
 | Variable | Default | Meaning |
 |---|---|---|
 | `FLEET_RESULTS_DIR` | `outputs` | Folder of run folders (each: `config.json`, `summary.json`, `fleet/daily/slots.parquet`) |
-| `FLEET_SANDBOX_DIR` | `outputs/sandbox` | Where sandbox runs are saved (oldest deleted beyond 200) |
 | `FLEET_CORS_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins allowed to call the API (the Next.js app) |
 
 ## Endpoints
@@ -25,22 +23,6 @@ Start it with `make api`, then open http://localhost:8000/docs to try every endp
 | `GET /runs/{id}/homes/{home_id}/days/{YYYY-MM-DD}` | One home-day: bills, start/end SoC and every half-hour (48; 46 or 50 on clock-change days) |
 | `GET /headline` | The run the web app leads with: the latest full-year, 20-home `replan every 2 h, 8 wk` run on fleet 42, and the latest `follow_plan, 4 wk` run on the same fleet as its baseline (`null` if missing); 404 if there is no such run |
 | `GET /comparisons/fleets` | Full-year, 20-home setups compared with `follow_plan, 4 wk` on the same fleets: per-fleet results and paired differences (regret share and saving) |
-
-## Live sandbox
-On when `data/processed/inputs_bundle.parquet` exists (`make sandbox-data`); otherwise its endpoints answer 503.
-
-| Endpoint | Returns |
-|---|---|
-| `GET /sandbox/limits` | Allowed dates, days, homes per policy, windows, battery bounds, and form defaults |
-| `POST /sandbox/runs` | Body: `homes`, `start_date`, `end_date`, `battery_capacity_kwh` + `battery_power_kw` (both or neither; neither = mixed fleet), `solar_share`, `window_weeks`, `policy` (`follow_plan` / `replan`), `seed`. Answers 202 with the run id and status |
-| `GET /sandbox/runs/{id}` | `queued` (with `queue_place`), `running`, `done` (with run info) or `failed` (with the error) |
-| `GET /sandbox/runs/{id}/summary` … `/homes/{home_id}/days/{date}` | The same result endpoints as saved runs |
-
-- Limits: up to 31 days inside 2025; up to 10 homes with `follow_plan`, 3 with `replan` (every 2 h). A request
-  outside them gets 422 with every reason as a list of messages.
-- The run id is a hash of every engine setting: the same request returns the same id and, once run, is served from
-  disk. Runs queue for one worker process (queue of 10, then 503); a failed run can be submitted again.
-- Typical times on a laptop: 5 homes × 1 week ~2 s; 10 homes × 31 days or 3 homes × 31 days with `replan` ~15 s.
 
 Unknown run, home or day → 404; malformed date → 422; a run written by an older engine (lacking the columns
 the period totals need) → 409 with a request to re-run it.

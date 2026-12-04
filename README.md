@@ -127,9 +127,9 @@ make windows    # forecast windows 1, 2, 4, 8 weeks (~30 min)
 make policies   # replan every 2 h (~30 min); make policies-full adds every 30 min and no correction
 make seeds      # the key comparisons on 5 fleets, 6 runs in parallel (~1.5 h)
 make notebook   # re-run the results notebook on the latest runs
-make sandbox-data  # 2025 prices and weather in one local file, for the local sandbox (seconds, once)
-make api        # local only: saved runs and the sandbox at http://localhost:8000 (the site doesn't use it)
+make api        # local only: saved runs at http://localhost:8000 (the site doesn't use it)
 make web-setup  # install the web app's packages (Node 20+), once
+make bundle     # 2025 prices and weather in one local file, for the scenario grid (seconds, once)
 make scenarios  # the scenario grid: 24 full-year runs, 6 at a time (~45 min, resumable)
 make export     # the runs as static JSON for the web app (web/public/data, ~10 MB)
 make web        # the web app at http://localhost:3000, reading the static export

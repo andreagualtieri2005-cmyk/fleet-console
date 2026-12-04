@@ -3,7 +3,8 @@
     python -m engine.bundle [--start 2025-01-01] [--end 2025-12-31] [--warmup-weeks 8]
 
 Prices cover `start` to `end`; weather also covers the warm-up weeks before `start` (the
-intraday solar error decay is estimated there). Used by the API's live sandbox.
+intraday solar error decay is estimated there). The scenario grid (`engine.scenarios`) runs on it,
+so its parallel workers make no network calls.
 """
 
 import argparse
@@ -47,14 +48,7 @@ def build_bundle(
     prices = get_prices(start, end, config, get_json)[PRICE_COLUMNS]
     bundle = weather.join(prices, how="left")
     bundle.index.name = "start_utc"
-    bundle.attrs = {"start": str(start), "end": str(end), "warmup_weeks": warmup_weeks}
     return bundle
-
-
-def bundle_range(bundle: pd.DataFrame) -> tuple[date, date, int]:
-    """Simulation dates and warm-up weeks the bundle covers."""
-    a = bundle.attrs
-    return date.fromisoformat(a["start"]), date.fromisoformat(a["end"]), int(a["warmup_weeks"])
 
 
 def inputs_from_bundle(bundle: pd.DataFrame, consumption: ConsumptionData) -> RunInputs:

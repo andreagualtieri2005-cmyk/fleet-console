@@ -27,7 +27,7 @@ def setup(tmp_path_factory: pytest.TempPathFactory) -> tuple[Settings, SimConfig
     config = SimConfig(
         cache_dir=tmp / "cache",
         outputs_dir=tmp / "outputs",
-        processed_dir=tmp / "processed",  # no bundle: the API's sandbox is off
+        processed_dir=tmp / "processed",
         scenarios_dir=tmp / "outputs" / "scenarios",
         sim_start_date=START,
         sim_end_date=END,

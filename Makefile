@@ -1,4 +1,4 @@
-.PHONY: setup data run windows policies policies-full seeds notebook sandbox-data scenarios export api web-setup web web-types deploy test lint format
+.PHONY: setup data run windows policies policies-full seeds notebook bundle scenarios export api web-setup web web-types deploy test lint format
 
 setup:  ## Create the venv and install dependencies
 	uv sync
@@ -32,7 +32,7 @@ seeds:  ## Key comparisons on several fleets, JOBS runs in parallel (~1.5 h for 
 notebook: ## Execute notebooks/v0_results.ipynb in place (needs `make windows` first)
 	uv run python notebooks/execute.py notebooks/v0_results.ipynb
 
-sandbox-data: ## Prices + weather for 2025 in one local file, so sandbox runs need no network
+bundle: ## Prices + weather for 2025 in one local file, so scenario runs need no network
 	uv run python -m engine.bundle
 
 scenarios: ## Run the scenario grid (battery x solar x policy, full year), JOBS at a time; resumable (~45 min)
@@ -41,7 +41,7 @@ scenarios: ## Run the scenario grid (battery x solar x policy, full year), JOBS 
 export: ## Static JSON for the web app in web/public/data (needs the headline runs and `make scenarios`)
 	uv run python -m api.export
 
-api:    ## Serve saved runs and the sandbox (local only; the site uses `make export`) at http://localhost:8000 (try endpoints at /docs); FLEET_RESULTS_DIR overrides outputs/
+api:    ## Serve saved runs (local only; the site uses `make export`) at http://localhost:8000 (try endpoints at /docs); FLEET_RESULTS_DIR overrides outputs/
 	uv run uvicorn api.main:create_app --factory --reload
 
 web-setup: ## Install the web app's packages (web/node_modules)

@@ -1,12 +1,9 @@
-"""FastAPI app: saved runs (read-only) and the live sandbox.
+"""FastAPI app: saved runs, read-only.
 
-Run locally with `make api`, then open http://localhost:8000/docs to try every endpoint.
+Run locally with `make api`, then open http://localhost:8000/docs to try every endpoint. The
+deployed site does not call it: it reads the same answers from the static export (`make export`).
 """
 
-import multiprocessing
-from collections.abc import AsyncIterator, Callable
-from concurrent.futures import Executor, ProcessPoolExecutor
-from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated, Any
 
@@ -24,18 +21,6 @@ from api.models import (
     MonthTotals,
     RunInfo,
     RunSummary,
-    SandboxLimits,
-    SandboxStatus,
-)
-from api.sandbox import (
-    Limits,
-    SandboxBusy,
-    SandboxRequest,
-    SandboxRunner,
-    check_request,
-    default_limits,
-    load_worker_inputs,
-    sandbox_config,
 )
 from api.settings import Settings
 from api.store import RunNotFound, RunOutdated, RunStore
@@ -43,7 +28,7 @@ from engine.config import SimConfig
 
 
 def run_routes(store: RunStore, timezone: str) -> APIRouter:
-    """Result endpoints for one run folder store (saved runs and sandbox runs alike)."""
+    """Result endpoints for the run folders in `store`."""
     router = APIRouter()
 
     def meta(run_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -105,57 +90,22 @@ def run_routes(store: RunStore, timezone: str) -> APIRouter:
     return router
 
 
-def create_app(
-    settings: Settings | None = None,
-    base_config: SimConfig | None = None,
-    sandbox_executor: Callable[[], Executor] | None = None,
-    sandbox_limits: Limits | None = None,
-) -> FastAPI:
-    """Build the app; settings default to the environment (`Settings.from_env`).
-
-    The sandbox is on when there is an inputs bundle (`make sandbox-data`); tests pass their own
-    executor factory and limits. Simulations run in one worker process that loads the inputs once.
-    """
+def create_app(settings: Settings | None = None, base_config: SimConfig | None = None) -> FastAPI:
+    """Build the app; settings default to the environment (`Settings.from_env`)."""
     settings = settings or Settings.from_env()
     base = base_config or SimConfig()
     store = RunStore(settings.results_dir)
-    sandbox_store = RunStore(settings.sandbox_dir, max_loaded=16)
-    limits = sandbox_limits or default_limits(base)
-
-    def worker_process() -> Executor:
-        spawn = multiprocessing.get_context("spawn")  # no forked copies of the API's threads
-        return ProcessPoolExecutor(
-            1, mp_context=spawn, initializer=load_worker_inputs, initargs=(base,)
-        )
-
-    runner = (
-        SandboxRunner(
-            settings.sandbox_dir,
-            sandbox_executor or worker_process,
-            settings.sandbox_max_queue,
-            settings.sandbox_max_runs,
-        )
-        if limits is not None
-        else None
-    )
-
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        yield
-        if runner is not None:
-            runner.shutdown()
 
     app = FastAPI(
         title="Fleet Console API",
         description="Simulated London home batteries on real Agile prices and weather. "
         "Simulation only: no real customer data.",
-        version="0.2.0",
-        lifespan=lifespan,
+        version="0.3.0",
     )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET"],
         allow_headers=["Content-Type"],
     )
 
@@ -200,42 +150,4 @@ def create_app(
             raise HTTPException(404, f"No {settings.comparison_baseline!r} runs to compare")
         return result
 
-    def sandbox_on() -> tuple[SandboxRunner, Limits]:
-        if runner is None or limits is None:
-            raise HTTPException(503, "Sandbox is off: no inputs bundle (run `make sandbox-data`)")
-        return runner, limits
-
-    @app.get("/sandbox/limits")
-    def sandbox_limits_() -> SandboxLimits:
-        """What a sandbox run may ask for, and the defaults for the form."""
-        _, lim = sandbox_on()
-        return views.sandbox_limits(lim, SandboxRequest())
-
-    @app.post("/sandbox/runs", status_code=202)
-    def sandbox_submit(request: SandboxRequest) -> SandboxStatus:
-        """Start a run (or find the same one already run): poll its status, then read results."""
-        run_runner, lim = sandbox_on()
-        errors = check_request(request, lim)
-        if errors:
-            raise HTTPException(422, errors)
-        try:
-            run_id = run_runner.submit(sandbox_config(request, base, lim))
-        except SandboxBusy as error:
-            raise HTTPException(503, str(error)) from None
-        return sandbox_status(run_id)
-
-    @app.get("/sandbox/runs/{run_id}")
-    def sandbox_status(run_id: str) -> SandboxStatus:
-        """queued (with place in queue), running, done or failed (with the error)."""
-        run_runner, _ = sandbox_on()
-        state = run_runner.status(run_id)
-        if state is None:
-            raise HTTPException(404, f"No sandbox run {run_id!r}")
-        status, place, error = state
-        info = None
-        if status == "done":
-            info = views.run_info(run_id, *sandbox_store.meta(run_id))
-        return SandboxStatus(id=run_id, status=status, queue_place=place, error=error, run=info)
-
-    app.include_router(run_routes(sandbox_store, base.timezone), prefix="/sandbox/runs")
     return app

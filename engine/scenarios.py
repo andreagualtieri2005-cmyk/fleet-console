@@ -4,7 +4,7 @@
 
 Each scenario is a normal run folder in `scenarios_dir/<scenario id>/`. Finished scenarios are
 skipped, so the command can be re-run after an interruption. Inputs come from the local bundle
-(`make sandbox-data`), so parallel runs make no network calls.
+(`make bundle`), so parallel runs make no network calls.
 """
 
 import argparse

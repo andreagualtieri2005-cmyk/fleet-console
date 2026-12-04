@@ -28,7 +28,18 @@ Mark steps done here as we go.
 - [x] 19. Deploy on Vercel (`*.vercel.app`, $0); README section.
 - [x] 20. Swiss visual style: Hanken Grotesk + JetBrains Mono (self-hosted by `next/font`), heavy rules instead of cards, one colour per meaning (blue plan/saving, pale blue regret, ink hindsight/price, grey use, amber solar); checked at desktop and phone width, light and dark.
 
-v1 is done (2026-12-03). The live sandbox from step 15 is not planned for the site; its code stays for local use.
+v1 is done (2026-12-03). The live sandbox from step 15 was removed on 2026-12-04 (step 21).
+
+## v1 clean-up (from the code review of 2026-12-04)
+Order: remove code first, then refactor without changing behaviour, then the visible site changes, deployed once.
+- [x] 21. Remove the live sandbox (`api/sandbox.py`, its endpoints, models, settings, tests); the inputs bundle stays for the scenario grid (`make bundle`).
+- [ ] 22. Remove other dead code: the explorer export (`export_explorer_files`, `day-homes/`, `home-days/`, `full_detail`, `/days/{day}/homes`) and the unused temperature download. Old link formats and redirects stay.
+- [ ] 23. Merge duplicated helpers (no behaviour change): one `RUN_FILES`, shared month helpers, one slot length in hours, one run filter in `engine/results.py`.
+- [ ] 24. Robustness: run lookups check one folder instead of re-scanning `outputs/`; `totals_by` guards a zero potential saving.
+- [ ] 25. Document the rare negative daily regret in `decisions.md`.
+- [ ] 26. Day player: the bill so far adds up to the whole-day bill (flaw found in review).
+- [ ] 27. Web tidy-up: one list of month names; facts quoted in the text come from the export, not hard-coded copies.
+- [ ] 28. Export, deploy, check the live site.
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
@@ -38,7 +49,7 @@ v1 is done (2026-12-03). The live sandbox from step 15 is not planned for the si
 - [x] Re-plan frequency: every 2 h by default (`replan_every_slots = 4`). Measured (April, 20 homes): every 30 min 18.8% regret in 6.6 min; every 2 h 20.7% in 2.1 min.
 - [x] v1 shape: live sandbox kept (capped), Next.js frontend, tariff choice later.
 - [x] Sandbox limits: up to 31 days in 2025; 10 homes with `follow_plan`, 3 with `replan` (worst case ~15 s on a laptop).
-- [x] Hosting: static site on Vercel, no API host ($0); live sandbox moved to Later.
+- [x] Hosting: static site on Vercel, no API host ($0); live sandbox moved to Later, then removed (2026-12-04).
 - [x] Scenario grid: battery (mixed / 5 / 9.5 / 13.5 kWh) x solar (0 / 50 / 100%) x policy, 8-week window; half-hours on 3 sample days (all days for headline and baseline).
 - [x] How the exported JSON reaches Vercel: Vercel CLI from a local build (`make deploy`).
 - [x] Final project name: Fleet Console.

@@ -1,7 +1,6 @@
 """Response shapes. Units are in field names, as in the engine; money is GBP, energy only."""
 
 from datetime import date, datetime
-from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -164,31 +163,6 @@ class FleetComparison(BaseModel):
     seeds: list[int]
     results: list[FleetResult]
     differences: list[SetupDifference]
-
-
-class SandboxLimits(BaseModel):
-    """What a sandbox run may ask for; `defaults` pre-fills the form."""
-
-    first_date: date
-    last_date: date
-    max_days: int
-    max_homes_follow_plan: int
-    max_homes_replan: int
-    windows_weeks: list[int]
-    battery_capacity_kwh_min: float
-    battery_capacity_kwh_max: float
-    battery_power_kw_min: float
-    battery_power_kw_max: float
-    replan_every_slots: int
-    defaults: dict[str, Any]
-
-
-class SandboxStatus(BaseModel):
-    id: str
-    status: Literal["queued", "running", "done", "failed"]
-    queue_place: int | None = None  # runs ahead of this one, when queued
-    error: str | None = None  # when failed
-    run: RunInfo | None = None  # when done: read results under /sandbox/runs/{id}/...
 
 
 class ScenarioRun(BaseModel):

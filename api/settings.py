@@ -22,20 +22,14 @@ class Settings:
     # Headline run for the web app: the latest comparison run of this setup and fleet (seed).
     headline_setup: str = "replan every 2 h, 8 wk"
     headline_seed: int = SimConfig.fleet_seed
-    # Live sandbox: where its runs are saved, waiting runs allowed, saved runs kept.
-    sandbox_dir: Path = Path("outputs/sandbox")
-    sandbox_max_queue: int = 10
-    sandbox_max_runs: int = 200
 
     @classmethod
     def from_env(cls) -> "Settings":
-        """`FLEET_RESULTS_DIR`, `FLEET_SANDBOX_DIR` and `FLEET_CORS_ORIGINS` (comma-separated)
-        override the defaults."""
+        """`FLEET_RESULTS_DIR` and `FLEET_CORS_ORIGINS` (comma-separated) override the defaults."""
         base = cls()
         origins = os.environ.get("FLEET_CORS_ORIGINS")
         return cls(
             results_dir=Path(os.environ.get("FLEET_RESULTS_DIR", base.results_dir)),
-            sandbox_dir=Path(os.environ.get("FLEET_SANDBOX_DIR", base.sandbox_dir)),
             cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip())
             if origins
             else base.cors_origins,
