@@ -23,7 +23,8 @@ Start it with `make api`, then open http://localhost:8000/docs to try every endp
 | `GET /headline` | The run the web app leads with: the latest full-year, 20-home `replan every 2 h, 8 wk` run on fleet 42, and the latest `follow_plan, 4 wk` run on the same fleet as its baseline (`null` if missing); 404 if there is no such run |
 | `GET /comparisons/fleets` | Full-year, 20-home setups compared with `follow_plan, 4 wk` on the same fleets: per-fleet results and paired differences (regret share and saving) |
 
-Unknown run, home or day → 404; malformed date → 422; a run written by an older engine (lacking the columns
+A run id is a plain folder name directly in `FLEET_RESULTS_DIR`; anything else (a path, a dotted
+name, a `.partial` or incomplete folder) is an unknown run. Unknown run, home or day → 404; malformed date → 422; a run written by an older engine (lacking the columns
 the period totals need) → 409 with a request to re-run it.
 
 ## Conventions
