@@ -23,7 +23,7 @@ from engine.config import SimConfig
 from engine.consumption import ConsumptionData, actual_load_kwh, forecast_load_kwh, warmup_start
 from engine.data.http import GetJson, make_http_get_json
 from engine.data.octopus import get_prices
-from engine.data.weather import get_actual_weather, get_day_ahead_irradiance
+from engine.data.weather import get_actual_irradiance, get_day_ahead_irradiance
 from engine.fleet import Home, fleet_frame, generate_fleet
 from engine.intraday import estimate_load_decay, estimate_solar_decay
 from engine.score import period_totals
@@ -60,9 +60,7 @@ def load_inputs(
     weather_start = warmup_start(config) if _needs_solar_decay(config) else start
     return RunInputs(
         prices=get_prices(start, end, config, get_json),
-        irradiance_actual_w_per_m2=get_actual_weather(weather_start, end, config, get_json)[
-            "irradiance_w_per_m2"
-        ],
+        irradiance_actual_w_per_m2=get_actual_irradiance(weather_start, end, config, get_json),
         irradiance_forecast_w_per_m2=get_day_ahead_irradiance(weather_start, end, config, get_json),
         consumption=consumption or ConsumptionData.load(config),
     )

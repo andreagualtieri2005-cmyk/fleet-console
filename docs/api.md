@@ -18,7 +18,6 @@ Start it with `make api`, then open http://localhost:8000/docs to try every endp
 | `GET /runs/{id}/summary` | Period totals for the fleet, with solar and without solar: three bills, saving, regret, potential saving, regret share |
 | `GET /runs/{id}/months?solar=` | The same totals per month, plus saving per home; `solar=true/false` filters homes |
 | `GET /runs/{id}/days` | Fleet bills per day and the day's average import price |
-| `GET /runs/{id}/days/{YYYY-MM-DD}/homes` | Every home's battery, solar and bills on one day |
 | `GET /runs/{id}/homes` | Each home's battery, solar and period totals, plus the home-day with the highest regret |
 | `GET /runs/{id}/homes/{home_id}/days/{YYYY-MM-DD}` | One home-day: bills, start/end SoC and every half-hour (48; 46 or 50 on clock-change days) |
 | `GET /headline` | The run the web app leads with: the latest full-year, 20-home `replan every 2 h, 8 wk` run on fleet 42, and the latest `follow_plan, 4 wk` run on the same fleet as its baseline (`null` if missing); 404 if there is no such run |
@@ -44,17 +43,13 @@ runs in `outputs/` and the scenario grid in `outputs/scenarios/` (`make scenario
 
 | File | Content |
 |---|---|
-| `index.json` | `StaticIndex`: headline + baseline (as `GET /headline`), fleet comparison (as `GET /comparisons/fleets`), every exported run, which runs have every home-day's half-hours, the sample days, and the scenarios (battery, solar share, policy, period totals) |
+| `index.json` | `StaticIndex`: headline + baseline (as `GET /headline`), fleet comparison (as `GET /comparisons/fleets`), every exported run, the sample days, and the scenarios (battery, solar share, policy, period totals) |
 | `runs/{id}/summary.json`, `months.json`, `days.json`, `homes.json` | As `GET /runs/{id}/summary`, `/months`, `/days`, `/homes` |
-| `runs/{id}/day-homes/{YYYY-MM}.json` | `{date: every home's bills}` for one month, as columns. Only with `export_explorer_files` |
 | `runs/{id}/sample-days/{date}.json` | `{home id: HomeDay}` on each sample day, every run |
-| `runs/{id}/home-days/{home}/{YYYY-MM}.json` | `{date: HomeDay}` for one home and month: headline and baseline only. Only with `export_explorer_files` |
 
-- Tables of rows are written as columns (`{field: [values]}`), a day's homes and a HomeDay's `slots`, ~4x smaller
-  than repeating field names; floats keep `export_decimals` (3).
+- A HomeDay's `slots` are written as columns (`{field: [values]}`), ~4x smaller than repeating field names; floats keep `export_decimals` (3).
 - Scenario ids name the setting: `battery-{mixed|5kwh|9.5kwh|13.5kwh}_solar-{0|50|100}_{follow_plan|replan}`.
-- Sizes: ~0.4 MB per run, ~10 MB in all. `export_explorer_files` (`engine/config.py`, off since the site became
-  one page) adds the explorer's files: ~37 MB per full-detail run, ~85 MB in all.
+- Sizes: ~0.4 MB per run, ~10 MB in all. Every half-hour of every run stays in its folder in `outputs/`.
 
 ## Web app (`web/`)
 Next.js app over the static export: no API needed. `make web-setup` once, `make export` (or

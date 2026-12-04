@@ -101,26 +101,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/runs/{run_id}/days/{day}/homes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Day Homes
-         * @description Every home's bills on one day.
-         */
-        get: operations["day_homes_runs__run_id__days__day__homes_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/runs/{run_id}/homes": {
         parameters: {
             query?: never;
@@ -348,30 +328,6 @@ export interface components {
             /** Regret Gbp */
             regret_gbp: number;
         };
-        /**
-         * HomeDayTotals
-         * @description One home's bills on one day (with its battery and solar, to tell homes apart).
-         */
-        HomeDayTotals: {
-            /** Home Id */
-            home_id: string;
-            /** Battery Capacity Kwh */
-            battery_capacity_kwh: number;
-            /** Battery Power Kw */
-            battery_power_kw: number;
-            /** Solar Kwp */
-            solar_kwp: number;
-            /** Bill No Battery Gbp */
-            bill_no_battery_gbp: number;
-            /** Bill Plan Gbp */
-            bill_plan_gbp: number;
-            /** Bill Hindsight Gbp */
-            bill_hindsight_gbp: number;
-            /** Saving Gbp */
-            saving_gbp: number;
-            /** Regret Gbp */
-            regret_gbp: number;
-        };
         /** Homes */
         Homes: {
             /** Homes */
@@ -537,8 +493,6 @@ export interface components {
             comparison: components["schemas"]["FleetComparison"] | null;
             /** Runs */
             runs: components["schemas"]["RunInfo"][];
-            /** Full Detail */
-            full_detail: string[];
             /** Sample Days */
             sample_days: string[];
             /** Scenario Window Weeks */
@@ -680,38 +634,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DayTotals"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    day_homes_runs__run_id__days__day__homes_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                run_id: string;
-                day: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeDayTotals"][];
                 };
             };
             /** @description Validation Error */

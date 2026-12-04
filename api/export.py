@@ -10,14 +10,8 @@ Reads the headline and baseline runs from `outputs/` and the scenario grid from
              days.json, homes.json              /homes
     runs/<id>/sample-days/<date>.json           {home id: HomeDay} on each sample day
 
-and, only with `export_explorer_files` (no page reads them since the site became one page):
-
-    runs/<id>/day-homes/<YYYY-MM>.json          {date: every home's bills, as columns}
-    runs/<id>/home-days/<home>/<YYYY-MM>.json   {date: HomeDay}, headline and baseline only
-
-Shapes are the API models, except that tables of rows (a day's homes, a HomeDay's slots) are
-written as columns, {field: [values]}, which is ~4x smaller than repeating every field name.
-Files are grouped by month so a visitor downloads only what they open. Floats are rounded to
+Shapes are the API models, except that a HomeDay's slots are written as columns,
+{field: [values]}, which is ~4x smaller than repeating every field name. Floats are rounded to
 `export_decimals`.
 """
 
@@ -87,10 +81,6 @@ def _dates(run: Run) -> pd.Series:
     return pd.to_datetime(run.daily["date"]).dt.date
 
 
-def _month(day: date) -> str:
-    return f"{day:%Y-%m}"
-
-
 def _subset(run: Run, home_ids: Iterable[str], days: Iterable[date]) -> Run:
     """The run cut to some homes and days (so per-home-day lookups scan a small table)."""
     homes, days = set(home_ids), set(days)
@@ -103,56 +93,24 @@ def _subset(run: Run, home_ids: Iterable[str], days: Iterable[date]) -> Run:
 
 
 def export_run(
-    run: Run,
-    info: RunInfo,
-    out: Path,
-    sample_days: Iterable[date],
-    full_detail: bool,
-    day_homes: bool,
-    timezone: str,
-    decimals: int,
+    run: Run, info: RunInfo, out: Path, sample_days: Iterable[date], timezone: str, decimals: int
 ) -> None:
-    """Every file of one run under `out/runs/<id>/`; `day_homes` and `full_detail` add the
-    explorer's files (every home's bills per day; every half-hour of every day)."""
+    """Every file of one run under `out/runs/<id>/`."""
     folder = out / "runs" / info.id
     write_json(folder / "summary.json", views.run_summary(info, run.summary), decimals)
     write_json(folder / "months.json", views.months(run, None), decimals)
     write_json(folder / "days.json", views.days(run), decimals)
     write_json(folder / "homes.json", views.homes(run), decimals)
 
-    days = sorted(set(_dates(run)))
+    days = set(_dates(run))
     home_ids = list(run.fleet["home_id"])
-    by_month: dict[str, list[date]] = {}
-    for day in days:
-        by_month.setdefault(_month(day), []).append(day)
-
-    for month, month_days in by_month.items() if day_homes else []:
-        write_json(
-            folder / "day-homes" / f"{month}.json",
-            {d.isoformat(): columns(_json(views.day_homes(run, d))) for d in month_days},
-            decimals,
-        )
-
-    for day in sorted(set(sample_days) & set(days)):
+    for day in sorted(set(sample_days) & days):
         part = _subset(run, home_ids, [day])
         write_json(
             folder / "sample-days" / f"{day.isoformat()}.json",
             {h: home_day_columns(views.home_day(part, h, day, timezone)) for h in home_ids},
             decimals,
         )
-
-    if full_detail:
-        for home_id in home_ids:
-            for month, month_days in by_month.items():
-                part = _subset(run, [home_id], month_days)
-                write_json(
-                    folder / "home-days" / home_id / f"{month}.json",
-                    {
-                        d.isoformat(): home_day_columns(views.home_day(part, home_id, d, timezone))
-                        for d in month_days
-                    },
-                    decimals,
-                )
 
 
 def _scenario_run(scenario, info: RunInfo, summary: dict[str, Any]) -> ScenarioRun:
@@ -197,16 +155,13 @@ def export(
     shutil.rmtree(out, ignore_errors=True)
     decimals, timezone = config.export_decimals, config.timezone
     sample_days = list(config.scenario_sample_days)
-    explorer = config.export_explorer_files
-    runs, full = [], []
+    runs = []
     for info in [headline.run, headline.baseline]:
         if info is None:
             continue
         run = load_run(settings.results_dir / info.id)
-        export_run(run, info, out, sample_days, explorer, explorer, timezone, decimals)
+        export_run(run, info, out, sample_days, timezone, decimals)
         runs.append(info)
-        if explorer:
-            full.append(info.id)
 
     grid = []
     for scenario in scenarios(config):
@@ -214,7 +169,7 @@ def export(
             continue
         run = load_run(config.scenarios_dir / scenario.id)
         info = views.run_info(scenario.id, run.config, run.summary)
-        export_run(run, info, out, sample_days, False, explorer, timezone, decimals)
+        export_run(run, info, out, sample_days, timezone, decimals)
         runs.append(info)
         grid.append(_scenario_run(scenario, info, run.summary))
 
@@ -224,7 +179,6 @@ def export(
             settings.results_dir, settings.comparison_baseline, **comparison
         ),
         runs=runs,
-        full_detail=full,
         sample_days=sample_days,
         scenario_window_weeks=config.scenario_window_weeks,
         scenarios=grid,

@@ -18,7 +18,7 @@ from engine.config import SimConfig
 from engine.consumption import ConsumptionData
 from engine.data.http import GetJson, make_http_get_json
 from engine.data.octopus import get_prices
-from engine.data.weather import get_actual_weather, get_day_ahead_irradiance
+from engine.data.weather import get_actual_irradiance, get_day_ahead_irradiance
 from engine.run import RunInputs
 
 PRICE_COLUMNS = ["import_price_p_per_kwh", "export_price_p_per_kwh"]
@@ -37,9 +37,9 @@ def build_bundle(
     weather_start = start - timedelta(weeks=warmup_weeks)
     weather = pd.DataFrame(
         {
-            "irradiance_actual_w_per_m2": get_actual_weather(weather_start, end, config, get_json)[
-                "irradiance_w_per_m2"
-            ],
+            "irradiance_actual_w_per_m2": get_actual_irradiance(
+                weather_start, end, config, get_json
+            ),
             "irradiance_forecast_w_per_m2": get_day_ahead_irradiance(
                 weather_start, end, config, get_json
             ),

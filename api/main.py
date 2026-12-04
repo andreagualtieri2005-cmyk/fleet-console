@@ -16,7 +16,6 @@ from api.models import (
     FleetComparison,
     Headline,
     HomeDay,
-    HomeDayTotals,
     Homes,
     MonthTotals,
     RunInfo,
@@ -65,14 +64,6 @@ def run_routes(store: RunStore, timezone: str) -> APIRouter:
     def days(run_id: str) -> list[DayTotals]:
         """Fleet bills per day, with the day's average import price."""
         return views.days(run(run_id))
-
-    @router.get("/{run_id}/days/{day}/homes")
-    def day_homes(run_id: str, day: date) -> list[HomeDayTotals]:
-        """Every home's bills on one day."""
-        result = views.day_homes(run(run_id), day)
-        if result is None:
-            raise HTTPException(404, f"No day {day} in run {run_id!r}")
-        return result
 
     @router.get("/{run_id}/homes")
     def homes(run_id: str) -> Homes:

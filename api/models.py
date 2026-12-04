@@ -71,20 +71,6 @@ class Home(BaseModel):
     regret_share: float | None
 
 
-class HomeDayTotals(BaseModel):
-    """One home's bills on one day (with its battery and solar, to tell homes apart)."""
-
-    home_id: str
-    battery_capacity_kwh: float
-    battery_power_kw: float
-    solar_kwp: float
-    bill_no_battery_gbp: float
-    bill_plan_gbp: float
-    bill_hindsight_gbp: float
-    saving_gbp: float
-    regret_gbp: float
-
-
 class HomeDayRef(BaseModel):
     home_id: str
     date: date
@@ -182,7 +168,6 @@ class StaticIndex(BaseModel):
     headline: Headline
     comparison: FleetComparison | None
     runs: list[RunInfo]  # every exported run (headline, baseline and scenarios)
-    full_detail: list[str]  # run ids with half-hours for every home-day
     sample_days: list[date]  # days with half-hours in every run
     scenario_window_weeks: int
     scenarios: list[ScenarioRun]

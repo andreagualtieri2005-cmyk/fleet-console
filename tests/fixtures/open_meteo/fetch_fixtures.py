@@ -28,7 +28,7 @@ REQUESTS = {
         {
             **COMMON,
             "models": CONFIG.weather_actual_model,
-            "hourly": "shortwave_radiation,temperature_2m",
+            "hourly": "shortwave_radiation",
         },
     ),
     "previous_runs.json": (

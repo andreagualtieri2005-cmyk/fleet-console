@@ -67,7 +67,7 @@ Known limitation: bank holidays won't align. Document it.
     come from a run issued *after* the plan. For those hours use `shortwave_radiation_previous_day2` instead
     (`engine/data/weather.py: select_day_ahead`). Fetch both leads.
   - Fallback `forecast = actual + realistic noise` only if a future period lacks data, and only after asking.
-- Variables: `shortwave_radiation` (W/m²), `temperature_2m` (actual only, not used in v0). Location: central London
+- Variable: `shortwave_radiation` (W/m²). Location: central London
   (single location in v0).
 - **Hourly → half-hourly:** Open-Meteo radiation labelled T is the mean over the *preceding* hour [T-1h, T) (confirmed:
   non-zero at 19:00 UTC on 1 Apr 2025, after the 18:35 sunset). Both half-hours of that hour take its mean: energy is

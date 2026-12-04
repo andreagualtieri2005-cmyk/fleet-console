@@ -197,60 +197,6 @@
         }
       }
     },
-    "/runs/{run_id}/days/{day}/homes": {
-      "get": {
-        "summary": "Day Homes",
-        "description": "Every home's bills on one day.",
-        "operationId": "day_homes_runs__run_id__days__day__homes_get",
-        "parameters": [
-          {
-            "name": "run_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Run Id"
-            }
-          },
-          {
-            "name": "day",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date",
-              "title": "Day"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HomeDayTotals"
-                  },
-                  "title": "Response Day Homes Runs  Run Id  Days  Day  Homes Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/runs/{run_id}/homes": {
       "get": {
         "summary": "Homes",
@@ -754,60 +700,6 @@
         ],
         "title": "HomeDayRef"
       },
-      "HomeDayTotals": {
-        "properties": {
-          "home_id": {
-            "type": "string",
-            "title": "Home Id"
-          },
-          "battery_capacity_kwh": {
-            "type": "number",
-            "title": "Battery Capacity Kwh"
-          },
-          "battery_power_kw": {
-            "type": "number",
-            "title": "Battery Power Kw"
-          },
-          "solar_kwp": {
-            "type": "number",
-            "title": "Solar Kwp"
-          },
-          "bill_no_battery_gbp": {
-            "type": "number",
-            "title": "Bill No Battery Gbp"
-          },
-          "bill_plan_gbp": {
-            "type": "number",
-            "title": "Bill Plan Gbp"
-          },
-          "bill_hindsight_gbp": {
-            "type": "number",
-            "title": "Bill Hindsight Gbp"
-          },
-          "saving_gbp": {
-            "type": "number",
-            "title": "Saving Gbp"
-          },
-          "regret_gbp": {
-            "type": "number",
-            "title": "Regret Gbp"
-          }
-        },
-        "type": "object",
-        "required": [
-          "home_id",
-          "battery_capacity_kwh",
-          "battery_power_kw",
-          "solar_kwp",
-          "bill_no_battery_gbp",
-          "bill_plan_gbp",
-          "bill_hindsight_gbp",
-          "saving_gbp",
-          "regret_gbp"
-        ],
-        "title": "HomeDayTotals",
-        "description": "One home's bills on one day (with its battery and solar, to tell homes apart)."
-      },
       "Homes": {
         "properties": {
           "homes": {
@@ -1245,13 +1137,6 @@
             "title": "Runs",
             "type": "array"
           },
-          "full_detail": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Full Detail",
-            "type": "array"
-          },
           "sample_days": {
             "items": {
               "format": "date",
@@ -1276,7 +1161,6 @@
           "headline",
           "comparison",
           "runs",
-          "full_detail",
           "sample_days",
           "scenario_window_weeks",
           "scenarios"

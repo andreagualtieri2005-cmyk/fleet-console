@@ -16,7 +16,6 @@ from api.models import (
     Home,
     HomeDay,
     HomeDayRef,
-    HomeDayTotals,
     Homes,
     MonthTotals,
     RunInfo,
@@ -133,17 +132,6 @@ def homes(run: Run) -> Homes:
         )
     home_id, day = worst_home_day(run)
     return Homes(homes=rows, highest_regret_day=_home_day_ref(run, home_id, day))
-
-
-def day_homes(run: Run, day: date) -> list[HomeDayTotals] | None:
-    """Every home's bills on one day, in fleet order. None if the day is not in the run."""
-    d = run.daily
-    rows = d[pd.to_datetime(d["date"]).dt.date == day]
-    if rows.empty:
-        return None
-    table = run.fleet.merge(rows, on="home_id")
-    fields = list(HomeDayTotals.model_fields)
-    return [HomeDayTotals(**{f: r[f] for f in fields}) for r in table.to_dict("records")]
 
 
 def _daily_row(run: Run, home_id: str, day: date) -> pd.Series | None:

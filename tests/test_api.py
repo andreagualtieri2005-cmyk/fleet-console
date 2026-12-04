@@ -120,17 +120,6 @@ def _home_day_regrets(client: TestClient, run_id: str, homes: list[dict]) -> lis
     ]
 
 
-def test_day_homes_match_home_days(client: TestClient, run_id: str) -> None:
-    rows = client.get(f"/runs/{run_id}/days/{END}/homes").json()
-    assert [r["home_id"] for r in rows] == ["H1", "H2", "H3"]
-    home = client.get(f"/runs/{run_id}/homes/H2/days/{END}").json()
-    assert rows[1]["bill_plan_gbp"] == pytest.approx(home["bill_plan_gbp"])
-    assert rows[1]["regret_gbp"] == pytest.approx(home["regret_gbp"])
-    day = next(d for d in client.get(f"/runs/{run_id}/days").json() if d["date"] == END)
-    assert sum(r["saving_gbp"] for r in rows) == pytest.approx(day["saving_gbp"])
-    assert client.get(f"/runs/{run_id}/days/2025-05-01/homes").status_code == 404
-
-
 def test_headline_run_and_baseline(client: TestClient) -> None:
     body = client.get("/headline").json()
     assert (body["run"]["label"], body["run"]["seed"]) == ("follow_plan, 2 wk", 3)

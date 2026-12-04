@@ -25,7 +25,6 @@ from engine.config import SimConfig
 from engine.data.http import GetJson, make_http_get_json
 
 IRRADIANCE = "shortwave_radiation"
-TEMPERATURE = "temperature_2m"
 HOUR = timedelta(hours=1)
 
 
@@ -154,28 +153,23 @@ def to_slots(hourly: pd.Series, slots: Sequence[datetime]) -> pd.Series:
 # --- Public API ---
 
 
-def get_actual_weather(
+def get_actual_irradiance(
     start: date, end: date, config: SimConfig, get_json: GetJson, now: datetime | None = None
-) -> pd.DataFrame:
-    """Actual irradiance (W/m2) and temperature (C) per slot for local dates `start` to `end`."""
+) -> pd.Series:
+    """Actual irradiance (W/m2) per slot for local dates `start` to `end`."""
     now = now or datetime.now(UTC)
     slots = slots_utc(start, end, config)
     labels = hour_labels(slots).unique()
     hourly = hourly_frame(
         config.openmeteo_archive_url,
         config.weather_actual_model,
-        [IRRADIANCE, TEMPERATURE],
+        [IRRADIANCE],
         labels,
         get_json,
         config,
         now,
     )
-    return pd.DataFrame(
-        {
-            "irradiance_w_per_m2": to_slots(hourly[IRRADIANCE], slots),
-            "temperature_c": to_slots(hourly[TEMPERATURE], slots),
-        }
-    )
+    return to_slots(hourly[IRRADIANCE].rename("irradiance_w_per_m2"), slots)
 
 
 def get_day_ahead_irradiance(
@@ -224,13 +218,13 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
 
     get_json: GetJson = make_http_get_json(config)
-    actual = get_actual_weather(args.start, args.end, config, get_json)
+    actual = get_actual_irradiance(args.start, args.end, config, get_json)
     forecast = get_day_ahead_irradiance(args.start, args.end, config, get_json)
     hours = config.slot_minutes / 60
     daily = (
         pd.DataFrame(
             {
-                "actual_kwh_per_m2": actual["irradiance_w_per_m2"] * hours / 1000,
+                "actual_kwh_per_m2": actual * hours / 1000,
                 "forecast_kwh_per_m2": forecast * hours / 1000,
             }
         )

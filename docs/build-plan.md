@@ -33,7 +33,7 @@ v1 is done (2026-12-03). The live sandbox from step 15 was removed on 2026-12-04
 ## v1 clean-up (from the code review of 2026-12-04)
 Order: remove code first, then refactor without changing behaviour, then the visible site changes, deployed once.
 - [x] 21. Remove the live sandbox (`api/sandbox.py`, its endpoints, models, settings, tests); the inputs bundle stays for the scenario grid (`make bundle`).
-- [ ] 22. Remove other dead code: the explorer export (`export_explorer_files`, `day-homes/`, `home-days/`, `full_detail`, `/days/{day}/homes`) and the unused temperature download. Old link formats and redirects stay.
+- [x] 22. Remove other dead code: the explorer export (`export_explorer_files`, `day-homes/`, `home-days/`, `full_detail`, `/days/{day}/homes`) and the unused temperature download. Old link formats and redirects stay.
 - [ ] 23. Merge duplicated helpers (no behaviour change): one `RUN_FILES`, shared month helpers, one slot length in hours, one run filter in `engine/results.py`.
 - [ ] 24. Robustness: run lookups check one folder instead of re-scanning `outputs/`; `totals_by` guards a zero potential saving.
 - [ ] 25. Document the rare negative daily regret in `decisions.md`.

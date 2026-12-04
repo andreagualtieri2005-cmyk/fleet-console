@@ -9,7 +9,7 @@ import pytest
 from conftest import FakeOpenMeteo
 
 from engine.config import SimConfig
-from engine.data.weather import get_actual_weather, get_day_ahead_irradiance
+from engine.data.weather import get_actual_irradiance, get_day_ahead_irradiance
 
 FAR_FUTURE = datetime(2100, 1, 1, tzinfo=UTC)
 APRIL_1 = date(2025, 4, 1)
@@ -32,35 +32,35 @@ def ts(text: str) -> pd.Timestamp:
 def test_actual_slots_take_the_mean_of_their_hour(
     fake_open_meteo: FakeOpenMeteo, config: SimConfig
 ) -> None:
-    weather = get_actual_weather(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
+    weather = get_actual_irradiance(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
     assert len(weather) == 48
     assert weather.index[0] == ts("2025-03-31 23:00")  # local midnight BST
     radiation = hourly(fake_open_meteo, config.openmeteo_archive_url, "shortwave_radiation")
     # Slots 11:00 and 11:30 UTC fall in the hour labelled 12:00 (mean over 11:00-12:00).
     noon = radiation[ts("2025-04-01 12:00")]
     assert noon > 0
-    assert weather.loc[ts("2025-04-01 11:00"), "irradiance_w_per_m2"] == noon
-    assert weather.loc[ts("2025-04-01 11:30"), "irradiance_w_per_m2"] == noon
+    assert weather[ts("2025-04-01 11:00")] == noon
+    assert weather[ts("2025-04-01 11:30")] == noon
 
 
 def test_half_hourly_conversion_keeps_energy(
     fake_open_meteo: FakeOpenMeteo, config: SimConfig
 ) -> None:
-    weather = get_actual_weather(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
+    weather = get_actual_irradiance(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
     radiation = hourly(fake_open_meteo, config.openmeteo_archive_url, "shortwave_radiation")
     # Local 1 Apr = hours labelled 00:00-23:00 UTC on 1 Apr (covering 31 Mar 23:00 - 1 Apr 23:00).
     day_hours = radiation[ts("2025-04-01 00:00") : ts("2025-04-01 23:00")]
-    assert weather["irradiance_w_per_m2"].sum() * 0.5 == pytest.approx(day_hours.sum())
+    assert weather.sum() * 0.5 == pytest.approx(day_hours.sum())
 
 
 def test_clock_change_day_and_month_boundary(
     fake_open_meteo: FakeOpenMeteo, config: SimConfig
 ) -> None:
     start, end = date(2025, 3, 30), date(2025, 4, 2)
-    actual = get_actual_weather(start, end, config, fake_open_meteo, FAR_FUTURE)
+    actual = get_actual_irradiance(start, end, config, fake_open_meteo, FAR_FUTURE)
     forecast = get_day_ahead_irradiance(start, end, config, fake_open_meteo, FAR_FUTURE)
     assert len(actual) == len(forecast) == 46 + 3 * 48
-    assert actual.notna().all().all() and forecast.notna().all()
+    assert actual.notna().all() and forecast.notna().all()
     assert {start for _, start in fake_open_meteo.calls} == {"2025-03-01", "2025-04-01"}
 
 
@@ -81,17 +81,17 @@ def test_day_ahead_switches_to_day2_after_plan_time(
 
 
 def test_complete_month_is_cached(fake_open_meteo: FakeOpenMeteo, config: SimConfig) -> None:
-    first = get_actual_weather(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
+    first = get_actual_irradiance(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
     assert (config.cache_dir / "open-meteo" / "archive" / "ecmwf_ifs" / "2025-04.json").exists()
     second_fake = FakeOpenMeteo()
-    second = get_actual_weather(APRIL_1, APRIL_1, config, second_fake, FAR_FUTURE)
+    second = get_actual_irradiance(APRIL_1, APRIL_1, config, second_fake, FAR_FUTURE)
     assert second_fake.calls == []
-    pd.testing.assert_frame_equal(first, second)
+    pd.testing.assert_series_equal(first, second)
 
 
 def test_recent_month_is_not_cached(fake_open_meteo: FakeOpenMeteo, config: SimConfig) -> None:
     # April ended on 1 May; within `openmeteo_cache_after_days` the archive may still change.
-    get_actual_weather(
+    get_actual_irradiance(
         APRIL_1, APRIL_1, config, fake_open_meteo, now=datetime(2025, 5, 3, tzinfo=UTC)
     )
     assert not (config.cache_dir / "open-meteo" / "archive" / "ecmwf_ifs" / "2025-04.json").exists()
@@ -100,7 +100,7 @@ def test_recent_month_is_not_cached(fake_open_meteo: FakeOpenMeteo, config: SimC
 def test_missing_value_raises(fake_open_meteo: FakeOpenMeteo, config: SimConfig) -> None:
     fake_open_meteo.data[config.openmeteo_archive_url][1]["shortwave_radiation"][80] = None
     with pytest.raises(ValueError, match="missing"):
-        get_actual_weather(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
+        get_actual_irradiance(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
 
 
 def test_strict_cutoff_without_day2_raises(

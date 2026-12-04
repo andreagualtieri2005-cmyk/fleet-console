@@ -89,7 +89,6 @@ def test_index_lists_headline_baseline_and_scenarios(setup, api: TestClient) -> 
     index = StaticIndex.model_validate(read(out / "index.json"))
     headline = api.get("/headline").json()
     assert index.headline.run.id == headline["run"]["id"]
-    assert index.full_detail == []  # explorer files are off by default
     assert [s.id for s in index.scenarios] == [
         "battery-mixed_solar-100_follow_plan",
         "battery-5kwh_solar-100_follow_plan",
@@ -115,32 +114,14 @@ def test_run_files_match_the_api(setup, api: TestClient) -> None:
             api.get(f"/runs/{run_id}/{name}").json(), DECIMALS
         )
     assert read(folder / "sample-days" / f"{END}.json")["H1"]["date"] == END.isoformat()
-    assert not (folder / "day-homes").exists()
-    assert not (folder / "home-days").exists()
-
-
-def test_explorer_files_on_request(setup, api: TestClient, tmp_path: Path) -> None:
-    settings, config, _ = setup
-    out = tmp_path / "data"
-    index = export(settings, replace(config, export_explorer_files=True), out)
-    headline = api.get("/headline").json()
-    assert index.full_detail == [headline["run"]["id"], headline["baseline"]["id"]]
-    run_id = headline["run"]["id"]
-    folder = out / "runs" / run_id
-    for day in [START, END]:  # March and April: one file per month
-        month = read(folder / "day-homes" / f"{day:%Y-%m}.json")
-        assert list(month) == [day.isoformat()]
-        expected = rounded(api.get(f"/runs/{run_id}/days/{day}/homes").json(), DECIMALS)
-        assert month[day.isoformat()] == columns(expected)
-    home_days = read(folder / "home-days" / "H1" / f"{END:%Y-%m}.json")
-    expected = rounded(api.get(f"/runs/{run_id}/homes/H1/days/{END}").json(), DECIMALS)
-    assert home_days[END.isoformat()] == expected | {"slots": columns(expected["slots"])}
+    assert sorted(p.name for p in folder.iterdir()) == [
+        "days.json", "homes.json", "months.json", "sample-days", "summary.json",
+    ]  # fmt: skip
 
 
 def test_scenarios_have_sample_days_only(setup) -> None:
     _, _, out = setup
     folder = out / "runs" / "battery-5kwh_solar-100_follow_plan"
-    assert not (folder / "home-days").exists()
     sample = read(folder / "sample-days" / f"{END}.json")
     assert list(sample) == ["H1", "H2", "H3"]
     day = sample["H1"]
