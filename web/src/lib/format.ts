@@ -39,10 +39,12 @@ export function shortDate(day: string): string {
   });
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export function monthName(month: number): string {
-  return MONTHS[month - 1];
+/** "Jan" (or "January" with `long`) for month 1. Written out, not from the browser's locale, which may give "Sept". */
+export function monthName(month: number, width: "short" | "long" = "short"): string {
+  const name = MONTHS[month - 1];
+  return width === "long" ? name : name.slice(0, 3);
 }
 
 /** "14:30" from the API's London-time timestamp ("2025-04-08T14:30:00+01:00"). */

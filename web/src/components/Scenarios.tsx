@@ -2,7 +2,7 @@
 
 /** "Watch a battery work", the simulation: pick a battery, a solar share and a planning setup, watch a sample day play
  *  out for one home, and see every case's full year in one table (the chosen one outlined).
- *  Every scenario is the same 20 homes over 2025; only the chosen settings differ.
+ *  Every scenario is the same homes over 2025; only the chosen settings differ.
  *  State lives in the URL (?s=…&day=…&home=…), so any view can be shared. */
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -46,7 +46,7 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
   // `a` is the old A/B link format, still accepted so shared links keep working.
   const scenario = byId(params.get("s")) ?? byId(params.get("a")) ?? headlineLike ?? all[0];
   const day = params.get("day") && idx.sample_days.includes(params.get("day")!) ? params.get("day")! : idx.sample_days[0];
-  const home = params.get("home") ?? "H01";
+  const home = params.get("home") ?? ""; // none: the day player follows the first home
 
   const go = (next: Record<string, string>) => {
     const p = new URLSearchParams(params.toString());
@@ -61,7 +61,7 @@ export function Simulation({ idx }: { idx: StaticIndex }) {
       <Prose>
         <p>
           Here you can change the setup and watch what happens. Choose the size of the batteries, how many of the homes
-          have solar panels, and whether each battery plans once a day or re-plans every two hours. All 24 combinations
+          have solar panels, and whether each battery plans once a day or re-plans every two hours. All {all.length} combinations
           use the same {homes} homes, prices and weather, so any difference comes from your choice alone.
         </p>
       </Prose>
@@ -232,7 +232,7 @@ function Overview({ all, current }: { all: ScenarioRun[]; current: ScenarioRun }
                     <td key={s.id} className="p-0">
                       <div
                         aria-current={chosen ? "true" : undefined}
-                        title={`${scenarioName(s)}: the 20 homes saved ${gbp(yearSaving(s))} in 2025`}
+                        title={`${scenarioName(s)}: the ${s.summary.groups[0].homes} homes saved ${gbp(yearSaving(s))} in 2025`}
                         className={`relative w-full min-w-20 px-2 py-3 text-center font-semibold ${chosen ? "outline-[3px] -outline-offset-[3px] outline-[var(--ink)]" : ""}`}
                         style={{
                           background: `color-mix(in oklab, var(--plan) ${mix}%, var(--page))`,

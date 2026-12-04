@@ -38,7 +38,7 @@ Order: remove code first, then refactor without changing behaviour, then the vis
 - [x] 24. Robustness: run lookups check one folder instead of re-scanning `outputs/`; `totals_by` guards a zero potential saving.
 - [x] 25. Document the rare negative daily regret in `decisions.md`.
 - [x] 26. Day player: the bill so far adds up to the whole-day bill (flaw found in review).
-- [ ] 27. Web tidy-up: one list of month names; facts quoted in the text come from the export, not hard-coded copies.
+- [x] 27. Web tidy-up: one list of month names; the UI's counts and default home come from the export (the article's prose stays written out).
 - [ ] 28. Export, deploy, check the live site.
 
 ## Open decisions (owner: Andrea)

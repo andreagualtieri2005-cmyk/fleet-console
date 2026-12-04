@@ -16,7 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ReactNode } from "react";
-import { gbp } from "@/lib/format";
+import { gbp, monthName } from "@/lib/format";
 
 const tick = { fill: "var(--ink-2)", fontSize: 11 };
 const axis = { stroke: "var(--axis)" };
@@ -114,7 +114,6 @@ export type RunningRow = { date: string } & Record<string, number | string>;
 const monthTicks = (rows: RunningRow[]) => rows.map((r) => r.date).filter((d) => d.endsWith("-01"));
 /** A running total this little below £0 is drawn on a £0 axis. */
 const RUNNING_AXIS_SLACK_GBP = 100;
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Running totals over the year's days, one line per bill. */
 export function RunningBills({
@@ -136,7 +135,7 @@ export function RunningBills({
           {...axis}
           ticks={monthTicks(rows)}
           interval={0}
-          tickFormatter={(d: string) => MONTHS_SHORT[Number(d.slice(5, 7)) - 1]}
+          tickFormatter={(d: string) => monthName(Number(d.slice(5, 7)))}
         />
         <YAxis
           tick={tick}

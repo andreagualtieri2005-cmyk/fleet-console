@@ -1,6 +1,6 @@
 "use client";
 
-/** "What happened in 2025", the results: the main setup's year for the 20 homes. The three bills, how they build up
+/** "What happened in 2025", the results: the main setup's year for the fleet. The three bills, how they build up
  *  through the year, and what one home saved each month. Always the headline run (the case choices
  *  in the simulation do not change it). */
 
@@ -8,8 +8,6 @@ import { runData, type DayTotals, type GroupTotals, type MonthTotals, type Stati
 import { RunningBills, SavingRegretBars } from "@/components/charts";
 import { Key, Prose, Section, Show } from "@/components/ui";
 import { gbp, monthName } from "@/lib/format";
-
-const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 import { useApi } from "@/lib/useApi";
 
 /** The part of a bill that is paid either way: a quiet grey, so saving and regret stand out. */
@@ -67,7 +65,7 @@ export function Results({ idx }: { idx: StaticIndex }) {
                     <Prose>
                       <p>
                         Month by month, the savings follow the swings in price more than the seasons. The best month was{" "}
-                        {MONTH_NAMES[best.month - 1]}, when one home saved {gbp(best.saving_gbp / fleet.homes)} on
+                        {monthName(best.month, "long")}, when one home saved {gbp(best.saving_gbp / fleet.homes)} on
                         average
                         {best.month === 1
                           ? ": a cold, still spell pushed evening prices up to the 100p cap, so every kilowatt-hour moved from the night to the evening was worth more"
