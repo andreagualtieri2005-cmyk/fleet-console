@@ -39,7 +39,7 @@ Order: remove code first, then refactor without changing behaviour, then the vis
 - [x] 25. Document the rare negative daily regret in `decisions.md`.
 - [x] 26. Day player: the bill so far adds up to the whole-day bill (flaw found in review).
 - [x] 27. Web tidy-up: one list of month names; the UI's counts and default home come from the export (the article's prose stays written out).
-- [ ] 28. Export, deploy, check the live site.
+- [x] 28. Export, deploy, check the live site (2026-12-04).
 
 ## Open decisions (owner: Andrea)
 - [x] Simulation period: full year 2025 by default (first results were April 2025); warm-up = the forecast window before the start.
