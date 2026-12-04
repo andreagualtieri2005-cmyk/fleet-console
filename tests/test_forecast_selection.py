@@ -1,4 +1,4 @@
-"""Day-ahead forecast selection: no forecast used for planning is issued after the plan time."""
+"""Day-ahead forecast selection: no forecast used for planning is published after the plan time."""
 
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -41,23 +41,39 @@ def test_no_forecast_issued_after_plan_time(day: date) -> None:
     plan_utc = plan_time_utc(day, CONFIG)
     for target in local_day_hours_utc(day, CONFIG):
         lead = day_ahead_lead_days(target, day, CONFIG)
-        assert forecast_issue_time_utc(target, lead) <= plan_utc
+        assert forecast_issue_time_utc(target, lead, CONFIG) <= plan_utc
         # Freshest allowed: a shorter lead would have been issued after the plan time.
         if lead > 1:
-            assert forecast_issue_time_utc(target, lead - 1) > plan_utc
+            assert forecast_issue_time_utc(target, lead - 1, CONFIG) > plan_utc
 
 
-def test_cutoff_split_on_a_bst_day() -> None:
-    # Plan at 15:30 UTC on 31 Mar: hours before 15:30 UTC on 1 Apr use day1, later hours use day2.
-    day = date(2025, 4, 1)
-    cutoff = datetime(2025, 4, 1, 15, 30, tzinfo=UTC)
+@pytest.mark.parametrize(
+    ("day", "cutoff"),
+    [
+        # Plan at 15:30 UTC on 31 Mar (BST): a day1 run started 24 h before the hour is out 8 h
+        # later, so only hours up to 07:30 UTC on 1 Apr can use day1.
+        (date(2025, 4, 1), datetime(2025, 4, 1, 7, 30, tzinfo=UTC)),
+        # Plan at 16:30 UTC on 14 Jan (GMT): day1 up to 08:30 UTC on 15 Jan.
+        (date(2025, 1, 15), datetime(2025, 1, 15, 8, 30, tzinfo=UTC)),
+    ],
+)
+def test_cutoff_split_allows_for_publication_delay(day: date, cutoff: datetime) -> None:
+    assert CONFIG.forecast_publish_delay_hours == 8
     for t in local_day_hours_utc(day, CONFIG):
         assert day_ahead_lead_days(t, day, CONFIG) == (1 if t <= cutoff else 2)
 
 
+def test_publish_delay_is_configurable() -> None:
+    day = date(2025, 4, 1)
+    target = datetime(2025, 4, 1, 12, tzinfo=UTC)  # midday: day1 run started 12:00 UTC 31 Mar
+    assert day_ahead_lead_days(target, day, CONFIG) == 2  # published 20:00 UTC, after the plan
+    no_delay = SimConfig(forecast_publish_delay_hours=0)
+    assert day_ahead_lead_days(target, day, no_delay) == 1
+
+
 def test_plan_time_is_configurable() -> None:
     day = date(2025, 4, 1)
-    target = datetime(2025, 4, 1, 17, tzinfo=UTC)  # 18:00 BST
+    target = datetime(2025, 4, 1, 9, tzinfo=UTC)  # day1 published 17:00 UTC on 31 Mar
     assert day_ahead_lead_days(target, day, CONFIG) == 2
     late = SimConfig(plan_time_local=time(19, 0))  # plan at 18:00 UTC on 31 Mar
     assert day_ahead_lead_days(target, day, late) == 1

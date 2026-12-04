@@ -59,13 +59,19 @@ Known limitation: bank holidays won't align. Document it.
   i.e. model output close to the forecast model's own analysis, not ground measurements. April 2025 daily error vs
   actual: ECMWF same-day 0.10, day1 0.28, day2 0.53 kWh/m². Forecast errors are likely somewhat understated vs reality.
 - **Day-ahead forecast:** Previous Runs API (`previous-runs-api.open-meteo.com/v1/forecast`), variable
-  `shortwave_radiation_previous_day1` = the forecast made ~24 h before each hour. Available from January 2024.
+  `shortwave_radiation_previous_day1` = the value predicted 24 h before each hour, i.e. from a run *started* ~24 h
+  before it. Available from January 2024.
   Verified 2026-11-26: present for London with no gaps over 3 Mar - 30 Apr 2025.
   Not the Historical Forecast API: that one stitches together very short-range forecasts, so it is far more accurate than
   anything known the day before.
-  - The offset is per hour, so for hours after the plan time (`plan_time_local`, default 16:30 on D-1) `day1` would
-    come from a run issued *after* the plan. For those hours use `shortwave_radiation_previous_day2` instead
-    (`engine/data/weather.py: select_day_ahead`). Fetch both leads.
+  - A run is only downloadable hours after it starts: ECMWF disseminates the day 1-2 steps of the 00 UTC run by
+    ~06:00 UTC, and the 0.25° open data `ecmwf_ifs025` comes ~2 h later (Open-Meteo's ECMWF page). So a `dayN` value
+    for hour T counts as issued at T - N days + `forecast_publish_delay_hours` (8 h), taking the run as started
+    exactly N days before (the freshest reading).
+  - The offset is per hour, so for hours whose `day1` value was published after the plan time (`plan_time_local`,
+    default 16:30 on D-1), i.e. labels after ~07:30 UTC (BST) or ~08:30 UTC (GMT) on day D, use
+    `shortwave_radiation_previous_day2` instead (`engine/data/weather.py: select_day_ahead`). In practice almost all
+    daylight hours plan on `day2`. Fetch both leads.
   - Fallback `forecast = actual + realistic noise` only if a future period lacks data, and only after asking.
 - Variable: `shortwave_radiation` (W/m²). Location: central London
   (single location in v0).

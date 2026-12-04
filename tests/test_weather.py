@@ -67,16 +67,17 @@ def test_clock_change_day_and_month_boundary(
 def test_day_ahead_switches_to_day2_after_plan_time(
     fake_open_meteo: FakeOpenMeteo, config: SimConfig
 ) -> None:
-    # 1 Apr is planned at 16:30 BST on 31 Mar = 15:30 UTC. The hour labelled T was forecast
-    # T - 24 h by day1: labels up to 15:00 UTC on 1 Apr use day1, later labels use day2.
+    # 1 Apr is planned at 16:30 BST on 31 Mar = 15:30 UTC. The hour labelled T comes from a day1
+    # run started T - 24 h and published 8 h later: labels up to 07:00 UTC on 1 Apr use day1,
+    # later labels use day2.
     forecast = get_day_ahead_irradiance(APRIL_1, APRIL_1, config, fake_open_meteo, FAR_FUTURE)
     url = config.openmeteo_previous_runs_url
     day1 = hourly(fake_open_meteo, url, "shortwave_radiation_previous_day1")
     day2 = hourly(fake_open_meteo, url, "shortwave_radiation_previous_day2")
-    assert forecast[ts("2025-04-01 10:00")] == day1[ts("2025-04-01 11:00")]
-    assert forecast[ts("2025-04-01 14:30")] == day1[ts("2025-04-01 15:00")]
-    assert forecast[ts("2025-04-01 15:00")] == day2[ts("2025-04-01 16:00")]
-    assert forecast[ts("2025-04-01 16:00")] == day2[ts("2025-04-01 17:00")]
+    assert forecast[ts("2025-04-01 05:00")] == day1[ts("2025-04-01 06:00")]
+    assert forecast[ts("2025-04-01 06:30")] == day1[ts("2025-04-01 07:00")]
+    assert forecast[ts("2025-04-01 07:00")] == day2[ts("2025-04-01 08:00")]
+    assert forecast[ts("2025-04-01 12:00")] == day2[ts("2025-04-01 13:00")]
     assert day1[ts("2025-04-01 17:00")] != day2[ts("2025-04-01 17:00")]  # the choice matters
 
 

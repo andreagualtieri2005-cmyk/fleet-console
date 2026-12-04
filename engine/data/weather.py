@@ -31,9 +31,14 @@ HOUR = timedelta(hours=1)
 # --- Day-ahead lead selection (strict cutoff at the plan time) ---
 
 
-def forecast_issue_time_utc(target_utc: datetime, lead_days: int) -> datetime:
-    """Issue time of the `previous_day{lead_days}` forecast for hour `target_utc`."""
-    return target_utc - timedelta(days=lead_days)
+def forecast_issue_time_utc(target_utc: datetime, lead_days: int, config: SimConfig) -> datetime:
+    """When the `previous_day{lead_days}` forecast for hour `target_utc` could first be downloaded.
+
+    The value comes from a run started `lead_days` before the hour (taken as exactly then, the
+    freshest reading) and published `forecast_publish_delay_hours` after it started.
+    """
+    delay = timedelta(hours=config.forecast_publish_delay_hours)
+    return target_utc - timedelta(days=lead_days) + delay
 
 
 def day_ahead_lead_days(target_utc: datetime, day: date, config: SimConfig) -> int:
@@ -43,7 +48,7 @@ def day_ahead_lead_days(target_utc: datetime, day: date, config: SimConfig) -> i
     """
     plan_utc = plan_time_utc(day, config)
     for lead in sorted(config.forecast_lead_days):
-        if forecast_issue_time_utc(target_utc, lead) <= plan_utc:
+        if forecast_issue_time_utc(target_utc, lead, config) <= plan_utc:
             return lead
     raise ValueError(f"No forecast lead in {config.forecast_lead_days} issued by {plan_utc}")
 

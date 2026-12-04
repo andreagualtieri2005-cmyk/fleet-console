@@ -46,6 +46,9 @@ class SimConfig:
     weather_forecast_model: str = "ecmwf_ifs025"
     # Open-Meteo Previous Runs leads tried for day-ahead forecasts, freshest first.
     forecast_lead_days: tuple[int, ...] = (1, 2)
+    # Hours from a forecast run's start to its open data being downloadable (ECMWF 0.25 deg open
+    # data: day 1-2 steps of the 00 UTC run ~06:00 UTC in real time, plus ~2 h for open data).
+    forecast_publish_delay_hours: float = 8.0
     # Cache a month only this long after it ends (the archive lags real time by a few days).
     openmeteo_cache_after_days: int = 7
 
