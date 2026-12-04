@@ -90,6 +90,10 @@ All policies: the end-of-day SoC from execution becomes the next day's starting 
 ## 5. Scoring
 - **End-of-day SoC fairness:** execution may end the day at a different SoC than hindsight. Value the difference at that day's average import price and adjust `bill_plan` accordingly. Document it.
   Checked on 300 real home-days (April 2025): hindsight <= adjusted plan on every day; adjustment between 0 and +£0.10.
+  Over the full year it is not every day: on 66 of 189,800 exported home-days (0.035%, both policies) the adjusted
+  plan beats hindsight, by at most £0.18 (−£4.23 in all, 0.016% of total regret). On each of them the plan ends
+  with more energy than hindsight, and the day's average import price credits that energy above what it was worth
+  that day. Left as is: negligible, and any other price would be just as arbitrary (decisions.md, 2026-12-04).
 - **Period totals** (a run, a month, a season): summing the adjusted daily bills would count the credited energy twice
   (it is used again the next day). So over a period, plan = cash actually paid minus the value of the charge gained
   between the period's start and end; regret = sum of daily regrets; hindsight = plan − regret; saving = no battery −

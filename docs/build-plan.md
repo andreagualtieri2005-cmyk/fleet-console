@@ -36,7 +36,7 @@ Order: remove code first, then refactor without changing behaviour, then the vis
 - [x] 22. Remove other dead code: the explorer export (`export_explorer_files`, `day-homes/`, `home-days/`, `full_detail`, `/days/{day}/homes`) and the unused temperature download. Old link formats and redirects stay.
 - [x] 23. Merge duplicated helpers (no behaviour change): one `RUN_FILES`, shared month helpers, one slot length in hours, one run filter in `engine/results.py`.
 - [x] 24. Robustness: run lookups check one folder instead of re-scanning `outputs/`; `totals_by` guards a zero potential saving.
-- [ ] 25. Document the rare negative daily regret in `decisions.md`.
+- [x] 25. Document the rare negative daily regret in `decisions.md`.
 - [ ] 26. Day player: the bill so far adds up to the whole-day bill (flaw found in review).
 - [ ] 27. Web tidy-up: one list of month names; facts quoted in the text come from the export, not hard-coded copies.
 - [ ] 28. Export, deploy, check the live site.
