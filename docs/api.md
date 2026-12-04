@@ -55,8 +55,12 @@ runs in `outputs/` and the scenario grid in `outputs/scenarios/` (`make scenario
 ## Web app (`web/`)
 Next.js app over the static export: no API needed. `make web-setup` once, `make export` (or
 `uv run python -m api.export --allow-partial` while the grid runs, preview only), then `make web` and open
-http://localhost:3000. Data is read from `/data/…json` (`web/src/api/client.ts`), which turns column tables back
-into the API's row shapes, so components keep the generated types.
+http://localhost:3000. The page is prerendered at build time: `web/src/lib/data.ts` reads `index.json` and the
+headline summary from `public/data/`, so the text, headline numbers and case table are in the HTML (the build fails
+with a clear message if the export is missing). Charts and the day player fetch their own `/data/…json` files in the
+browser (`web/src/api/client.ts`), which turns column tables back into the API's row shapes, so components keep the
+generated types. The simulation section is prerendered with the default case and swaps to the case in the URL
+(`?s=…&day=…&home=…`) once the page loads.
 
 One page (`/`, `web/src/app/page.tsx`); old `/scenarios` and `/explore` links redirect to it (`web/next.config.ts`).
 

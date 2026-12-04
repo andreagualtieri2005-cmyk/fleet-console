@@ -1,117 +1,107 @@
-"use client";
-
 /** The page's framing, written as a short article: title and summary, then the problem, the data and
  *  the approach (before the results in Headline.tsx and the simulation in Scenarios.tsx), and what the
  *  simulation leaves out, at the end. Figures quoted in the text come from the headline run. */
 
-import { runData, type StaticIndex } from "@/api/client";
-import { Prose, READING_COLUMN, Section, Show } from "@/components/ui";
+import type { RunSummary, StaticIndex } from "@/api/client";
+import { Prose, READING_COLUMN, Section } from "@/components/ui";
 import { gbp } from "@/lib/format";
-import { useApi } from "@/lib/useApi";
 
-export function Intro({ idx }: { idx: StaticIndex }) {
+export function Intro({ idx, summary }: { idx: StaticIndex; summary: RunSummary }) {
   const run = idx.headline.run;
-  const summary = useApi(`${run.id}/summary`, runData(run.id).summary);
+  const fleet = summary.groups[0];
+  const withSolar = summary.groups.find((g) => g.label === "With solar")?.homes;
   return (
-    <Show loaded={summary}>
-      {(s) => {
-        const fleet = s.groups[0];
-        const withSolar = s.groups.find((g) => g.label === "With solar")?.homes;
-        return (
-          <div className="space-y-16">
-            <header className={`${READING_COLUMN} space-y-4`}>
-              <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em] sm:text-[56px]">Fleet Console</h1>
-              <p className="pt-2 text-[18px] leading-relaxed text-ink-2">
-                A home battery on a half-hourly tariff can buy power when it is cheap and use it when it is dear, but it
-                has to plan a day ahead, before anyone knows what the home will use or how much the sun will shine. I
-                simulated {fleet.homes} London homes through 2025 on real Octopus Agile prices and real weather.
-                Planning each day from simple forecasts, the batteries cut the homes&apos; energy bills from{" "}
-                {gbp(fleet.bill_no_battery_gbp)} to {gbp(fleet.bill_plan_gbp)}, a saving of {gbp(fleet.saving_gbp)}.
-                Knowing each day perfectly in advance would have saved {gbp(fleet.saving_gbp + fleet.regret_gbp)}, so
-                forecasting errors cost the other {gbp(fleet.regret_gbp)}.
-              </p>
-            </header>
+    <div className="space-y-16">
+      <header className={`${READING_COLUMN} space-y-4`}>
+        <h1 className="text-[34px] font-bold leading-none tracking-[-0.03em] sm:text-[56px]">Fleet Console</h1>
+        <p className="pt-2 text-[18px] leading-relaxed text-ink-2">
+          A home battery on a half-hourly tariff can buy power when it is cheap and use it when it is dear, but it
+          has to plan a day ahead, before anyone knows what the home will use or how much the sun will shine. I
+          simulated {fleet.homes} London homes through 2025 on real Octopus Agile prices and real weather.
+          Planning each day from simple forecasts, the batteries cut the homes&apos; energy bills from{" "}
+          {gbp(fleet.bill_no_battery_gbp)} to {gbp(fleet.bill_plan_gbp)}, a saving of {gbp(fleet.saving_gbp)}.
+          Knowing each day perfectly in advance would have saved {gbp(fleet.saving_gbp + fleet.regret_gbp)}, so
+          forecasting errors cost the other {gbp(fleet.regret_gbp)}.
+        </p>
+      </header>
 
-            <Section title="The problem">
-              <Prose>
-                <p>
-                  Octopus Agile is a UK electricity tariff whose price changes every half-hour, following the wholesale
-                  market. Tomorrow&apos;s prices are published at about four in the afternoon, and they swing widely
-                  through the day: cheap overnight and on sunny middays, sometimes even below zero, and expensive in the
-                  early evening, when everyone is cooking and the sun has set.
-                </p>
-                <p>
-                  A home battery can make money from those swings. It charges when power is cheap, then runs the home,
-                  or sells back to the grid, when power is dear. The catch is timing. Tomorrow&apos;s plan has to be made
-                  today, and while the prices are already known by then, what the home will use and how much sun its
-                  panels will get are not. They can only be forecast.
-                </p>
-                <p>
-                  That raises two questions, which the rest of this page answers. How much does a battery planned from
-                  forecasts actually save? And how much do the forecasting errors cost, compared with a battery that
-                  knew the day in advance?
-                </p>
-              </Prose>
-            </Section>
+      <Section title="The problem">
+        <Prose>
+          <p>
+            Octopus Agile is a UK electricity tariff whose price changes every half-hour, following the wholesale
+            market. Tomorrow&apos;s prices are published at about four in the afternoon, and they swing widely
+            through the day: cheap overnight and on sunny middays, sometimes even below zero, and expensive in the
+            early evening, when everyone is cooking and the sun has set.
+          </p>
+          <p>
+            A home battery can make money from those swings. It charges when power is cheap, then runs the home,
+            or sells back to the grid, when power is dear. The catch is timing. Tomorrow&apos;s plan has to be made
+            today, and while the prices are already known by then, what the home will use and how much sun its
+            panels will get are not. They can only be forecast.
+          </p>
+          <p>
+            That raises two questions, which the rest of this page answers. How much does a battery planned from
+            forecasts actually save? And how much do the forecasting errors cost, compared with a battery that
+            knew the day in advance?
+          </p>
+        </Prose>
+      </Section>
 
-            <Section title="The data">
-              <Prose>
-                <p>
-                  Answering them takes a year of electricity prices, a year of homes using power and a year of weather,
-                  and all three come from public sources. The prices are Octopus Agile&apos;s import and export prices
-                  for London, for every half-hour of 2025. How the homes use power comes from half-hourly smart-meter
-                  readings taken in London households in 2013 for the Low Carbon London project, run by UK Power
-                  Networks. Each day of 2025 borrows the 2013 day with the same weekday and the closest date, so that
-                  weekly routines and the seasons line up. The weather is the sunshine that actually reached central
-                  London, together with the forecast for it that was available the afternoon before, both from the
-                  ECMWF weather model through Open-Meteo.
-                </p>
-                <p>
-                  On top of this sits a fleet of {fleet.homes} homes. Each one is one of those households, given a
-                  battery of between 5 and 13.5 kWh
-                  {withSolar ? `, and ${withSolar} of them also have 3 to 5 kWp of solar panels on the roof` : ""}. The
-                  prices, the weather and the meter readings are real; the fleet itself is simulated, and no real
-                  customer data is involved.
-                </p>
-              </Prose>
-            </Section>
+      <Section title="The data">
+        <Prose>
+          <p>
+            Answering them takes a year of electricity prices, a year of homes using power and a year of weather,
+            and all three come from public sources. The prices are Octopus Agile&apos;s import and export prices
+            for London, for every half-hour of 2025. How the homes use power comes from half-hourly smart-meter
+            readings taken in London households in 2013 for the Low Carbon London project, run by UK Power
+            Networks. Each day of 2025 borrows the 2013 day with the same weekday and the closest date, so that
+            weekly routines and the seasons line up. The weather is the sunshine that actually reached central
+            London, together with the forecast for it that was available the afternoon before, both from the
+            ECMWF weather model through Open-Meteo.
+          </p>
+          <p>
+            On top of this sits a fleet of {fleet.homes} homes. Each one is one of those households, given a
+            battery of between 5 and 13.5 kWh
+            {withSolar ? `, and ${withSolar} of them also have 3 to 5 kWp of solar panels on the roof` : ""}. The
+            prices, the weather and the meter readings are real; the fleet itself is simulated, and no real
+            customer data is involved.
+          </p>
+        </Prose>
+      </Section>
 
-            <Section title="The approach">
-              <Prose>
-                <p>The simulation repeats the same loop for every home, on every day of 2025.</p>
-              </Prose>
-              <DailyLoop />
-              <Prose>
-                <p>
-                  At half past four the day before, tomorrow&apos;s prices are already published, but the home&apos;s
-                  consumption and its solar output have to be forecast. The forecasts are deliberately simple: a
-                  home&apos;s use in each half-hour is its average for the same weekday and half-hour over the previous{" "}
-                  {run.window_weeks} weeks, and its solar output is the forecast sunshine multiplied by the size of the
-                  panels, less 20% lost in the inverter and wiring.
-                </p>
-                <p>
-                  The plan itself comes from an optimiser, a small mathematical program (a mixed-integer linear program,
-                  which the HiGHS solver settles in a few hundredths of a second). For each of the day&apos;s 48
-                  half-hours it decides how much the battery should charge or discharge so that the day&apos;s cost,
-                  power bought minus power sold, is as low as possible. It has to respect what a real battery can do:
-                  its maximum power, a charge kept between 10% and 100%, the 10% of energy lost on the way in and out,
-                  the 3.68 kW limit on how fast a home may export, and finishing the day no emptier than it began, so
-                  that it cannot simply drain itself at midnight to look good.
-                </p>
-                <p>
-                  The plan then meets the real day. Every two hours the rest of the day is planned again from the
-                  battery&apos;s actual charge, so it can react when the home uses more than expected or a cloud passes
-                  over. Finally the same optimiser runs once more, this time knowing the real day in advance. That is
-                  perfect hindsight, the best any battery could have done. Each home-day therefore ends with three
-                  bills: without a battery, with my battery, and with perfect hindsight. The gap between the first two
-                  is what the battery saved; the gap between the last two is what forecasting errors cost.
-                </p>
-              </Prose>
-            </Section>
-          </div>
-        );
-      }}
-    </Show>
+      <Section title="The approach">
+        <Prose>
+          <p>The simulation repeats the same loop for every home, on every day of 2025.</p>
+        </Prose>
+        <DailyLoop />
+        <Prose>
+          <p>
+            At half past four the day before, tomorrow&apos;s prices are already published, but the home&apos;s
+            consumption and its solar output have to be forecast. The forecasts are deliberately simple: a
+            home&apos;s use in each half-hour is its average for the same weekday and half-hour over the previous{" "}
+            {run.window_weeks} weeks, and its solar output is the forecast sunshine multiplied by the size of the
+            panels, less 20% lost in the inverter and wiring.
+          </p>
+          <p>
+            The plan itself comes from an optimiser, a small mathematical program (a mixed-integer linear program,
+            which the HiGHS solver settles in a few hundredths of a second). For each of the day&apos;s 48
+            half-hours it decides how much the battery should charge or discharge so that the day&apos;s cost,
+            power bought minus power sold, is as low as possible. It has to respect what a real battery can do:
+            its maximum power, a charge kept between 10% and 100%, the 10% of energy lost on the way in and out,
+            the 3.68 kW limit on how fast a home may export, and finishing the day no emptier than it began, so
+            that it cannot simply drain itself at midnight to look good.
+          </p>
+          <p>
+            The plan then meets the real day. Every two hours the rest of the day is planned again from the
+            battery&apos;s actual charge, so it can react when the home uses more than expected or a cloud passes
+            over. Finally the same optimiser runs once more, this time knowing the real day in advance. That is
+            perfect hindsight, the best any battery could have done. Each home-day therefore ends with three
+            bills: without a battery, with my battery, and with perfect hindsight. The gap between the first two
+            is what the battery saved; the gap between the last two is what forecasting errors cost.
+          </p>
+        </Prose>
+      </Section>
+    </div>
   );
 }
 

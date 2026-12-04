@@ -6,6 +6,7 @@
  *  State lives in the URL (?s=…&day=…&home=…), so any view can be shared. */
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import type { ScenarioRun, StaticIndex } from "@/api/client";
 import { DayPlayer } from "@/components/DayPlayer";
 import { ErrorBox, Prose, READING_COLUMN, Section, segment } from "@/components/ui";
@@ -34,26 +35,49 @@ function find(scenarios: ScenarioRun[], want: Partial<Settings>, from: Settings)
   );
 }
 
+/** Prerendered with the default case (the URL is unknown at build time), then replaced by the case in the URL. */
 export function Simulation({ idx }: { idx: StaticIndex }) {
+  return (
+    <Suspense fallback={<SimulationView idx={idx} params={null} />}>
+      <SimulationFromUrl idx={idx} />
+    </Suspense>
+  );
+}
+
+function SimulationFromUrl({ idx }: { idx: StaticIndex }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const all = idx.scenarios;
-  if (!all.length) return <ErrorBox reasons={["No scenarios in the exported data (run make scenarios, then make export)."]} />;
-
-  const byId = (id: string | null) => all.find((s) => s.id === id);
-  const headlineLike = find(all, {}, { battery_capacity_kwh: null, battery_power_kw: null, solar_share: 0.5, policy: "replan" });
-  // `a` is the old A/B link format, still accepted so shared links keep working.
-  const scenario = byId(params.get("s")) ?? byId(params.get("a")) ?? headlineLike ?? all[0];
-  const day = params.get("day") && idx.sample_days.includes(params.get("day")!) ? params.get("day")! : idx.sample_days[0];
-  const home = params.get("home") ?? ""; // none: the day player follows the first home
-
   const go = (next: Record<string, string>) => {
     const p = new URLSearchParams(params.toString());
     for (const old of ["a", "b", "metric"]) p.delete(old);
     for (const [k, v] of Object.entries(next)) p.set(k, v);
     router.replace(`${pathname}?${p.toString()}`, { scroll: false });
   };
+  return <SimulationView idx={idx} params={params} go={go} />;
+}
+
+/** The section for the chosen case; `params` null = defaults, `go` absent = controls not live yet. */
+function SimulationView({
+  idx,
+  params,
+  go = () => {},
+}: {
+  idx: StaticIndex;
+  params: { get: (key: string) => string | null } | null;
+  go?: (next: Record<string, string>) => void;
+}) {
+  const param = (key: string) => params?.get(key) ?? null;
+  const all = idx.scenarios;
+  if (!all.length) return <ErrorBox reasons={["No scenarios in the exported data (run make scenarios, then make export)."]} />;
+
+  const byId = (id: string | null) => all.find((s) => s.id === id);
+  const headlineLike = find(all, {}, { battery_capacity_kwh: null, battery_power_kw: null, solar_share: 0.5, policy: "replan" });
+  // `a` is the old A/B link format, still accepted so shared links keep working.
+  const scenario = byId(param("s")) ?? byId(param("a")) ?? headlineLike ?? all[0];
+  const wanted = param("day");
+  const day = wanted && idx.sample_days.includes(wanted) ? wanted : idx.sample_days[0];
+  const home = param("home") ?? ""; // none: the day player follows the first home
 
   const homes = scenario.summary.groups[0].homes;
   return (

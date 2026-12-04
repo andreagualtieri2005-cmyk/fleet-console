@@ -4,7 +4,7 @@
  *  through the year, and what one home saved each month. Always the headline run (the case choices
  *  in the simulation do not change it). */
 
-import { runData, type DayTotals, type GroupTotals, type MonthTotals, type StaticIndex } from "@/api/client";
+import { runData, type DayTotals, type GroupTotals, type MonthTotals, type RunSummary, type StaticIndex } from "@/api/client";
 import { RunningBills, SavingRegretBars } from "@/components/charts";
 import { Key, Prose, Section, Show } from "@/components/ui";
 import { gbp, monthName } from "@/lib/format";
@@ -19,76 +19,70 @@ export const RUNNING_LINES = [
   { key: "hindsight", name: "Perfect hindsight", color: "var(--hindsight)", dashed: true },
 ];
 
-export function Results({ idx }: { idx: StaticIndex }) {
+/** `summary` is read at build time, so the text and the three bills are in the HTML; the charts load in the browser. */
+export function Results({ idx, summary }: { idx: StaticIndex; summary: RunSummary }) {
   const run = idx.headline.run;
   const api = runData(run.id);
-  const summary = useApi(`${run.id}/summary`, api.summary);
   const days = useApi(`${run.id}/days`, api.days);
   const months = useApi(`${run.id}/months`, api.months);
+  const fleet = summary.groups[0];
 
   return (
-    <Show loaded={summary}>
-      {(s) => {
-        const fleet = s.groups[0];
-        return (
-          <Section title="What happened in 2025">
-            <Prose>
-              <p>
-                Over the whole year, with every battery re-planning every two hours, the {fleet.homes} homes would have
-                paid {gbp(fleet.bill_no_battery_gbp)} for their electricity without batteries. With them they paid{" "}
-                {gbp(fleet.bill_plan_gbp)}, a saving of {gbp(fleet.saving_gbp)}. Had every battery known each day in
-                advance, the bill would have been {gbp(fleet.bill_hindsight_gbp)}: forecasting errors cost{" "}
-                {gbp(fleet.regret_gbp)} of the {gbp(fleet.saving_gbp + fleet.regret_gbp)} that was possible. These are
-                energy costs only, without the standing charge.
-              </p>
-            </Prose>
-            <ThreeBills bills={fleet} />
+    <Section title="What happened in 2025">
+      <Prose>
+        <p>
+          Over the whole year, with every battery re-planning every two hours, the {fleet.homes} homes would have
+          paid {gbp(fleet.bill_no_battery_gbp)} for their electricity without batteries. With them they paid{" "}
+          {gbp(fleet.bill_plan_gbp)}, a saving of {gbp(fleet.saving_gbp)}. Had every battery known each day in
+          advance, the bill would have been {gbp(fleet.bill_hindsight_gbp)}: forecasting errors cost{" "}
+          {gbp(fleet.regret_gbp)} of the {gbp(fleet.saving_gbp + fleet.regret_gbp)} that was possible. These are
+          energy costs only, without the standing charge.
+        </p>
+      </Prose>
+      <ThreeBills bills={fleet} />
 
-            <Prose>
-              <p>
-                The saving builds up steadily rather than arriving on a few lucky days. Adding up the three bills day by
-                day shows it: the gap between the grey and blue lines is what the batteries have saved so far, and the
-                gap down to the dashed line is what perfect hindsight would have saved on top. In summer the blue line
-                hardly climbs at all, because solar exports pay for most of what the homes buy.
-              </p>
-            </Prose>
-            <div>
-              <Key items={RUNNING_LINES} />
-              <Show loaded={days}>{(d) => <RunningBills rows={running(d)} lines={RUNNING_LINES} />}</Show>
-            </div>
+      <Prose>
+        <p>
+          The saving builds up steadily rather than arriving on a few lucky days. Adding up the three bills day by
+          day shows it: the gap between the grey and blue lines is what the batteries have saved so far, and the
+          gap down to the dashed line is what perfect hindsight would have saved on top. In summer the blue line
+          hardly climbs at all, because solar exports pay for most of what the homes buy.
+        </p>
+      </Prose>
+      <div>
+        <Key items={RUNNING_LINES} />
+        <Show loaded={days}>{(d) => <RunningBills rows={running(d)} lines={RUNNING_LINES} />}</Show>
+      </div>
 
-            <Show loaded={months}>
-              {(m) => {
-                const best = m.reduce((a, x) => (x.saving_gbp > a.saving_gbp ? x : a), m[0]);
-                return (
-                  <>
-                    <Prose>
-                      <p>
-                        Month by month, the savings follow the swings in price more than the seasons. The best month was{" "}
-                        {monthName(best.month, "long")}, when one home saved {gbp(best.saving_gbp / fleet.homes)} on
-                        average
-                        {best.month === 1
-                          ? ": a cold, still spell pushed evening prices up to the 100p cap, so every kilowatt-hour moved from the night to the evening was worth more"
-                          : ""}
-                        . The pale part of each bar is what perfect hindsight would have saved as well.
-                      </p>
-                    </Prose>
-                    <Months months={m} homes={fleet.homes} />
-                  </>
-                );
-              }}
-            </Show>
+      <Show loaded={months}>
+        {(m) => {
+          const best = m.reduce((a, x) => (x.saving_gbp > a.saving_gbp ? x : a), m[0]);
+          return (
+            <>
+              <Prose>
+                <p>
+                  Month by month, the savings follow the swings in price more than the seasons. The best month was{" "}
+                  {monthName(best.month, "long")}, when one home saved {gbp(best.saving_gbp / fleet.homes)} on
+                  average
+                  {best.month === 1
+                    ? ": a cold, still spell pushed evening prices up to the 100p cap, so every kilowatt-hour moved from the night to the evening was worth more"
+                    : ""}
+                  . The pale part of each bar is what perfect hindsight would have saved as well.
+                </p>
+              </Prose>
+              <Months months={m} homes={fleet.homes} />
+            </>
+          );
+        }}
+      </Show>
 
-            <Prose>
-              <p>
-                Totals like these hide what a battery actually does from one half-hour to the next. That is what the
-                simulation below shows.
-              </p>
-            </Prose>
-          </Section>
-        );
-      }}
-    </Show>
+      <Prose>
+        <p>
+          Totals like these hide what a battery actually does from one half-hour to the next. That is what the
+          simulation below shows.
+        </p>
+      </Prose>
+    </Section>
   );
 }
 
