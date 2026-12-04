@@ -20,7 +20,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pandas as pd
 
-from engine.clock import plan_time_utc, slots_utc
+from engine.clock import next_month, plan_time_utc, slots_utc, start_of_month
 from engine.config import SimConfig
 from engine.data.http import GetJson, make_http_get_json
 
@@ -66,14 +66,6 @@ def select_day_ahead(
 # --- Fetching and caching ---
 
 
-def _month_start(moment: datetime) -> datetime:
-    return moment.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-
-def _next_month(month_start: datetime) -> datetime:
-    return (month_start + timedelta(days=32)).replace(day=1)
-
-
 def fetch_hourly_month(
     url: str,
     model: str,
@@ -92,7 +84,7 @@ def fetch_hourly_month(
     if cache_path.exists():
         return json.loads(cache_path.read_text())
 
-    month_end = _next_month(month_start)
+    month_end = next_month(month_start)
     response = get_json(
         url,
         {
@@ -122,7 +114,7 @@ def hourly_frame(
     now: datetime,
 ) -> pd.DataFrame:
     """Hourly values at exactly `labels` (UTC hour ends). Raises ValueError on gaps or nulls."""
-    months = sorted({_month_start(t.to_pydatetime()) for t in labels})
+    months = sorted({start_of_month(t.to_pydatetime()) for t in labels})
     frames = []
     for month in months:
         hourly = fetch_hourly_month(url, model, variables, month, get_json, config, now)
@@ -220,7 +212,7 @@ def main(argv: list[str] | None = None) -> None:
     get_json: GetJson = make_http_get_json(config)
     actual = get_actual_irradiance(args.start, args.end, config, get_json)
     forecast = get_day_ahead_irradiance(args.start, args.end, config, get_json)
-    hours = config.slot_minutes / 60
+    hours = config.slot_hours
     daily = (
         pd.DataFrame(
             {

@@ -25,9 +25,10 @@ from engine.data.http import GetJson, make_http_get_json
 from engine.data.octopus import get_prices
 from engine.data.weather import get_actual_irradiance, get_day_ahead_irradiance
 from engine.fleet import Home, fleet_frame, generate_fleet
+from engine.inputs import DayInputs
 from engine.intraday import estimate_load_decay, estimate_solar_decay
 from engine.score import period_totals
-from engine.simulate import DayInputs, simulate_day
+from engine.simulate import simulate_day
 from engine.solar import solar_kwh
 
 
@@ -211,6 +212,14 @@ def run_id(config: SimConfig, now: datetime) -> str:
         + (f"_r{config.replan_every_slots}" if config.execution_policy == "replan" else "")
         + ("_nc" if config.execution_policy == "replan" and not config.intraday_correction else "")
     )
+
+
+RUN_FILES = ["config.json", "summary.json", "fleet.parquet", "daily.parquet", "slots.parquet"]
+
+
+def is_complete(run_dir: Path) -> bool:
+    """True if `run_dir` holds every file `write_outputs` writes."""
+    return all((run_dir / f).is_file() for f in RUN_FILES)
 
 
 def write_outputs(

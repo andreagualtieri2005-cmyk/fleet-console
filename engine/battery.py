@@ -5,8 +5,6 @@ from dataclasses import dataclass
 
 from engine.config import SimConfig
 
-MINUTES_PER_HOUR = 60.0
-
 
 @dataclass(frozen=True)
 class Battery:
@@ -31,7 +29,7 @@ class Battery:
 
     def max_energy_per_slot_kwh(self, config: SimConfig) -> float:
         """Most energy the battery can charge or discharge in one slot."""
-        return self.power_kw * config.slot_minutes / MINUTES_PER_HOUR
+        return self.power_kw * config.slot_hours
 
 
 def efficiencies(config: SimConfig) -> tuple[float, float]:

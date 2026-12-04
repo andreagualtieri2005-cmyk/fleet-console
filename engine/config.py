@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import date, time
 from pathlib import Path
 
+MINUTES_PER_HOUR = 60  # a unit conversion, not a parameter
+
 
 @dataclass(frozen=True)
 class SimConfig:
@@ -141,3 +143,8 @@ class SimConfig:
     bundle_warmup_weeks: int = 8  # weather history before the start: covers the longest window
     http_timeout_s: float = 30.0
     download_chunk_bytes: int = 1 << 20
+
+    @property
+    def slot_hours(self) -> float:
+        """Length of one settlement slot in hours (kWh per slot = kW x slot_hours)."""
+        return self.slot_minutes / MINUTES_PER_HOUR

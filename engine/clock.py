@@ -29,6 +29,16 @@ def slots_utc(start: date, end: date, config: SimConfig) -> list[datetime]:
     return [first + i * step for i in range(int((stop - first) / step))]
 
 
+def start_of_month(moment: datetime) -> datetime:
+    """Start of the calendar month containing `moment` (same time zone)."""
+    return moment.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+def next_month(start: datetime) -> datetime:
+    """Start of the month after the month starting at `start`."""
+    return (start + timedelta(days=32)).replace(day=1)
+
+
 def local_day_hours_utc(day: date, config: SimConfig) -> list[datetime]:
     """UTC start of every hour in the local calendar `day`.
 

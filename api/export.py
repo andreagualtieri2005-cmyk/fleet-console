@@ -33,7 +33,8 @@ from api.settings import Settings
 from api.store import RunStore
 from engine.config import SimConfig
 from engine.results import Run, load_run
-from engine.scenarios import is_complete, scenarios
+from engine.run import is_complete
+from engine.scenarios import scenarios
 
 
 def rounded(value: Any, decimals: int) -> Any:

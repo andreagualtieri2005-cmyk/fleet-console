@@ -62,11 +62,17 @@ def list_runs(outputs_dir: Path) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=columns)
 
 
-def latest_run(outputs_dir: Path, **settings: Any) -> Path | None:
-    """Newest run whose settings match, e.g. `latest_run(out, window=4, homes=20)`."""
+def matching_runs(outputs_dir: Path, **settings: Any) -> pd.DataFrame:
+    """`list_runs` rows whose settings match, e.g. `matching_runs(out, window=4, homes=20)`."""
     runs = list_runs(outputs_dir)
     for key, value in settings.items():
         runs = runs[runs[key] == value]
+    return runs
+
+
+def latest_run(outputs_dir: Path, **settings: Any) -> Path | None:
+    """Newest run whose settings match (as in `matching_runs`)."""
+    runs = matching_runs(outputs_dir, **settings)
     return None if runs.empty else Path(runs["run_dir"].iloc[-1])
 
 
@@ -273,12 +279,10 @@ def run_label(config: dict[str, Any]) -> str:
 def seed_table(outputs_dir: Path, **settings: Any) -> pd.DataFrame:
     """One row per (fleet seed, run setup): latest matching run's fleet totals.
 
-    Reads only `config.json` and `summary.json`. `settings` filter as in `latest_run`
+    Reads only `config.json` and `summary.json`. `settings` filter as in `matching_runs`
     (e.g. `homes=20, start="2025-01-01"`).
     """
-    runs = list_runs(outputs_dir)
-    for key, value in settings.items():
-        runs = runs[runs[key] == value]
+    runs = matching_runs(outputs_dir, **settings)
     rows = {}
     for run_dir in runs["run_dir"]:  # newest last, so the latest run per setup wins
         config = json.loads((Path(run_dir) / "config.json").read_text())

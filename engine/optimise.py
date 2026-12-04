@@ -26,7 +26,6 @@ import pulp
 from engine.battery import Battery, efficiencies
 from engine.config import SimConfig
 
-MINUTES_PER_HOUR = 60.0
 PENCE_PER_POUND = 100.0
 # Allowed numerical slack when checking inputs against limits.
 TOLERANCE_KWH = 1e-6
@@ -81,7 +80,7 @@ def optimise(
     if not soc_min - TOLERANCE_KWH <= soc_start_kwh <= capacity + TOLERANCE_KWH:
         raise ValueError(f"Starting SoC {soc_start_kwh} outside [{soc_min}, {capacity}]")
 
-    slot_h = config.slot_minutes / MINUTES_PER_HOUR
+    slot_h = config.slot_hours
     max_flow = battery.max_energy_per_slot_kwh(config)
     max_import, max_export = config.import_limit_kw * slot_h, config.export_limit_kw * slot_h
     eta_c, eta_d = efficiencies(config)

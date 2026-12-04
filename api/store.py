@@ -7,9 +7,8 @@ from threading import Lock
 from typing import Any
 
 from engine.results import Run, load_run
+from engine.run import is_complete
 from engine.score import PERIOD_COLUMNS
-
-RUN_FILES = ["config.json", "summary.json", "fleet.parquet", "daily.parquet", "slots.parquet"]
 
 
 class RunNotFound(KeyError):
@@ -39,9 +38,7 @@ class RunStore:
         return sorted(
             d.name
             for d in self.results_dir.iterdir()
-            if d.is_dir()
-            and not d.name.endswith(".partial")
-            and all((d / f).is_file() for f in RUN_FILES)
+            if d.is_dir() and not d.name.endswith(".partial") and is_complete(d)
         )
 
     def _dir(self, run_id: str) -> Path:

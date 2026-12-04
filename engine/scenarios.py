@@ -18,9 +18,7 @@ import pandas as pd
 from engine.bundle import bundle_path, inputs_from_bundle
 from engine.config import SimConfig
 from engine.consumption import ConsumptionData
-from engine.run import RunInputs, simulate_and_write
-
-RUN_FILES = ["config.json", "summary.json", "fleet.parquet", "daily.parquet", "slots.parquet"]
+from engine.run import RunInputs, is_complete, simulate_and_write
 
 
 @dataclass(frozen=True)
@@ -68,11 +66,6 @@ def scenario_config(base: SimConfig, scenario: Scenario) -> SimConfig:
             battery_power_kw_range=(power_kw, power_kw),
         )
     return config
-
-
-def is_complete(run_dir: Path) -> bool:
-    """A finished run folder (written by `run_scenario`, which renames only when done)."""
-    return all((run_dir / f).is_file() for f in RUN_FILES)
 
 
 _inputs: RunInputs | None = None

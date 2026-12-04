@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from engine.config import SimConfig
-from engine.optimise import MINUTES_PER_HOUR, PENCE_PER_POUND
+from engine.optimise import PENCE_PER_POUND
 
 
 def bill_gbp(
@@ -27,7 +27,7 @@ def no_battery_flows(
 ) -> pd.DataFrame:
     """Grid flows without a battery: import the deficit, export the surplus up to the limit."""
     load, solar = np.asarray(load_kwh, float), np.asarray(solar_kwh, float)
-    max_export = config.export_limit_kw * config.slot_minutes / MINUTES_PER_HOUR
+    max_export = config.export_limit_kw * config.slot_hours
     net = load - solar
     surplus = np.clip(-net, 0.0, None)
     exported = np.minimum(surplus, max_export)

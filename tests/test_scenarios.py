@@ -8,10 +8,9 @@ from test_run import Router, synthetic_consumption
 
 from engine.config import SimConfig
 from engine.fleet import generate_fleet
-from engine.run import load_inputs
+from engine.run import is_complete, load_inputs
 from engine.scenarios import (
     Scenario,
-    is_complete,
     pending,
     run_scenario,
     scenario_config,

@@ -18,7 +18,7 @@ from typing import Any, Literal
 
 import pandas as pd
 
-from engine.clock import slots_utc
+from engine.clock import next_month, slots_utc, start_of_month
 from engine.config import SimConfig
 from engine.data.http import GetJson, make_http_get_json
 
@@ -84,14 +84,6 @@ def is_home_agile(product: Product, direction: Direction, config: SimConfig) -> 
     )
 
 
-def _month_start(moment: datetime) -> datetime:
-    return moment.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-
-def _next_month(month_start: datetime) -> datetime:
-    return (month_start + timedelta(days=32)).replace(day=1)
-
-
 def discover_products(
     first: datetime, last: datetime, direction: Direction, get_json: GetJson, config: SimConfig
 ) -> list[Product]:
@@ -101,10 +93,10 @@ def discover_products(
     discovered product stops being on sale (to catch its successor).
     """
     pending = {first, last}
-    month = _next_month(_month_start(first))
+    month = next_month(start_of_month(first))
     while month <= last:
         pending.add(month)
-        month = _next_month(month)
+        month = next_month(month)
 
     found: dict[str, Product] = {}
     sampled: set[datetime] = set()
@@ -147,7 +139,7 @@ def fetch_unit_rates_month(
     if cache_path.exists():
         return json.loads(cache_path.read_text())
 
-    month_end = _next_month(month_start)
+    month_end = next_month(month_start)
     results = _get_all_results(
         f"{config.octopus_base_url}/products/{product_code}"
         f"/electricity-tariffs/{tariff}/standard-unit-rates/",
@@ -202,7 +194,7 @@ def get_agile_prices(
 
     prices: dict[datetime, float] = {}
     for code, product_slots in slots_by_product.items():
-        months = sorted({_month_start(s) for s in product_slots})
+        months = sorted({start_of_month(s) for s in product_slots})
         rates: dict[datetime, float] = {}
         for month in months:
             rates |= _rates_by_slot(

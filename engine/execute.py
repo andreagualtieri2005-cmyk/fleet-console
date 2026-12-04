@@ -29,7 +29,7 @@ from engine.battery import Battery, efficiencies
 from engine.config import SimConfig
 from engine.inputs import DayInputs
 from engine.intraday import correct_forecast
-from engine.optimise import MINUTES_PER_HOUR, PLAN_COLUMNS, Plan, optimise
+from engine.optimise import PLAN_COLUMNS, Plan, optimise
 
 # (day-ahead plan, day inputs, battery, actual starting SoC, config) -> executed slots
 # (PLAN_COLUMNS; attrs "solves" and "solve_time_s" count re-plans).
@@ -47,7 +47,7 @@ def execute_slot(
     config: SimConfig,
 ) -> tuple[float, float, float, float, float, float]:
     """One slot against actuals: (charge, discharge, soc_end, import, export, curtailed)."""
-    slot_h = config.slot_minutes / MINUTES_PER_HOUR
+    slot_h = config.slot_hours
     max_import, max_export = config.import_limit_kw * slot_h, config.export_limit_kw * slot_h
     eta_c, eta_d = efficiencies(config)
 
