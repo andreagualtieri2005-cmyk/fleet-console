@@ -9,7 +9,6 @@ from test_run import synthetic_consumption
 
 from engine.config import SimConfig
 from engine.intraday import (
-    MAX_DECAY,
     ar1_coefficient,
     correct_forecast,
     estimate_load_decay,
@@ -17,6 +16,7 @@ from engine.intraday import (
 )
 
 CONFIG = SimConfig()
+MAX_DECAY = CONFIG.intraday_max_error_decay
 
 
 def ar1_rows(decay: float, rows: int, length: int, seed: int = 0) -> list[np.ndarray]:
@@ -32,15 +32,17 @@ def ar1_rows(decay: float, rows: int, length: int, seed: int = 0) -> list[np.nda
 
 @pytest.mark.parametrize("decay", [0.3, 0.7, 0.9])
 def test_ar1_recovers_true_coefficient(decay: float) -> None:
-    assert ar1_coefficient(ar1_rows(decay, 400, 48)) == pytest.approx(decay, abs=0.03)
+    assert ar1_coefficient(ar1_rows(decay, 400, 48), MAX_DECAY) == pytest.approx(decay, abs=0.03)
 
 
 def test_ar1_pairs_stay_within_rows_and_skip_nans() -> None:
     # Two rows that would correlate strongly only across the boundary.
-    assert ar1_coefficient([np.array([0.0, 0.0, 5.0]), np.array([5.0, 0.0, 0.0])]) == 0.0
-    assert ar1_coefficient([np.array([1.0, np.nan, 1.0, 1.0])]) == pytest.approx(1.0 * MAX_DECAY)
-    assert ar1_coefficient([np.array([1.0, -1.0, 1.0, -1.0])]) == 0.0  # clipped at 0
-    assert ar1_coefficient([np.zeros(5)]) == 0.0
+    assert ar1_coefficient([np.array([0.0, 0.0, 5.0]), np.array([5.0, 0.0, 0.0])], MAX_DECAY) == 0.0
+    assert ar1_coefficient([np.array([1.0, np.nan, 1.0, 1.0])], MAX_DECAY) == pytest.approx(
+        1.0 * MAX_DECAY
+    )
+    assert ar1_coefficient([np.array([1.0, -1.0, 1.0, -1.0])], MAX_DECAY) == 0.0  # clipped at 0
+    assert ar1_coefficient([np.zeros(5)], MAX_DECAY) == 0.0
 
 
 def test_correct_forecast_fades_and_clips() -> None:

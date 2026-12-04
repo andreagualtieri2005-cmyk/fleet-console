@@ -43,7 +43,9 @@ Read only what the current step needs.
 
 ## Repo layout
 ```
-engine/         config.py, data/ (octopus, weather, lcl), fleet, solar, forecast, optimise, execute, score, run (CLI)
+engine/         config.py, clock, data/ (octopus, weather, lcl, lcl_clean, date_mapping), consumption (load + its forecast),
+                solar, battery, fleet, inputs, bundle, optimise, execute, intraday, simulate, score, results,
+                scenarios, run (CLI)
 api/            FastAPI service over the engine (v1)
 web/            Next.js demo (v1)
 tests/

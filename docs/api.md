@@ -40,7 +40,7 @@ the period totals need) → 409 with a request to re-run it.
 ## Static export (for the deployed site)
 The deployed site has no API server: `make export` (`api/export.py`) writes the API's answers as JSON files to
 `web/public/data/` (gitignored), using the same view functions and models. It needs the headline and baseline
-runs in `outputs/` and the scenario grid in `outputs/scenarios/` (`make scenarios`, ~1.5 h on a 10-core laptop, resumable; a failed run is logged and retried on the next run).
+runs in `outputs/` and the scenario grid in `outputs/scenarios/` (`make scenarios`, ~45 min on a 10-core laptop, resumable; a failed run is logged and retried on the next run).
 
 | File | Content |
 |---|---|

@@ -88,8 +88,8 @@ export function Intro({ idx, summary }: { idx: StaticIndex; summary: RunSummary 
             half-hours it decides how much the battery should charge or discharge so that the day&apos;s cost,
             power bought minus power sold, is as low as possible. It has to respect what a real battery can do:
             its maximum power, a charge kept between 10% and 100%, the 10% of energy lost on the way in and out,
-            the 3.68 kW limit on how fast a home may export, and finishing the day no emptier than it began, so
-            that it cannot simply drain itself at midnight to look good.
+            the 3.68 kW limit on how fast a home may export, and finishing the day at least as full as it began
+            (or half full, if it began fuller), so that it cannot simply drain itself at midnight to look good.
           </p>
           <p>
             The plan then meets the real day. Every two hours the rest of the day is planned again from the

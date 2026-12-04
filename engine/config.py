@@ -90,6 +90,8 @@ class SimConfig:
     replan_every_slots: int = 4
     # replan: shift the remaining forecasts by the last finished slot's error, fading per slot.
     intraday_correction: bool = True
+    # Cap on the measured error decay per slot, so a correction never persists forever.
+    intraday_max_error_decay: float = 0.99
     # Fade per slot (AR(1) of forecast errors). None = estimate from the warm-up days.
     intraday_load_error_decay: float | None = None
     intraday_solar_error_decay: float | None = None

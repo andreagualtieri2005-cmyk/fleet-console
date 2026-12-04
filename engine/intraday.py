@@ -15,13 +15,11 @@ import pandas as pd
 from engine.config import SimConfig
 from engine.consumption import ConsumptionData, actual_load_kwh, forecast_load_kwh
 
-MAX_DECAY = 0.99  # keep a correction from persisting forever
 
-
-def ar1_coefficient(errors: Sequence[np.ndarray]) -> float:
+def ar1_coefficient(errors: Sequence[np.ndarray], max_decay: float) -> float:
     """Least-squares AR(1) slope e[t+1] ~ decay x e[t], pairs taken within each row only.
 
-    Rows are independent series (one home-day each); NaNs skipped; clipped to [0, MAX_DECAY].
+    Rows are independent series (one home-day each); NaNs skipped; clipped to [0, `max_decay`].
     """
     num, den = 0.0, 0.0
     for row in errors:
@@ -32,7 +30,7 @@ def ar1_coefficient(errors: Sequence[np.ndarray]) -> float:
         den += float(np.dot(x[ok], x[ok]))
     if den == 0:
         return 0.0
-    return float(np.clip(num / den, 0.0, MAX_DECAY))
+    return float(np.clip(num / den, 0.0, max_decay))
 
 
 def correct_forecast(
@@ -58,7 +56,7 @@ def estimate_load_decay(data: ConsumptionData, days: Sequence[date], config: Sim
     for day in days:
         error = forecast_load_kwh(data, day, config) - actual_load_kwh(data, day, config)
         rows.extend(error.to_numpy().T)  # one row per home-day
-    return ar1_coefficient(rows)
+    return ar1_coefficient(rows, config.intraday_max_error_decay)
 
 
 def estimate_solar_decay(
@@ -72,4 +70,4 @@ def estimate_solar_decay(
     local_dates = error.index.tz_convert(config.timezone).date
     wanted = set(days)
     rows = [group.to_numpy() for day, group in error.groupby(local_dates) if day in wanted]
-    return ar1_coefficient(rows)
+    return ar1_coefficient(rows, config.intraday_max_error_decay)
