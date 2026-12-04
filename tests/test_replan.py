@@ -162,3 +162,46 @@ def test_invalid_settings_raise() -> None:
         replan(plan, inputs, BATTERY, 5.0, replace(NO_CORRECTION, replan_every_slots=0))
     with pytest.raises(ValueError, match="decays"):
         replan(plan, inputs, BATTERY, 5.0, SimConfig(execution_policy="replan"))
+
+
+def test_expected_soc_uses_the_latest_replan_by_plan_time() -> None:
+    """Tomorrow's plan starts from what the battery will do after 16:30 as last re-planned."""
+    from engine.simulate import expected_soc_at_next_plan
+
+    day = date(2025, 4, 1)  # slots start 2025-03-31 23:00 UTC; plan time 15:30 UTC = slot 33
+    cut = 33
+    rng = np.random.default_rng(3)
+    base = random_inputs(11, noise=False)
+    load = base.load_actual_kwh.copy()
+    load.iloc[:cut] += rng.uniform(0.0, 0.8, cut)  # surprises only before the plan time
+    inputs = DayInputs(
+        base.import_price_p_per_kwh, base.export_price_p_per_kwh, base.load_forecast_kwh,
+        load, base.solar_forecast_kwh, base.solar_actual_kwh,
+    )  # fmt: skip
+    config = replace(NO_CORRECTION, replan_every_slots=1)
+    plan = day_ahead(inputs, 5.0, config)
+    executed = replan(plan, inputs, BATTERY, 5.0, config)
+    expected = expected_soc_at_next_plan(day, plan, executed, 5.0, BATTERY, config)
+    # After the plan time the re-plan made at 16:30 runs exactly, so the projection is exact.
+    assert expected == pytest.approx(executed["soc_kwh"].iloc[-1], abs=1e-6)
+
+
+def test_expected_soc_picks_the_replan_in_force_at_plan_time() -> None:
+    from engine.optimise import PLAN_COLUMNS, Plan
+    from engine.simulate import expected_soc_at_next_plan
+
+    day = date(2025, 4, 1)
+    index = pd.date_range("2025-03-31 23:00", periods=48, freq="30min", tz="UTC")
+    flat = pd.DataFrame(0.0, index=index, columns=PLAN_COLUMNS)
+    flat["soc_kwh"] = 5.0
+    plan = Plan(flat, 0.0, 0.0)  # day-ahead: do nothing
+    executed = flat.copy()
+    charge_rest = lambda first: np.column_stack([np.full(48 - first, 0.1), np.zeros(48 - first)])  # noqa: E731
+    later = np.column_stack([np.zeros(12), np.full(12, 0.2)])  # made at 18:00: after plan time
+    executed.attrs["replans"] = ((0, np.zeros((48, 2))), (32, charge_rest(32)), (36, later))
+    eta = np.sqrt(SimConfig().round_trip_efficiency)
+    expected = expected_soc_at_next_plan(day, plan, executed, 5.0, BATTERY, SimConfig())
+    assert expected == pytest.approx(5.0 + 15 * 0.1 * eta)  # slots 33..47 from the 16:00 re-plan
+    # follow_plan (no re-plans): the day-ahead plan's intentions, unchanged behaviour.
+    executed.attrs = {}
+    assert expected_soc_at_next_plan(day, plan, executed, 5.0, BATTERY, SimConfig()) == 5.0

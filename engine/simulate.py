@@ -21,18 +21,24 @@ def expected_soc_at_next_plan(
 ) -> float:  # fmt: skip
     """End-of-day SoC as known when tomorrow is planned (today at `plan_time_local`).
 
-    Actual SoC at the plan time, plus the day-ahead plan's charge/discharge for the slots still to
-    come. Only what happens to the plan after the plan time is unknown. Without a UTC slot index
-    (plain test inputs) it falls back to the plan's end SoC.
+    Actual SoC at the plan time, plus the charge/discharge still intended for the slots to come:
+    the latest plan made by the plan time (the day-ahead plan, or under `replan` the last re-plan
+    starting at or before it). Only what happens after the plan time is unknown. Without a UTC slot
+    index (plain test inputs) it falls back to the plan's end SoC.
     """
     if not isinstance(executed.index, pd.DatetimeIndex):
         return float(plan.slots["soc_kwh"].iloc[-1])
     plan_time = plan_time_utc(day + timedelta(days=1), config)
     finished = executed.index + timedelta(minutes=config.slot_minutes) <= plan_time
-    soc_now = float(executed["soc_kwh"][finished].iloc[-1]) if finished.any() else soc_start_kwh
+    cut = int(finished.sum())  # finished slots are the first `cut`
+    soc_now = float(executed["soc_kwh"].iloc[cut - 1]) if cut else soc_start_kwh
+    start, intended = 0, plan.slots[["charge_kwh", "discharge_kwh"]].to_numpy()
+    for first, planned in executed.attrs.get("replans", ()):
+        if first <= cut:
+            start, intended = first, planned
+    rest = intended[cut - start :]
     eta_c, eta_d = efficiencies(config)
-    rest = plan.slots[~finished]
-    delta = float((rest["charge_kwh"] * eta_c - rest["discharge_kwh"] / eta_d).sum())
+    delta = float((rest[:, 0] * eta_c - rest[:, 1] / eta_d).sum())
     return min(max(soc_now + delta, battery.soc_min_kwh(config)), battery.capacity_kwh)
 
 

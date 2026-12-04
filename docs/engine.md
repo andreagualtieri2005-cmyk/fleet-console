@@ -73,8 +73,11 @@ Model predictive control (rolling horizon) within the day:
   --replan-every N [--no-correction]`; `make policies` runs the comparison.
 
 **Day-ahead plan SoC (all policies):** day D is planned at 16:30 on D-1, before D-1 ends, so the plan starts from the
-SoC expected at midnight: the actual SoC at 16:30 plus the plan's charge/discharge for the rest of D-1
-(`engine/simulate.py: expected_soc_at_next_plan`). Execution then starts from the actual SoC.
+SoC expected at midnight: the actual SoC at 16:30 plus the charge/discharge still intended for the rest of D-1 by
+the latest plan made by 16:30: the day-ahead plan, or under `replan` the last re-plan starting at or before 16:30
+(`engine/simulate.py: expected_soc_at_next_plan`). Execution then starts from the actual SoC. Under `replan` the
+day-ahead plan is never executed (the first re-plan, at midnight, starts from the actual SoC), so this only sets the
+"planned" SoC line kept for comparison.
 The end-of-day rule is capped at the reference level so that energy left over when execution cuts a planned
 discharge (e.g. at the export limit) cannot ratchet the floor up day after day (`decisions.md`).
 

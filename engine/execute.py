@@ -23,6 +23,7 @@ import math
 import time
 from collections.abc import Callable
 
+import numpy as np
 import pandas as pd
 
 from engine.battery import Battery, efficiencies
@@ -32,7 +33,8 @@ from engine.intraday import correct_forecast
 from engine.optimise import PLAN_COLUMNS, Plan, optimise
 
 # (day-ahead plan, day inputs, battery, actual starting SoC, config) -> executed slots
-# (PLAN_COLUMNS; attrs "solves" and "solve_time_s" count re-plans).
+# (PLAN_COLUMNS; attrs "solves" and "solve_time_s" count re-plans; `replan` also sets "replans":
+# (first slot, planned charge/discharge kWh from that slot to the end) for each re-plan).
 ExecutionPolicy = Callable[[Plan, DayInputs, Battery, float, SimConfig], pd.DataFrame]
 
 
@@ -125,6 +127,7 @@ def replan(
 
     end_floor = battery.end_soc_floor_kwh(soc_start_kwh, config)
     rows, soc, solve_time = [], soc_start_kwh, 0.0
+    replans: list[tuple[int, np.ndarray]] = []
     for k in range(0, n, every):
         load_tail, solar_tail = load_fc[k:], solar_fc[k:]
         if correct and k > 0:  # actuals known only for finished slots (< k)
@@ -140,12 +143,15 @@ def replan(
         sub = optimise(imp[k:], exp[k:], load_tail, solar_tail, battery, soc, soc_end_min, config)
         solve_time += time.perf_counter() - started
         requests = sub.slots[["charge_kwh", "discharge_kwh", "curtailed_kwh"]].to_numpy()
+        replans.append((k, requests[:, :2]))
         for t in range(k, min(k + every, n)):
             charge, discharge, curtail = requests[t - k]
             row = execute_slot(charge, discharge, curtail, load[t], solar[t], soc, battery, config)
             soc = row[2]
             rows.append(row)
-    return _frame(rows, plan.slots.index, math.ceil(n / every), solve_time)
+    executed = _frame(rows, plan.slots.index, math.ceil(n / every), solve_time)
+    executed.attrs["replans"] = tuple(replans)
+    return executed
 
 
 POLICIES: dict[str, ExecutionPolicy] = {"follow_plan": follow_plan, "replan": replan}
