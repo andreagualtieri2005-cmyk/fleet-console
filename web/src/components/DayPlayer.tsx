@@ -23,6 +23,13 @@ const DEFAULT_SPEED_MS = 500;
 /** Below this a half-hour's charge or discharge counts as idle (solver noise, well under 1 Wh). */
 const IDLE_KWH = 0.001;
 const SLOT_HOURS = 0.5;
+/** Below this (1p) the end-of-day battery credit is not mentioned: the export's rounding stays under 0.2p. */
+const SCORE_NOTE_MIN_GBP = 0.01;
+
+/** What the home paid over these half-hours: imports minus exports, in pounds. */
+function paid(slots: Slot[]): number {
+  return slots.reduce((sum, x) => sum + (x.import_kwh * x.import_price_p_per_kwh - x.export_kwh * x.export_price_p_per_kwh) / 100, 0);
+}
 
 const PRICE_LINES: LineSpec[] = [
   { key: "import", name: "Import price", color: "var(--price)", step: true },
@@ -279,9 +286,11 @@ function HomePanel({
   const s = d.slots[i];
   const a = activity(s);
   const share = s.soc_kwh / capacity;
-  const billSoFar = d.slots
-    .slice(0, i + 1)
-    .reduce((sum, x) => sum + (x.import_kwh * x.import_price_p_per_kwh - x.export_kwh * x.export_price_p_per_kwh) / 100, 0);
+  const billSoFar = paid(d.slots.slice(0, i + 1));
+  const billWholeDay = paid(d.slots);
+  // The day's score credits (or charges) the energy left in the battery above (or below) perfect
+  // hindsight's level at the day's average import price, so it can differ from what was paid.
+  const leftOver = billWholeDay - d.bill_plan_gbp;
   const kw = (kwh: number) => `${(kwh / SLOT_HOURS).toFixed(1)} kW`;
   const f = splitFlows(s);
   const parts =
@@ -350,7 +359,11 @@ function HomePanel({
         <span className="text-ink-2">Bill so far today</span>{" "}
         <strong className="tabular">{gbp(billSoFar)}</strong>
         <div className="text-xs text-ink-2">
-          Whole day {gbp(d.bill_plan_gbp)} with the battery, {gbp(d.bill_no_battery_gbp)} without.
+          Whole day {gbp(billWholeDay)} with the battery, {gbp(d.bill_no_battery_gbp)} without.
+          {Math.abs(leftOver) >= SCORE_NOTE_MIN_GBP &&
+            ` The battery ends the day with energy worth ${gbp(Math.abs(leftOver))} ${
+              leftOver > 0 ? "more" : "less"
+            } than perfect hindsight would leave it, so I score the day at ${gbp(d.bill_plan_gbp)}.`}
         </div>
       </div>
     </div>
