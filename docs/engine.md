@@ -93,8 +93,8 @@ All policies: the end-of-day SoC from execution becomes the next day's starting 
 ## 5. Scoring
 - **End-of-day SoC fairness:** execution may end the day at a different SoC than hindsight. Value the difference at that day's average import price and adjust `bill_plan` accordingly. Document it.
   Checked on 300 real home-days (April 2025): hindsight <= adjusted plan on every day; adjustment between 0 and +£0.10.
-  Over the full year it is not every day: on 66 of 189,800 exported home-days (0.035%, both policies) the adjusted
-  plan beats hindsight, by at most £0.18 (−£4.23 in all, 0.016% of total regret). On each of them the plan ends
+  Over the full year it is not every day: on 69 of 189,800 exported home-days (0.036%, both policies) the adjusted
+  plan beats hindsight, by at most £0.19 (−£5.00 in all, 0.019% of total regret). On each of them the plan ends
   with more energy than hindsight, and the day's average import price credits that energy above what it was worth
   that day. Left as is: negligible, and any other price would be just as arbitrary (decisions.md, 2026-12-04).
 - **Period totals** (a run, a month, a season): summing the adjusted daily bills would count the credited energy twice
@@ -114,8 +114,8 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
 - Writes results to `outputs/<run_id>/` (parquet, gitignored) and prints a summary: fleet totals of the three bills, total saving, total regret, regret as % of potential saving.
 - `<run_id>` = timestamp + policy, homes, seed, window. Files: `fleet.parquet`, `daily.parquet` (one row per home per
   day), `slots.parquet` (half-hourly detail), `config.json`, `summary.json`. Summary is also split by solar / no solar.
-- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min): no battery £9,908.29, plan £5,399.30, hindsight
-  £4,312.97; saving £4,508.99, regret £1,086.33 = 19.4% of the potential saving.
+- Default run (full year 2025, 20 homes, `follow_plan`, ~7.5 min alone): no battery £9,908.29, plan £5,417.84,
+  hindsight £4,312.95; saving £4,490.45, regret £1,104.89 = 19.7% of the potential saving.
 - Notebook `notebooks/v0_results.ipynb` shows three zoom levels:
   1. Period summary (three bills, saving, regret), then month by month (bills and regret share)
   2. Day by day (three bills per day)
@@ -124,7 +124,8 @@ make run ARGS="--start 2025-04-01 --end 2025-04-30"   # all arguments default to
   (overall and by month).
 - Reproduce: `make windows` (four year runs, ~30 min), `make policies` (~28 min) then `make notebook` (executes it in place). Analysis logic lives in
   `engine/results.py` (tested); charts in `notebooks/charts.py`. The notebook is committed with outputs.
-- Results (full year 2025, 20 homes, 4-week window): saving £4,509, regret £1,086 = 19.4%. Regret by window: 22.4%
+- Results below are from before the 2026-12-04 forecast publication delay (decisions.md; re-run listed under "Later"),
+  which raised regret by about 0.3 points. Full year 2025, 20 homes, 4-week window: saving £4,509, regret £1,086 = 19.4%. Regret by window: 22.4%
   (1 wk), 20.5% (2), 19.4% (4), 18.9% (8), the same order in every season, although longer windows lag the seasonal
   level (spring over-forecast, autumn under-forecast). `replan` every 2 h: 18.4%. Regret as a share is highest in
   months with narrow price spreads (Feb 33%).
