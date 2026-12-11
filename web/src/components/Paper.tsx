@@ -56,8 +56,8 @@ export function Intro({ idx, summary }: { idx: StaticIndex; summary: RunSummary 
             readings taken in London households in 2013 for the Low Carbon London project, run by UK Power
             Networks. Each day of 2025 borrows the 2013 day with the same weekday and the closest date, so that
             weekly routines and the seasons line up. The weather is the sunshine that actually reached central
-            London, together with the forecast for it that was available the afternoon before, both from the
-            ECMWF weather model through Open-Meteo.
+            London, together with the forecast for it made two days earlier, the latest one published by the time
+            the plan is made, both from the ECMWF weather model through Open-Meteo.
           </p>
           <p>
             On top of this sits a fleet of {fleet.homes} homes. Each one is one of those households, given a
@@ -132,7 +132,7 @@ export function Limitations() {
           temperature, daylight and holidays. Since expecting too much turned out to be the cheaper mistake, I would
           judge each forecaster by the money it loses rather than by its accuracy, and try aiming slightly high on
           purpose. For sunshine, I would correct the weather model&apos;s habitual errors and give each re-plan the
-          latest forecast rather than yesterday&apos;s.
+          latest forecast rather than one made two days earlier.
         </p>
         <p>
           The planner itself could hedge. Instead of trusting a single forecast, it would look for the plan that does

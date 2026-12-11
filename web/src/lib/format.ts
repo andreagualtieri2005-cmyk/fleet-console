@@ -90,7 +90,7 @@ export function scenarioName(s: ScenarioSettings): string {
 /** Why each sample day was picked (the engine's `scenario_sample_days`). */
 const SAMPLE_DAY_NOTES: Record<string, string> = {
   "2025-01-10": "winter price spike",
-  "2025-05-25": "lowest prices, negative in the afternoon",
+  "2025-05-25": "lowest prices, negative until mid-afternoon",
   "2025-06-19": "sunniest day of the year",
 };
 

@@ -46,7 +46,7 @@ export function Results({ idx, summary }: { idx: StaticIndex; summary: RunSummar
           The saving builds up steadily rather than arriving on a few lucky days. Adding up the three bills day by
           day shows it: the gap between the grey and blue lines is what the batteries have saved so far, and the
           gap down to the dashed line is what perfect hindsight would have saved on top. In summer the blue line
-          hardly climbs at all, because solar exports pay for most of what the homes buy.
+          barely moves, and in June it even falls, because solar exports more than pay for what the homes buy.
         </p>
       </Prose>
       <div>

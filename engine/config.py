@@ -112,7 +112,7 @@ class SimConfig:
     scenario_window_weeks: int = 8  # the best forecast window in the step 13 comparison
     # Days whose half-hours are exported for every scenario (local dates, picked from 2025 data):
     # the winter price spike (highest mean and peak price), the day with the lowest prices
-    # (negative in the afternoon) and the sunniest day of the year.
+    # (negative from midnight to mid-afternoon) and the sunniest day of the year.
     scenario_sample_days: tuple[date, ...] = (
         date(2025, 1, 10), date(2025, 5, 25), date(2025, 6, 19),
     )  # fmt: skip

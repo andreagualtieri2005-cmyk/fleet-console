@@ -96,7 +96,7 @@ function SimulationView({
       <Prose>
         <p>
           Then pick one of three telling days of 2025 and press play: a winter day when evening prices spiked, a spring
-          day when afternoon prices fell below zero, and the sunniest day of the year. The battery on the left fills and
+          Sunday when prices stayed below zero from midnight to mid-afternoon, and the sunniest day of the year. The battery on the left fills and
           empties half-hour by half-hour, the diagram beneath it shows where its energy comes from and goes to (solar
           serves the home first, then the battery, then the grid), and the charts on the right draw the day as it
           unfolds. You can follow any of the {homes} homes. Times are London time.
